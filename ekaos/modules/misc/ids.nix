@@ -35,8 +35,10 @@
       redis = 181; # NixOS's, before it went dynamic
       unbound = 900;
       fwupd-refresh = 901;
+      lp = 902; # NixOS's 4 is messagebus here
     };
 
+    # lp, audio and the other base groups are builtins in users-groups.nix
     gids = {
       bind = 53;
       postgres = 71;

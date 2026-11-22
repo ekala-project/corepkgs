@@ -163,6 +163,7 @@
   ./services/timesyncd.nix
   ./services/journald.nix
   ./services/earlyoom.nix
+  ./services/printing.nix
   ./services/stubs.nix
   ./services/queued-build-hook.nix
   ./services/networking/dhcpcd.nix
