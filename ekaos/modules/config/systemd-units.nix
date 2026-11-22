@@ -248,6 +248,36 @@ let
         default = [ ];
         description = "Units that must start before this target.";
       };
+
+      before = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Units that must start after this target.";
+      };
+
+      bindsTo = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Units this target is bound to; it stops when they stop.";
+      };
+
+      partOf = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Units whose stop or restart also stops or restarts this target.";
+      };
+
+      conflicts = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Units that cannot run at the same time as this target.";
+      };
+
+      documentation = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        description = "Documentation URIs for this target.";
+      };
     };
   };
 
@@ -396,9 +426,16 @@ let
     pkgs.writeText "${name}.conf" ''
       [Unit]
       ${optionalString (tgt.description != "") "Description=${tgt.description}"}
+      ${optionalString (
+        tgt.documentation != [ ]
+      ) "Documentation=${concatStringsSep " " tgt.documentation}"}
       ${concatMapStringsSep "\n" (u: "Wants=${u}") tgt.wants}
       ${concatMapStringsSep "\n" (u: "Requires=${u}") tgt.requires}
+      ${concatMapStringsSep "\n" (u: "BindsTo=${u}") tgt.bindsTo}
+      ${concatMapStringsSep "\n" (u: "PartOf=${u}") tgt.partOf}
+      ${concatMapStringsSep "\n" (u: "Conflicts=${u}") tgt.conflicts}
       ${concatMapStringsSep "\n" (u: "After=${u}") tgt.after}
+      ${concatMapStringsSep "\n" (u: "Before=${u}") tgt.before}
     '';
 
   # Generate a systemd timer unit file
