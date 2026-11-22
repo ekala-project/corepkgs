@@ -132,6 +132,23 @@ in
       '';
     };
 
+    extraOutputRules = mkOption {
+      type = types.lines;
+      default = "";
+      example = ''
+        oifname "lo" accept
+        ct state established,related accept
+        udp dport 53 accept
+        ip daddr 203.0.113.10 tcp dport 443 accept
+        drop
+      '';
+      description = ''
+        nftables rules for outgoing traffic. When non-empty, an output chain
+        (policy accept) is created containing these rules, so egress can be
+        restricted by ending them with `drop` or `reject`.
+      '';
+    };
+
     identityPolicies = mkOption {
       type = types.listOf (
         types.submodule {
@@ -247,6 +264,14 @@ in
 
           ${cfg.extraInputRules}
         }
+
+        ${optionalString (cfg.extraOutputRules != "") ''
+          chain output {
+            type filter hook output priority filter; policy accept;
+
+            ${cfg.extraOutputRules}
+          }
+        ''}
 
         ${optionalString hasIdentityPolicies ''
           chain identity-allow {
