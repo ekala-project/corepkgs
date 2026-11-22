@@ -172,14 +172,19 @@ in
     };
 
     # Add PAM configuration for sudo
-    environment.etc."pam.d/sudo".text = ''
+    # Previously this included a system-auth stack that no module defines.
+    security.pam.services.sudo.text = ''
       # PAM configuration for sudo
-      auth      include     system-auth
-      account   include     system-auth
-      password  include     system-auth
+      auth      sufficient  pam_unix.so
+      auth      required    pam_deny.so
+
+      account   required    pam_unix.so
+
+      password  required    pam_unix.so sha512 shadow
+
       session   optional    pam_keyinit.so revoke
       session   required    pam_limits.so
-      session   include     system-auth
+      session   required    pam_unix.so
     '';
 
     # Set up sudoers directory for drop-in files
