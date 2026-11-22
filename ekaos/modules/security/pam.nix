@@ -62,9 +62,7 @@ let
 
         # Authentication
         auth      required    pam_env.so
-        auth      ${if service.allowNullPassword then "sufficient" else "required"}  pam_unix.so ${
-          optionalString (!service.allowNullPassword) "nullok"
-        }
+        auth      sufficient  pam_unix.so ${optionalString service.allowNullPassword "nullok"}
         auth      required    pam_deny.so
 
         # Account management
@@ -210,7 +208,7 @@ in
           auth      required    pam_securetty.so
           auth      requisite   pam_nologin.so
           auth      required    pam_env.so
-          auth      required    pam_unix.so nullok
+          auth      sufficient  pam_unix.so nullok
           auth      required    pam_deny.so
 
           account   required    pam_unix.so
@@ -230,7 +228,7 @@ in
         text = ''
           # PAM configuration for su
           auth      sufficient  pam_rootok.so
-          auth      required    pam_unix.so nullok
+          auth      sufficient  pam_unix.so nullok
           auth      required    pam_deny.so
 
           account   required    pam_unix.so
