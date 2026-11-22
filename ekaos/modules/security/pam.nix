@@ -11,6 +11,41 @@ with lib;
 
 let
   cfg = config.security.pam;
+  u2fCfg = cfg.u2f;
+  fprintdCfg = config.services.fprintd;
+  fprintdPkg = if fprintdCfg.tod.enable then pkgs.fprintd-tod else fprintdCfg.package;
+
+  # pam_u2f arguments: `true` renders a bare flag, `false`/null are omitted
+  u2fArgs = concatStringsSep " " (
+    mapAttrsToList (k: v: if v == true then k else "${k}=${toString v}") (
+      filterAttrs (_: v: v != false && v != null) u2fCfg.settings
+    )
+  );
+
+  # Extra auth modules tried before pam_unix, in order
+  extraAuthLines =
+    service:
+    optional service.u2fAuth "auth      ${u2fCfg.control}  ${u2fCfg.package}/lib/security/pam_u2f.so ${u2fArgs}"
+    ++ optional service.fprintAuth "auth      sufficient  ${fprintdPkg}/lib/security/pam_fprintd.so";
+
+  isUnixAuthLine = line: builtins.match "[[:space:]]*auth[[:space:]].*pam_unix\\.so.*" line != null;
+
+  unixAuthIndex = text: lists.findFirstIndex isUnixAuthLine null (splitString "\n" text);
+
+  # Insert the extra auth modules right before the first pam_unix auth
+  # line, so prerequisite modules (pam_nologin, pam_securetty, ...) still
+  # run first and a password remains the fallback.
+  injectAuthLines =
+    service: text:
+    let
+      lines = splitString "\n" text;
+      extra = extraAuthLines service;
+      idx = unixAuthIndex text;
+    in
+    if extra == [ ] || idx == null then
+      text
+    else
+      concatStringsSep "\n" (take idx lines ++ extra ++ drop idx lines);
 
   # PAM service type definition
   pamServiceOpts =
@@ -42,6 +77,28 @@ let
           type = types.bool;
           default = false;
           description = "Whether to allow null (empty) passwords.";
+        };
+
+        fprintAuth = mkOption {
+          type = types.bool;
+          default = fprintdCfg.enable;
+          defaultText = literalExpression "config.services.fprintd.enable";
+          description = ''
+            Whether to accept a fingerprint (pam_fprintd) before falling back to
+            the password. Inserted before the service's first pam_unix auth line;
+            services without one (e.g. `other`) are left unchanged.
+          '';
+        };
+
+        u2fAuth = mkOption {
+          type = types.bool;
+          default = u2fCfg.enable;
+          defaultText = literalExpression "config.security.pam.u2f.enable";
+          description = ''
+            Whether to accept a U2F/FIDO2 key (pam_u2f) for this service. Inserted
+            before the service's first pam_unix auth line; services without one
+            are left unchanged.
+          '';
         };
       };
 
@@ -85,7 +142,7 @@ let
         service = cfg.services.${serviceName};
       in
       nameValuePair "pam.d/${serviceName}" {
-        text = mkPamService service;
+        text = injectAuthLines service (mkPamService service);
         mode = "0644";
       }
     ) (attrNames cfg.services)
@@ -110,6 +167,53 @@ in
           };
         }
       '';
+    };
+
+    security.pam.u2f = {
+      enable = mkEnableOption "U2F/FIDO2 authentication via pam_u2f";
+
+      package = mkOption {
+        type = types.package;
+        default = pkgs.pam_u2f or (throw "pam_u2f package not available");
+        defaultText = literalExpression "pkgs.pam_u2f";
+        description = "The pam_u2f package to use.";
+      };
+
+      control = mkOption {
+        type = types.enum [
+          "required"
+          "requisite"
+          "sufficient"
+          "optional"
+        ];
+        default = "sufficient";
+        description = ''
+          PAM control flag for pam_u2f. `sufficient` lets a key replace the
+          password; `required` makes it a second factor.
+        '';
+      };
+
+      settings = mkOption {
+        type = types.attrsOf (
+          types.nullOr (
+            types.oneOf [
+              types.bool
+              types.str
+              types.int
+              types.path
+            ]
+          )
+        );
+        default = { };
+        example = {
+          cue = true;
+          authfile = "/etc/u2f_mappings";
+        };
+        description = ''
+          Arguments passed to pam_u2f. `true` renders a bare flag; `false` and
+          null are omitted. See pam_u2f(8).
+        '';
+      };
     };
 
     security.pam.enableShadow = mkOption {
@@ -323,6 +427,6 @@ in
     };
 
     # Add linux-pam package for PAM libraries
-    environment.systemPackages = [ pkgs.linux-pam ];
+    environment.systemPackages = [ pkgs.linux-pam ] ++ optional u2fCfg.enable u2fCfg.package;
   };
 }
