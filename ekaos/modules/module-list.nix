@@ -151,6 +151,7 @@
   ./languages/zig.nix
 
   # Program modules
+  ./programs/dconf.nix
   ./programs/git.nix
 
   # Service modules
