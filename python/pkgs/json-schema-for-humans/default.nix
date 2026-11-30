@@ -17,14 +17,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "json-schema-for-humans";
-  version = "2.1.0";
+  version = "2.1.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "coveooss";
     repo = "json-schema-for-humans";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-gZPjHVpCja2NyKu9ZK+MYRVYoMgg9Psgo3J+91y/lsE=";
+    hash = "sha256-cMPZ+MR74ap8pq+brwIbejmd7Kvhzk3jcRPtKLpGa4I=";
   };
 
   postPatch = ''
