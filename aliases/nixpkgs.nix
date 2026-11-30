@@ -313,6 +313,9 @@ mapAliases {
   qemu-utils = renamed "qemu-utils" "qemu" qemu;
   r = renamed "r" "r-lang" r-lang;
   rLang = renamed "rLang" "r-lang" r-lang;
+  rust-analyzer-unwrapped =
+    renamed "rust-analyzer-unwrapped" "rust-analyzer.unwrapped"
+      rust-analyzer.unwrapped;
   scala_2_13 = renamed "scala_2_13" "scala.v2_13" scala.v2_13;
   scala_3 = renamed "scala_3" "scala" scala;
   strip-nondeterminism =
