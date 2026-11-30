@@ -3,17 +3,21 @@
   rustPlatform,
   runCommand,
   makeWrapper,
-  rust-analyzer-unwrapped,
+  callPackage,
 }:
 
-runCommand "rust-analyzer-${rust-analyzer-unwrapped.version}"
+let
+  unwrapped = callPackage ./unwrapped.nix { };
+in
+runCommand "rust-analyzer-${unwrapped.version}"
   {
     pname = "rust-analyzer";
-    inherit (rust-analyzer-unwrapped) version src meta;
+    inherit (unwrapped) version src meta;
     nativeBuildInputs = [ makeWrapper ];
+    passthru = { inherit unwrapped; };
   }
   ''
     mkdir -p $out/bin
-    makeWrapper ${rust-analyzer-unwrapped}/bin/rust-analyzer $out/bin/rust-analyzer \
+    makeWrapper ${unwrapped}/bin/rust-analyzer $out/bin/rust-analyzer \
       --set-default RUST_SRC_PATH "${rustPlatform.rustLibSrc}"
   ''
