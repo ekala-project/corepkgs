@@ -4,8 +4,8 @@
     hash = "sha256-3WxURI1o/CqN0KK+voUMk6al2mtsrqoniBJpDxKpxPo=";
   };
   v27 = {
-    version = "27.3.4.19";
-    hash = "sha256-C063keymnQ43LN0AOyG9CsiVCoaitgXHG1hhvM2iTvo=";
+    version = "27.3.4.20";
+    hash = "sha256-HPuiLm2mH+KlWOvtLufcn81sxEqNqc2XZ1fhazf98mA=";
   };
   v28 = {
     version = "28.5.0.8";
