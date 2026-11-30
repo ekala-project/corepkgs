@@ -8,8 +8,8 @@
     hash = "sha256-C063keymnQ43LN0AOyG9CsiVCoaitgXHG1hhvM2iTvo=";
   };
   v28 = {
-    version = "28.5.0.8";
-    hash = "sha256-HIqy0M/UfncF+Pdo+lG0Q66bc5ikZU04obcqQ1hlqhU=";
+    version = "28.5.0.9";
+    hash = "sha256-B1WaKO6qCSn/P+c8vShivC1LoRXV/AHGtlG7M7jwWIk=";
   };
   v29 = {
     version = "29.1.3";
