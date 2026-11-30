@@ -16,7 +16,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "grpc";
-  version = "1.85.3";
+  version = "1.85.4";
 
   outputs = [
     "out"
@@ -27,7 +27,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "grpc";
     repo = "grpc";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-jE26H9ReZHIyOI+kLgxuLBUSI/b0DJ55OPzpGNYGSSI=";
+    hash = "sha256-R3aumAbGQ5zXXNKaSB3HzT7lmG9ifoSRNR+82TJiUtU=";
     fetchSubmodules = true;
   };
 
