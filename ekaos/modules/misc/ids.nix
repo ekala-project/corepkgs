@@ -27,6 +27,7 @@
 
   config.ids = {
     uids = {
+      polkituser = 28; # NixOS's
       bind = 53; # NixOS's, before it went dynamic
       transmission = 70; # NixOS's
       postgres = 71;
@@ -52,6 +53,7 @@
     # lp, audio and the other base groups are builtins in users-groups.nix
     gids = {
       jackaudio = 17; # NixOS's
+      polkituser = 28; # NixOS leaves the group dynamic
       bind = 53;
       transmission = 70;
       postgres = 71;
