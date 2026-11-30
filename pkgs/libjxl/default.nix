@@ -147,6 +147,9 @@ stdenv.mkDerivation (finalAttrs: {
     CXXFLAGS = "-mfp16-format=ieee";
   };
 
+  # Upstream tags `vX.Y-snapshot` to anchor `git describe`; only track real releases
+  passthru.ekapkgs-update.version-regex = "^v([0-9]+\\.[0-9]+\\.[0-9]+)$";
+
   meta = {
     homepage = "https://github.com/libjxl/libjxl";
     description = "JPEG XL image format reference implementation";
