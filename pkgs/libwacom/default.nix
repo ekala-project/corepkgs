@@ -14,7 +14,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "libwacom";
-  version = "2.20.0";
+  version = "2.20.1";
 
   outputs = [
     "bin"
@@ -26,7 +26,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "linuxwacom";
     repo = "libwacom";
     tag = "libwacom-${finalAttrs.version}";
-    hash = "sha256-avMZsTNxBp2slpbpJ0VmcS6nKUKfnWMcTqrcFdVgZmA=";
+    hash = "sha256-EI/Sm+YQRmusjzpeN17uxQ3DUSwyDQhn4sxuPbekl18=";
   };
 
   postPatch = ''
