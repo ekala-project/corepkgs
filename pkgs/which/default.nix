@@ -9,11 +9,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "which";
-  version = "2.25";
+  version = "2.26";
 
   src = fetchurl {
     url = "mirror://gnu/which/which-${finalAttrs.version}.tar.gz";
-    hash = "sha256-HLg+T3AuYLghGrXsTCr7qxsd7IAglFan0vr3WE7SJeo=";
+    hash = "sha256-dY3H1vtEuaKBKiiEysxtGSJ90yWNFlNXOBp1LPqU9LI=";
   };
 
   # The bundled getopt.h declares `int getopt();`, which conflicts with the
