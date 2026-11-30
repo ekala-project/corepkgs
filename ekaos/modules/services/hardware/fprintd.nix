@@ -8,6 +8,9 @@
 }:
 let
   cfg = config.services.fprintd;
+  # TODO: tod.enable is broken: there is no pkgs.fprintd-tod, and the
+  # FP_TOD_DRIVERS_DIR environment NixOS sets needs a drop-in for the packaged
+  # fprintd.service (systemd.services.fprintd would shadow the whole unit).
   fprintdPkg = if cfg.tod.enable then pkgs.fprintd-tod else cfg.package;
 in
 {
