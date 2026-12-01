@@ -9,15 +9,23 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "wcwidth";
-  version = "0.9.4";
+  version = "0.9.5";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "jquast";
     repo = "wcwidth";
     tag = finalAttrs.version;
-    hash = "sha256-p5T+nZI5/Lu5+hw9VILPg2fY58vtaK8bNAtRdDkj4DE=";
+    hash = "sha256-chpw6L6u8H5bk5y5sUvgR1UETl0YFN/wnFaAlW/x2xI=";
   };
+
+  # preCheck, not postPatch: it is forwarded to the generated tests derivation
+  preCheck = ''
+    # tox.ini's pytest addopts need pytest-cov, which is not packaged
+    sed -i -e '/^ *--cov=wcwidth$/d' -e 's/--cov-append --cov-report=html //' tox.ini
+    # test the installed package, which has the C extension the tests require
+    rm -r wcwidth
+  '';
 
   build-system = [ setuptools ];
 
