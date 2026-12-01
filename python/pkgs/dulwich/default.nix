@@ -13,19 +13,19 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "dulwich";
-  version = "1.2.17";
+  version = "1.2.22";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "jelmer";
     repo = "dulwich";
     tag = "dulwich-${finalAttrs.version}";
-    hash = "sha256-C7OXh5ahZUm59yBy82YIViHe57NRpdwqxSItvKiT63Q=";
+    hash = "sha256-Le7nkg9c6ni8NpWDPGbBDUJMj2Q9pJoGXQgiTt3yka4=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-1Vnx7mMuZ36zkrevltIKINued9IKJGJq3nbtYqhfkE4=";
+    hash = "sha256-8nYn+XHOzauumvOPeIrsOp+GbMSx3pZcawMux2UHNQ0=";
   };
 
   nativeBuildInputs = [
