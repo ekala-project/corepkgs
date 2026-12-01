@@ -138,7 +138,8 @@ buildGoModule (finalAttrs: {
     tests = {
       version = testers.testVersion {
         package = finalAttrs.finalPackage;
-        command = "podman --version";
+        # podman resolves $HOME on startup; the sandbox HOME (/homeless-shelter) does not exist
+        command = "HOME=$TMPDIR podman --version";
       };
     };
     # do not add qemu to this wrapper, store paths get written to the podman vm config and break when GCed
