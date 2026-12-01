@@ -1,7 +1,6 @@
 {
   lib,
   stdenv,
-  aiohttp,
   buildPythonPackage,
   fetchFromGitHub,
   isPyPy,
@@ -40,8 +39,9 @@ buildPythonPackage (finalAttrs: {
 
   pythonImportsCheck = [ "charset_normalizer" ];
 
+  # aiohttp is not testable yet: several of its dependencies (pkgconfig, yarl, ...) are not packaged
   passthru.tests = {
-    inherit aiohttp requests;
+    inherit requests;
   };
 
   meta = {
