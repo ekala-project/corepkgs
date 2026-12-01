@@ -22,14 +22,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "httpx";
-  version = "0.28.1";
+  version = "0.29.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "encode";
     repo = "httpx";
     tag = finalAttrs.version;
-    hash = "sha256-tB8uZm0kPRnmeOvsDdrkrHcMVIYfGanB4l/xHsTKpgE=";
+    hash = "sha256-Op7m33EiVKFkHi7BkMPo/fftdRowx6vfixUDTn+hp/s=";
   };
 
   build-system = [
