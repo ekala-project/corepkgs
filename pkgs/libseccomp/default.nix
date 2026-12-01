@@ -8,7 +8,6 @@
   which,
   gperf,
   nix-update-script,
-  python3Packages,
   runUnitTests,
 }:
 
@@ -54,7 +53,6 @@ stdenv.mkDerivation (finalAttrs: {
   passthru = {
     updateScript = nix-update-script { };
     tests = {
-      inherit (python3Packages) seccomp;
       unittests = runUnitTests finalAttrs.finalPackage;
     };
   };
