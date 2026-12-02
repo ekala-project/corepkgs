@@ -3,7 +3,6 @@
   stdenv,
   fetchFromGitHub,
   autoreconfHook,
-  nix-update-script,
   python3,
   runUnitTests,
 
@@ -34,13 +33,8 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru = {
-    updateScript = nix-update-script {
-      # Skip non-release tags like `python-experimental`.
-      extraArgs = [
-        "--version-regex"
-        "([0-9.]+)"
-      ];
-    };
+    # Skip non-release tags like `python-experimental`.
+    ekapkgs-update.version-regex = "([0-9.]+)";
     tests = {
       inherit ninja php;
       unittests = runUnitTests finalAttrs.finalPackage;

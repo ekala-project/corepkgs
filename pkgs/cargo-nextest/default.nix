@@ -3,7 +3,6 @@
   stdenv,
   rustPlatform,
   fetchFromGitHub,
-  nix-update-script,
   cargo-nextest,
   testers,
 }:
@@ -40,7 +39,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
       package = cargo-nextest;
       command = "cargo-nextest nextest --version";
     };
-    updateScript = nix-update-script { };
   };
 
   meta = {

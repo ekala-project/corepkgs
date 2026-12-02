@@ -18,7 +18,6 @@
   udevSupport ? dbusSupport,
   libusb1,
   testers,
-  nix-update-script,
   pname ? "pcsclite",
   polkitSupport ? false,
 }:
@@ -114,7 +113,6 @@ stdenv.mkDerivation (finalAttrs: {
         command = "pcscd --version";
       };
     };
-    updateScript = nix-update-script { };
   };
 
   meta = {

@@ -33,7 +33,6 @@
   libxslt,
   makeWrapper,
   ncurses,
-  nix-update-script,
   java,
   openssl,
   perl,
@@ -163,14 +162,7 @@ stdenv.mkDerivation (finalAttrs: {
       inherit generateSplicesForMkScope makeScopeWithSplicing';
     };
 
-    updateScript = nix-update-script {
-      extraArgs = [
-        "--version-regex"
-        "OTP-(${major}.*)"
-        "--override-filename"
-        "pkgs/development/interpreters/erlang/${major}.nix"
-      ];
-    };
+    ekapkgs-update.version-regex = "OTP-(${major}.*)";
   };
 
   meta = {

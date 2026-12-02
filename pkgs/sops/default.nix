@@ -5,7 +5,6 @@
   installShellFiles,
   testers,
   versionCheckHook,
-  nix-update-script,
   makeWrapper,
   runCommand,
   age,
@@ -49,8 +48,6 @@ buildGoModule (finalAttrs: {
     package = finalAttrs.finalPackage;
     command = "sops --version";
   };
-
-  passthru.updateScript = nix-update-script { };
 
   # wrap sops with age plugins
   passthru.withAgePlugins =

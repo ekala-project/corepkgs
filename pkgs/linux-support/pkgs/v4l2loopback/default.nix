@@ -5,7 +5,6 @@
   kernel,
   kmod,
   kernelModuleMakeFlags,
-  nix-update-script,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -50,8 +49,6 @@ stdenv.mkDerivation (finalAttrs: {
     "KERNEL_DIR=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
     "v4l2loopback.ko"
   ];
-
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Kernel module to create V4L2 loopback devices";

@@ -8,7 +8,6 @@
   testers,
   libx11,
   libGL,
-  nix-update-script,
 
   x11Support ? !stdenv.hostPlatform.isAndroid && !stdenv.hostPlatform.isWindows,
 }:
@@ -76,12 +75,7 @@ stdenv.mkDerivation (finalAttrs: {
     tests.pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
     tests.testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
 
-    updateScript = nix-update-script {
-      extraArgs = [
-        "--version-regex"
-        "release-(.*)"
-      ];
-    };
+    ekapkgs-update.version-regex = "release-(.*)";
   };
 
   meta = {

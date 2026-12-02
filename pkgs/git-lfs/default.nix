@@ -7,7 +7,6 @@
   installShellFiles,
   git,
   versionCheckHook,
-  nix-update-script,
 }:
 
 buildGoModule (finalAttrs: {
@@ -96,10 +95,6 @@ buildGoModule (finalAttrs: {
   ];
   versionCheckProgramArg = "--version";
   doInstallCheck = true;
-
-  passthru = {
-    updateScript = nix-update-script { };
-  };
 
   __darwinAllowLocalNetworking = true;
 

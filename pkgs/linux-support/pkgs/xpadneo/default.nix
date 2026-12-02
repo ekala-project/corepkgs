@@ -6,7 +6,6 @@
   kernel,
   kernelModuleMakeFlags,
   bluez,
-  nix-update-script,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -46,8 +45,6 @@ stdenv.mkDerivation (finalAttrs: {
   buildFlags = [ "modules" ];
   installFlags = [ "INSTALL_MOD_PATH=${placeholder "out"}" ];
   installTargets = [ "modules_install" ];
-
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Advanced Linux driver for Xbox One wireless controllers";

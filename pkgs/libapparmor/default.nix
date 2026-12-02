@@ -26,7 +26,6 @@
   dejagnu,
 
   # passthru
-  nix-update-script,
   callPackage,
 }:
 stdenv.mkDerivation (finalAttrs: {
@@ -90,7 +89,6 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   passthru = {
-    updateScript = nix-update-script { };
     apparmorRulesFromClosure = callPackage ./apparmorRulesFromClosure.nix { };
   };
 
