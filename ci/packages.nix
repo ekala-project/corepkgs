@@ -46,9 +46,9 @@ let
 
       # Prevent non-redistributable packages from entering the binary cache.
       # Redistributable unfree packages (drivers, firmware) are fine.
-      blocklistedLicenses = [
-        lib.licenses.unfree
-      ];
+      blocklistedLicenses = lib.filter (
+        license: lib.isAttrs license && !(license.redistributable or true)
+      ) (lib.attrValues lib.licenses);
 
       handleEvalIssue =
         reason: msg:

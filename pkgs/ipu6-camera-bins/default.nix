@@ -35,8 +35,12 @@ stdenv.mkDerivation (finalAttrs: {
       lib \
       include \
       $out/
+    install -Dm644 ./LICENSE -t $out/share/doc/ipu6-camera-bins
 
   '';
+
+  # The license only permits redistribution without modification.
+  dontStrip = true;
 
   postFixup = ''
     for lib in $out/lib/lib*.so.*; do \
