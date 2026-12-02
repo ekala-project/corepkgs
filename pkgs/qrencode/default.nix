@@ -2,7 +2,6 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  nix-update-script,
   pkg-config,
   libpng,
   libiconv,
@@ -50,7 +49,6 @@ stdenv.mkDerivation (finalAttrs: {
       configureFlags = [ "--with-tests" ];
       doCheck = true;
     };
-    updateScript = nix-update-script { };
   };
 
   meta = {

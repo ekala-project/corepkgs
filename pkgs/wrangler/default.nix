@@ -13,7 +13,6 @@
   musl,
   libx11,
   jq,
-  nix-update-script,
   versionCheckHook,
 }:
 stdenv.mkDerivation (finalAttrs: {
@@ -44,11 +43,7 @@ stdenv.mkDerivation (finalAttrs: {
     mv package.json.tmp package.json
   '';
 
-  passthru.updateScript = nix-update-script {
-    extraArgs = [
-      "--version-regex=wrangler@(.*)"
-    ];
-  };
+  passthru.ekapkgs-update.version-regex = "wrangler@(.*)";
 
   buildInputs = [
     llvmPackages.libcxx

@@ -13,7 +13,6 @@
   buildPackages,
   versionCheckHook,
   python3Packages,
-  nix-update-script,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -61,7 +60,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   passthru = {
     tests.uv-python = python3Packages.uv;
-    updateScript = nix-update-script { };
   };
 
   meta = {

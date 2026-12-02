@@ -3,7 +3,6 @@
   stdenv,
   fetchFromGitHub,
   cmake,
-  nix-update-script,
   testers,
   python3,
 }:
@@ -34,9 +33,7 @@ stdenv.mkDerivation (finalAttrs: {
     BUILD_STATIC_LIBS = stdenv.hostPlatform.isStatic;
   };
 
-  passthru.updateScript = nix-update-script {
-    extraArgs = [ "--version-regex=release/v(.+)" ];
-  };
+  passthru.ekapkgs-update.version-regex = "release/v(.+)";
   passthru.tests = {
     inherit (python3.pkgs) aiohttp;
 

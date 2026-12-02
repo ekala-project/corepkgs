@@ -14,7 +14,6 @@
   makeWrapper,
   runCommand,
   versionCheckHook,
-  nix-update-script,
 }:
 
 buildGoModule (finalAttrs: {
@@ -72,8 +71,6 @@ buildGoModule (finalAttrs: {
       makeWrapper ${lib.getBin finalAttrs.finalPackage}/bin/age $out/bin/age \
         --prefix PATH : "${lib.makeBinPath (filter finalAttrs.passthru.plugins)}"
     '';
-
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     changelog = "https://github.com/FiloSottile/age/releases/tag/v${finalAttrs.version}";

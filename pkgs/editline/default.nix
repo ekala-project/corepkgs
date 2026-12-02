@@ -3,7 +3,6 @@
   stdenv,
   fetchFromGitHub,
   autoreconfHook,
-  nix-update-script,
   ncurses ? null,
 
   # Enable `termcap` (`ncurses`) support.
@@ -43,8 +42,6 @@ stdenv.mkDerivation (finalAttrs: {
     "man"
     "doc"
   ];
-
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     homepage = "https://troglobit.com/projects/editline/";

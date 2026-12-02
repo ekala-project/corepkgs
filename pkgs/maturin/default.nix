@@ -5,7 +5,6 @@
   rustPlatform,
   libiconv,
   testers,
-  nix-update-script,
   maturin,
   python3,
 }:
@@ -53,7 +52,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
       };
     };
 
-    updateScript = nix-update-script { };
   };
 
   meta = {

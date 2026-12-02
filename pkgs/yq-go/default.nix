@@ -6,7 +6,6 @@
   installShellFiles,
   pandoc ? null,
   runCommand,
-  nix-update-script,
 }:
 
 # TODO: make it default implementataion of yq
@@ -61,7 +60,6 @@ buildGoModule (finalAttrs: {
         [ "$(cat $out | tr -d $'\n ')" = '{"test":1}' ]
       '';
     };
-    updateScript = nix-update-script { };
   };
 
   meta = {

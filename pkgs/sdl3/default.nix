@@ -21,7 +21,6 @@
   libxrandr,
   libxtst,
   ninja,
-  nix-update-script,
   systemdLibs,
   testers,
   validatePkgConfig,
@@ -201,12 +200,7 @@ stdenv.mkDerivation (finalAttrs: {
     tests.testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
     tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
 
-    updateScript = nix-update-script {
-      extraArgs = [
-        "--version-regex"
-        "release-(3\\..*)"
-      ];
-    };
+    ekapkgs-update.version-regex = "release-(3\\..*)";
   };
 
   meta = {

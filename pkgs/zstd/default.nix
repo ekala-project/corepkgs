@@ -13,7 +13,6 @@
   enableStatic ? static,
   # these need to be ran on the host, thus disable when cross-compiling
   buildContrib ? stdenv.hostPlatform == stdenv.buildPlatform,
-  nix-update-script,
 
   # for passthru.tests
   libarchive,
@@ -114,7 +113,6 @@ stdenv.mkDerivation (finalAttrs: {
   ++ [ "out" ];
 
   passthru = {
-    updateScript = nix-update-script { };
     tests = {
 
       # Reverse dependencies

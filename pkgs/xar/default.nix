@@ -4,7 +4,6 @@
   fetchFromGitHub,
   applyPatches,
   autoreconfHook,
-  nix-update-script,
 
   # Required dependencies.
   openssl,
@@ -166,12 +165,7 @@ stdenv.mkDerivation (finalAttrs: {
             '';
       };
 
-      updateScript = nix-update-script {
-        extraArgs = [
-          "--version-regex"
-          "xar-(.*)"
-        ];
-      };
+      ekapkgs-update.version-regex = "xar-(.*)";
     };
 
   meta = {

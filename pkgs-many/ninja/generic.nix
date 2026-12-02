@@ -22,7 +22,6 @@
   python3,
   re2c,
   buildPackages,
-  nix-update-script,
 
   # for passthru.tests
   mesa,
@@ -113,7 +112,6 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru = {
     ekapkgs-update.semver-strategy = "patch";
-    updateScript = nix-update-script { };
     tests = {
       inherit mesa glib harfbuzz;
     };

@@ -9,7 +9,6 @@
   fetchFromGitHub,
   protobuf,
   libseccomp,
-  nix-update-script,
   fetchpatch,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -68,8 +67,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "--skip=json::tests::test_with_resources"
     "--skip=json::tests::test_with_dir"
   ];
-
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Sched-ext Rust userspace schedulers";
