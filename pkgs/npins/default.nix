@@ -7,7 +7,6 @@
   makeWrapper,
   installShellFiles,
   testers,
-  nix-update-script,
 
   # runtime dependencies — npins shells out to all of these
   nix, # direct calls (nix.rs:20,:264) and nix-prefetch-git's nix-hash (corepkgs#211)
@@ -73,7 +72,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   passthru.tests.version = testers.testVersion { package = finalAttrs.finalPackage; };
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Simple and convenient dependency pinning for Nix";

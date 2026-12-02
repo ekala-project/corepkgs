@@ -2,7 +2,6 @@
   lib,
   stdenv,
   fetchFromGitLab,
-  nix-update-script,
 
   cmake,
   pkg-config,
@@ -120,7 +119,6 @@ stdenv.mkDerivation (finalAttrs: {
     // lib.optionalAttrs (graphicsmagick != null) { inherit graphicsmagick; }
     // lib.optionalAttrs (gdal != null) { inherit gdal; }
     // lib.optionalAttrs (openimageio != null) { inherit openimageio; };
-    updateScript = nix-update-script { };
   };
 
   meta = {

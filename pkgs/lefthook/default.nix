@@ -4,7 +4,6 @@
   buildGoModule,
   fetchFromGitHub,
   installShellFiles,
-  nix-update-script,
   testers,
 }:
 
@@ -43,8 +42,6 @@ buildGoModule (finalAttrs: {
   passthru.tests.version = testers.testVersion {
     package = finalAttrs.finalPackage;
   };
-
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Fast and powerful Git hooks manager for any type of projects";

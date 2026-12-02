@@ -7,7 +7,6 @@
   util-linuxMinimal,
   which,
   gperf,
-  nix-update-script,
   runUnitTests,
 }:
 
@@ -51,7 +50,6 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru = {
-    updateScript = nix-update-script { };
     tests = {
       unittests = runUnitTests finalAttrs.finalPackage;
     };

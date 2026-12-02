@@ -6,7 +6,6 @@
   pkg-config,
   swig,
   testers,
-  nix-update-script,
   runUnitTests,
 }:
 
@@ -43,7 +42,6 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   passthru = {
-    updateScript = nix-update-script { };
     tests = {
       unittests = runUnitTests finalAttrs.finalPackage;
       pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;

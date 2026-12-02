@@ -13,7 +13,6 @@
   systemd,
   openssl,
   python3,
-  nix-update-script,
   versionCheckHook,
   withSystemd ? false,
   tlsSupport ? true,
@@ -108,7 +107,6 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru = {
     serverBin = "redis-server";
-    updateScript = nix-update-script { };
     # tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
     # Tests disabled: darwin currently lacks a pure pgrep which is extensively used here
   };

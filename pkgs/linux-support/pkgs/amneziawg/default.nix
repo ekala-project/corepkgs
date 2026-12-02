@@ -5,7 +5,6 @@
   srcOnly,
   kernel,
   kernelModuleMakeFlags,
-  nix-update-script,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -37,8 +36,6 @@ stdenv.mkDerivation (finalAttrs: {
     "DEPMOD=true"
     "INSTALL_MOD_PATH=${placeholder "out"}"
   ];
-
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Kernel module for the AmneziaWG";

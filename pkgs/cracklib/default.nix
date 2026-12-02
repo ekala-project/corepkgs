@@ -6,7 +6,6 @@
   zlib,
   bash,
   buildPackages,
-  nix-update-script,
   pkgsCross,
   pkgsStatic,
 }:
@@ -57,7 +56,6 @@ stdenv.mkDerivation (finalAttrs: {
     '';
 
   passthru = {
-    updateScript = nix-update-script { };
     tests = {
       cross =
         let

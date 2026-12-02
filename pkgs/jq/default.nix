@@ -8,7 +8,6 @@
   onigurumaSupport ? true,
   oniguruma,
   tzdata,
-  nix-update-script,
   testers,
 }:
 
@@ -110,12 +109,7 @@ stdenv.mkDerivation (finalAttrs: {
       build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
     };
 
-    updateScript = nix-update-script {
-      extraArgs = [
-        "--version-regex"
-        "jq-(.+)"
-      ];
-    };
+    ekapkgs-update.version-regex = "jq-(.+)";
   };
 
   meta = {

@@ -12,7 +12,6 @@
   # passthru
   bear ? null,
   tiledb ? null,
-  nix-update-script,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -65,7 +64,6 @@ stdenv.mkDerivation (finalAttrs: {
     }
     // lib.optionalAttrs (bear != null) { inherit bear; }
     // lib.optionalAttrs (tiledb != null) { inherit tiledb; };
-    updateScript = nix-update-script { };
   };
 
   meta = {
