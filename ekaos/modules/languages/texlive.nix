@@ -10,7 +10,7 @@ let
   langLib = import ./lib.nix { inherit lib; };
   mod = langLib.mkLanguageModule {
     name = "texlive";
-    defaultPackage = pkgs: pkgs.texlive;
+    defaultPackage = pkgs: pkgs.texlive.combined.scheme-medium;
   };
 in
 
