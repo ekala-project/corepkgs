@@ -4,7 +4,6 @@
   fetchFromGitHub,
   kernel,
   kernelModuleMakeFlags,
-  nix-update-script,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -28,10 +27,6 @@ stdenv.mkDerivation (finalAttrs: {
   installPhase = ''
     install -D hid-ite8291r3.ko -t $out/lib/modules/${kernel.modDirVersion}/extra
   '';
-
-  passthru.updateScript = nix-update-script {
-    extraArgs = [ "--version=branch" ];
-  };
 
   meta = {
     description = "Linux driver for the ITE 8291 RGB keyboard backlight controller";

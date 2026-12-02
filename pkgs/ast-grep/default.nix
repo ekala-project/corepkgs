@@ -5,7 +5,6 @@
   stdenv,
   installShellFiles,
   versionCheckHook,
-  nix-update-script,
   enableLegacySg ? false,
   runCommand,
   testers,
@@ -73,7 +72,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
         touch $out
       '';
     };
-    updateScript = nix-update-script { };
   };
 
   meta = {

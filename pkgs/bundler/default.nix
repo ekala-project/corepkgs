@@ -6,7 +6,6 @@
   testers,
   bundler,
   versionCheckHook,
-  nix-update-script,
 }:
 
 let
@@ -30,10 +29,6 @@ buildRubyGem {
   versionCheckProgram = "${placeholder "out"}/bin/bundler";
   versionCheckProgramArg = "--version";
   doInstallCheck = true;
-
-  passthru = {
-    updateScript = nix-update-script { };
-  };
 
   meta = {
     description = "Manage your Ruby application's gem dependencies";

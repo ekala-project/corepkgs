@@ -7,7 +7,6 @@
 
   doCheck ? !(stdenv.hostPlatform.isStatic),
   dejagnu,
-  nix-update-script,
   testers,
 
   # for passthru.tests
@@ -59,7 +58,6 @@ stdenv.mkDerivation (finalAttrs: {
   nativeCheckInputs = [ dejagnu ];
 
   passthru = {
-    updateScript = nix-update-script { };
     tests = {
       # build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
       # Tests disabled: test suite depends on dejagnu which cannot be used during

@@ -5,7 +5,6 @@
   kernel,
   kernelModuleMakeFlags,
   bc,
-  nix-update-script,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -34,8 +33,6 @@ stdenv.mkDerivation (finalAttrs: {
   preInstall = ''
     mkdir -p "$out/lib/modules/${kernel.modDirVersion}/kernel/net/wireless/"
   '';
-
-  passthru.updateScript = nix-update-script { extraArgs = [ "--version=branch=master" ]; };
 
   meta = {
     description = "Realtek rtl8821ce driver";

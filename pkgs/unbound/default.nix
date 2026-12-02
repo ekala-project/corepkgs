@@ -47,8 +47,6 @@
   withMakeWrapper ? !stdenv.hostPlatform.isMinGW,
   nghttp2,
 
-  # for passthru.updateScript
-  nix-update-script,
   # for passthru.tests
   gnutls,
   runUnitTests,
@@ -202,11 +200,7 @@ stdenv.mkDerivation (finalAttrs: {
     ) (builtins.filter (p: p != null) finalAttrs.buildInputs);
 
   passthru = {
-    updateScript = nix-update-script {
-      extraArgs = [
-        "--version-regex=release-(.+)"
-      ];
-    };
+    ekapkgs-update.version-regex = "release-(.+)";
     tests = {
       unittests = runUnitTests finalAttrs.finalPackage;
       inherit gnutls;

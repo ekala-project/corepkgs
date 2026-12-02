@@ -54,7 +54,6 @@
   docbook-xml-dtd,
   testers,
   versionCheckHook,
-  nix-update-script,
   withSudo ? false,
 }:
 
@@ -225,7 +224,6 @@ stdenv.mkDerivation (finalAttrs: {
     tests = {
       pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
     };
-    updateScript = nix-update-script { };
   };
 
   meta = {

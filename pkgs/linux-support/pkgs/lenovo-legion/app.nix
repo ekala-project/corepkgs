@@ -4,7 +4,6 @@
   libxcb,
   wrapQtAppsHook,
   python3,
-  nix-update-script,
   qtbase,
 }:
 
@@ -57,8 +56,6 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
   preFixup = ''
     makeWrapperArgs+=("''${qtWrapperArgs[@]}")
   '';
-
-  passthru.updateScript = nix-update-script { extraArgs = [ "--version=branch" ]; };
 
   meta = {
     description = "Utility to control Lenovo Legion laptop";

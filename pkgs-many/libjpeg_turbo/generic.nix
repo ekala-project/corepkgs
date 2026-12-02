@@ -30,7 +30,6 @@
   python3,
   vips ? null,
   testers,
-  nix-update-script,
 }:
 
 assert !(enableJpeg7 && enableJpeg8);
@@ -85,7 +84,6 @@ stdenv.mkDerivation (finalAttrs: {
   installCheckTarget = "test";
 
   passthru = {
-    updateScript = nix-update-script { };
     dev_private = throw "not supported anymore";
     tests = {
       inherit
