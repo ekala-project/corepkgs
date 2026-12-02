@@ -35,11 +35,7 @@ buildPythonPackage (finalAttrs: {
   # ];
 
   # checkPhase = ''
-  #   runHook preCheck
-
   #   dbus-run-session --config-file=${dbus}/share/dbus-1/session.conf -- pytest ${lib.optionalString stdenv.hostPlatform.isDarwin "--ignore=jeepney/io/tests"}
-
-  #   runHook postCheck
   # '';
 
   pythonImportsCheck = [
