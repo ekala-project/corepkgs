@@ -7,6 +7,13 @@
     nix-lib.url = "github:ekala-project/nix-lib";
   };
 
+  nixConfig = {
+    extra-substituters = [ "https://ekala-corepkgs.cachix.org" ];
+    extra-trusted-public-keys = [
+      "ekala-corepkgs.cachix.org-1:DcZV+vegWoEzacbSdXFXU4S7728C0eS9RfGpKeyHd6w="
+    ];
+  };
+
   outputs =
     {
       self,
@@ -43,12 +50,6 @@
         }
       );
       formatter = forAllSystems (system: mkTreefmt legacyPackages.${system});
-      nixConfig = {
-        extra-substituters = [ "https://ekala-corepkgs.cachix.org" ];
-        extra-trusted-public-keys = [
-          "ekala-corepkgs.cachix.org-1:DcZV+vegWoEzacbSdXFXU4S7728C0eS9RfGpKeyHd6w="
-        ];
-      };
       lib = nix-lib // {
         mkFlake = import ./lib/mk-flake.nix;
         ekaosSystem = import ./ekaos;
