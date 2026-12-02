@@ -18,7 +18,7 @@
 }:
 
 let
-  pkgs = import ../../.. { inherit system; };
+  pkgs = import ../.. { inherit system; };
   inherit (pkgs) lib;
 
   # Attempt to serialize a license value into the format Repology expects.
