@@ -19,13 +19,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "rocksdb";
-  version = "11.12";
+  version = "11.14.0";
 
   src = fetchFromGitHub {
     owner = "facebook";
     repo = "rocksdb";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-eZAkdwDQviAZjFL7YnKpStroA3gyyRKuVZdQpyCR15Y=";
+    hash = "sha256-8jnZY10OMUEzynqzkqMBCe9OPGsvRGoZG5rweDHWgDc=";
   };
 
   patches = lib.optional enableLiburing ./fix-findliburing.patch;
