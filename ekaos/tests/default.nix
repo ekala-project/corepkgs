@@ -52,4 +52,7 @@
 
   # Declarative unit enablement and unit directory reconciliation
   unit-enablement = import ./unit-enablement.nix { inherit pkgs; };
+
+  # Rendering of systemd.* unit options (pure eval)
+  systemd-units = import ./systemd-units.nix { inherit pkgs; };
 }
