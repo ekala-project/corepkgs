@@ -8,13 +8,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "libstemmer";
-  version = "3.1.1";
+  version = "3.2.1";
 
   src = fetchFromGitHub {
     owner = "snowballstem";
     repo = "snowball";
     tag = "v${finalAttrs.version}";
-    sha256 = "sha256-FpvV2brpjl0/l/EmrHN9tWFrXUUz9BDUH548MAjiTa8=";
+    sha256 = "sha256-duPM6N+wnglL41dp+ZkuAfAjcNPlTWbMZGQm3xHTIL4=";
   };
 
   nativeBuildInputs = [ perl ];
