@@ -19,12 +19,12 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "harec";
-  version = "0.26.0";
+  version = "0.26.3";
 
   src = fetchgit {
     url = "https://git.sr.ht/~sircmpwn/harec";
     rev = finalAttrs.version;
-    hash = "sha256-azj37C+Uw8wqy0lf3g/kB353iufY6P7Rf20aLCRp9a8=";
+    hash = "sha256-D6CtTesIQNrVhILkSUzurLM2rpsEk4/46/HLDnMw6qY=";
   };
 
   nativeBuildInputs = [ qbe ];
