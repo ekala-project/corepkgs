@@ -12,7 +12,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "libdeflate";
-  version = "1.26";
+  version = "1.27";
 
   outputs = [
     "out"
@@ -23,7 +23,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "ebiggers";
     repo = "libdeflate";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-QVF2XL8Qu3mTszKKtx+8BExkTGkpMANXjkAe3XXPUJQ=";
+    hash = "sha256-G2sstputKD0JGskQVVzk6sOZLFS6Pqn5368T6oRomWE=";
   };
 
   cmakeEntries = {
