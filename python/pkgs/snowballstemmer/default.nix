@@ -8,14 +8,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "snowballstemmer";
-  version = "3.1.1";
+  version = "3.2.1";
   pyproject = true;
 
   build-system = [ setuptools ];
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
-    sha256 = "sha256-4Hu8VKDXmP5gEKEjmEIuYqi/u6lcOU/QlW71jLTT4mA=";
+    sha256 = "sha256-n7WY3Rfa/ns2eWBbQKpURS3F+tL7Z8hg//7wX2eGf+c=";
   };
 
   propagatedBuildInputs = [ pystemmer ];
