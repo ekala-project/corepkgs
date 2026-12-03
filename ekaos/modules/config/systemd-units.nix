@@ -327,6 +327,27 @@ let
     };
   };
 
+  # tmpfiles.d snippets shipped by systemd.tmpfiles.packages, collected at
+  # build time: probing "${pkg}/lib/tmpfiles.d" during evaluation would be
+  # import-from-derivation. When packages ship a snippet of the same name,
+  # the later package wins.
+  packageTmpfiles =
+    pkgs.runCommand "tmpfiles.d-packages"
+      {
+        preferLocalBuild = true;
+        allowSubstitutes = false;
+      }
+      ''
+        mkdir -p "$out"
+        for pkg in ${concatMapStringsSep " " (p: escapeShellArg "${p}") cfg.tmpfiles.packages}; do
+          [ -d "$pkg/lib/tmpfiles.d" ] || continue
+          for conf in "$pkg"/lib/tmpfiles.d/*; do
+            [ -f "$conf" ] || continue
+            ln -sfn "$conf" "$out/''${conf##*/}"
+          done
+        done
+      '';
+
   # Build-time commands that populate one unit directory ("system" or "user")
   # of the /etc derivation: units shipped by packages, then the declarative
   # `.wants/` and `.requires/` links. Runs after all environment.etc entries
@@ -646,21 +667,6 @@ in
     # Units shipped by systemd.packages are linked into the generated unit
     # trees at build time (see etcBuildCommands below).
     environment.etc = mkMerge [
-      # Tmpfiles from packages
-      (listToAttrs (
-        concatMap (
-          pkg:
-          let
-            tmpfilesDir = "${pkg}/lib/tmpfiles.d";
-          in
-          optional (builtins.pathExists tmpfilesDir) (
-            nameValuePair "tmpfiles.d/${pkg.name}" {
-              source = tmpfilesDir;
-            }
-          )
-        ) cfg.tmpfiles.packages
-      ))
-
       # Generated system service units
       (listToAttrs (
         mapAttrsToList (
@@ -778,17 +784,14 @@ in
 
       ${mkUnitTreeCommands "system" cfg.install.system}
       ${mkUnitTreeCommands "user" cfg.install.user}
-    '';
-
-    system.activationScripts.systemd-units = stringAfter [ "etc" ] ''
-      # Link tmpfiles.d from packages
-      mkdir -p /etc/tmpfiles.d
-      for pkg_dir in /etc/tmpfiles.d/*/; do
-        [ -d "$pkg_dir" ] || continue
-        for conf in "$pkg_dir"/*; do
-          [ -f "$conf" ] || continue
-          ln -sf "$conf" "/etc/tmpfiles.d/$(basename "$conf")" 2>/dev/null || true
-        done
+    ''
+    + optionalString (cfg.tmpfiles.packages != [ ]) ''
+      # tmpfiles.d snippets shipped by systemd.tmpfiles.packages replace
+      # environment.etc entries of the same name.
+      mkdir -p "$out/etc/tmpfiles.d"
+      for conf in ${packageTmpfiles}/*; do
+        [ -L "$conf" ] || continue
+        ln -sfn "$conf" "$out/etc/tmpfiles.d/''${conf##*/}"
       done
     '';
   };
