@@ -6,20 +6,20 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "iets";
-  version = "0.2.0";
+  version = "0.3.0";
 
   src = fetchFromGitHub {
     owner = "numtide";
     repo = "iets";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-/dBb7a1vxJwOwxywVNQo3buw8L3PtbNZtOH0aJTGNS4=";
+    hash = "sha256-iImjAY3ffQZMo1fEDcJLYwIgRYAngSE9/LDmCjB96Ms=";
     # fixture .drv files contain nix store paths that break CA derivation resolution
     postFetch = ''
       rm -rf $out/tests/fixtures/drv
     '';
   };
 
-  cargoHash = "sha256-PsMAY7NsHb/OBWWOd6shMJsBLaWtcCwOlWaSzar8pP8=";
+  cargoHash = "sha256-mlTAAo/BuV1VcItkUCpkQc5ED/rwUGK4wH7Lvps/aZo=";
 
   meta = {
     description = "Fast Nix evaluator and remote-build client in Rust";
