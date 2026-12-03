@@ -16,14 +16,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "pyopenssl";
-  version = "25.3.0";
+  version = "26.5.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "pyca";
     repo = "pyopenssl";
     tag = finalAttrs.version;
-    hash = "sha256-lNXS3lIGFPeM7DKMFTLBiOWn+AwZtenXF5KGN5DRwO4=";
+    hash = "sha256-hVlVeNZD8V6hJTJ4JPhIKZHr5x73PcPHBzL8g5yb6FE=";
   };
 
   outputs = [
