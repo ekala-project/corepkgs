@@ -69,28 +69,6 @@ with lib;
       '';
     };
 
-    polkit = {
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-        description = ''
-          Whether to enable PolicyKit for privilege management.
-        '';
-      };
-
-      extraConfig = mkOption {
-        type = types.lines;
-        default = "";
-        description = "Extra PolicyKit configuration rules (JavaScript).";
-      };
-
-      adminIdentities = mkOption {
-        type = types.listOf types.str;
-        default = [ "unix-group:wheel" ];
-        description = "Identities that are considered system administrators by PolicyKit.";
-      };
-    };
-
     rtkit = {
       enable = mkOption {
         type = types.bool;
