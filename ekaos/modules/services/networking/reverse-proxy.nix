@@ -16,6 +16,21 @@ let
 
   hasVhosts = portsByHost != { };
 
+  acmeCert = hostname: config.security.acme.certs.${hostname};
+
+  # Serves lego's HTTP-01 challenge files on the plain HTTP server, ahead
+  # of the redirect to HTTPS
+  acmeLocation =
+    hostname:
+    let
+      cert = acmeCert hostname;
+    in
+    optionalString (cert.dnsProvider == null && cert.webroot != null) ''
+      location ^~ /.well-known/acme-challenge/ {
+        root ${cert.webroot};
+      }
+    '';
+
   mkUpstream =
     contract:
     let
@@ -56,8 +71,8 @@ let
           listen ${toString cfg.httpsPort} ssl http2;
           server_name ${hostname};
 
-          ssl_certificate /var/lib/acme/${hostname}/fullchain.pem;
-          ssl_certificate_key /var/lib/acme/${hostname}/key.pem;
+          ssl_certificate ${(acmeCert hostname).directory}/fullchain.pem;
+          ssl_certificate_key ${(acmeCert hostname).directory}/key.pem;
 
           ${concatMapStringsSep "\n" mkLocationBlock contracts}
         }
@@ -68,7 +83,11 @@ let
             server {
               listen ${toString cfg.httpPort};
               server_name ${hostname};
-              return 301 https://$host$request_uri;
+
+              ${acmeLocation hostname}
+              location / {
+                return 301 https://$host$request_uri;
+              }
             }
           ''
         else
@@ -77,6 +96,7 @@ let
               listen ${toString cfg.httpPort};
               server_name ${hostname};
 
+              ${optionalString hasAcme (acmeLocation hostname)}
               ${concatMapStringsSep "\n" mkLocationBlock contracts}
             }
           ''
@@ -166,7 +186,9 @@ in
     };
 
     ports = mkOption {
-      type = types.attrsOf types.anything;
+      type = types.attrsOf (
+        types.submodule (import ../../../../services/lib/types.nix { inherit lib; }).portContract
+      );
       default = { };
       description = "Port contracts for this service.";
     };
@@ -186,6 +208,10 @@ in
 
   config = mkIf cfg.enable {
     assertions = [
+      {
+        assertion = acmeHosts == [ ] || config.security.acme.enable;
+        message = "services.reverseProxy serves hostnames with tls.acme = true, which requires security.acme.enable.";
+      }
       {
         assertion = hasVhosts;
         message = "services.reverseProxy is enabled but no services have port contracts with hostnames. Add hostname to at least one service's port contract.";
@@ -207,7 +233,9 @@ in
           openFirewall = true;
         };
       }
-      // optionalAttrs (acmeHosts != [ ]) {
+      # Deciding on acmeHosts would recurse: it is derived from the port
+      # contracts of every service, this one included
+      // optionalAttrs config.security.acme.enable {
         https = {
           port = cfg.httpsPort;
           protocol = "tcp";
@@ -217,19 +245,55 @@ in
       };
 
       systemd = {
-        after = [ "network.target" ];
+        # The placeholder certificates let nginx start before the first
+        # issuance
+        after = [ "network.target" ] ++ map (h: "acme-selfsigned-${h}.service") acmeHosts;
+        wants = map (h: "acme-selfsigned-${h}.service") acmeHosts;
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
-          Type = "simple";
           RuntimeDirectory = "reverse-proxy";
+          # Runs as cfg.user, which cannot bind ports below 1024 by itself
+          AmbientCapabilities = "CAP_NET_BIND_SERVICE";
+          ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
         };
       };
     };
 
-    # Create runtime directories
-    system.activationScripts.reverseProxy = stringAfter [ "etc" ] ''
+    security.acme.certs = genAttrs acmeHosts (_: {
+      # nginx runs as cfg.user and reads the key itself
+      group = mkDefault config.users.users.${cfg.user}.group;
+      reloadServices = [ "reverseProxy.service" ];
+    });
+
+    # The proxy serves the HTTP-01 challenge, so it must be up before lego
+    # runs
+    systemd.services = mkIf config.security.acme.enable (
+      genAttrs (map (h: "acme-${h}") acmeHosts) (_: {
+        after = [ "reverseProxy.service" ];
+      })
+    );
+
+    # Same account as services.nginx creates
+    users.users = optionalAttrs (cfg.user == "nginx") {
+      nginx = {
+        uid = 60;
+        group = "nginx";
+        description = "Nginx web server";
+        isSystemUser = true;
+        homeDirectory = "/var/lib/nginx";
+      };
+    };
+
+    users.groups = optionalAttrs (cfg.user == "nginx") {
+      nginx.gid = 60;
+    };
+
+    # Create runtime directories; nginx writes the temp directories as
+    # cfg.user
+    system.activationScripts.reverseProxy = stringAfter [ "etc" "users" ] ''
       mkdir -p /run/reverse-proxy
       mkdir -p /tmp/client_body /tmp/proxy /tmp/fastcgi /tmp/uwsgi /tmp/scgi
+      chown ${cfg.user} /tmp/client_body /tmp/proxy /tmp/fastcgi /tmp/uwsgi /tmp/scgi
     '';
 
     environment.systemPackages = [ cfg.package ];

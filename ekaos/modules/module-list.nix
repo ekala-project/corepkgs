@@ -175,6 +175,7 @@
   ./services/networking/modemmanager.nix
   ./services/networking/pppd.nix
   ./services/networking/nginx.nix
+  ./services/networking/reverse-proxy.nix
   ./services/databases/postgresql.nix
   ./services/databases/redis.nix
 
