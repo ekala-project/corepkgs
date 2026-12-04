@@ -29,7 +29,7 @@ let
       ''
     else if rule.type == "symlink" then
       ''
-        ln -sf ${rule.target} ${rule.path}
+        ln -sfn ${rule.target} ${rule.path}
       ''
     else if rule.type == "remove" then
       ''
