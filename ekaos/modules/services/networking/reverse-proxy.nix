@@ -38,26 +38,67 @@ let
     in
     "${scheme}://127.0.0.1:${toString contract.port}";
 
-  mkLocationBlock = contract: ''
-    location ${contract.path} {
-      ${
-        if contract.transport == "grpc" then
-          "grpc_pass grpc://127.0.0.1:${toString contract.port};"
-        else
-          ''
-            proxy_pass ${mkUpstream contract};
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
-            ${optionalString (contract.transport == "http2") ''
-              proxy_http_version 1.1;
-              proxy_set_header Connection "";
-            ''}
-          ''
-      }
-    }
+  grpcPass = contract: "grpc_pass grpc://127.0.0.1:${toString contract.port};";
+
+  proxyPass = contract: ''
+    proxy_pass ${mkUpstream contract};
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    ${optionalString (contract.transport == "http2") ''
+      proxy_http_version 1.1;
+      proxy_set_header Connection "";
+    ''}
   '';
+
+  # A path may be served by one gRPC and one other contract, told apart
+  # by the request's content type
+  splitByTransport = contracts: {
+    grpc = filter (c: c.transport == "grpc") contracts;
+    other = filter (c: c.transport != "grpc") contracts;
+  };
+
+  mkLocationBlock =
+    path: contracts:
+    let
+      inherit (splitByTransport contracts) grpc other;
+    in
+    ''
+      location ${path} {
+        ${
+          if other == [ ] then
+            grpcPass (head grpc)
+          else
+            ''
+              ${optionalString (grpc != [ ]) ''
+                if ($http_content_type ~* "^application/grpc") {
+                  ${grpcPass (head grpc)}
+                }
+              ''}
+              ${proxyPass (head other)}
+            ''
+        }
+      }
+    '';
+
+  mkLocations =
+    contracts: concatStringsSep "\n" (mapAttrsToList mkLocationBlock (groupBy (c: c.path) contracts));
+
+  # Contracts that share a hostname and path but cannot share a location
+  pathConflicts = concatLists (
+    mapAttrsToList (
+      hostname: contracts:
+      mapAttrsToList (path: cs: {
+        inherit hostname path;
+        ok =
+          let
+            inherit (splitByTransport cs) grpc other;
+          in
+          length grpc <= 1 && length other <= 1;
+      }) (groupBy (c: c.path) contracts)
+    ) portsByHost
+  );
 
   mkServerBlock =
     hostname: contracts:
@@ -74,7 +115,7 @@ let
           ssl_certificate ${(acmeCert hostname).directory}/fullchain.pem;
           ssl_certificate_key ${(acmeCert hostname).directory}/key.pem;
 
-          ${concatMapStringsSep "\n" mkLocationBlock contracts}
+          ${mkLocations contracts}
         }
       ''}
       ${
@@ -97,7 +138,7 @@ let
               server_name ${hostname};
 
               ${optionalString hasAcme (acmeLocation hostname)}
-              ${concatMapStringsSep "\n" mkLocationBlock contracts}
+              ${mkLocations contracts}
             }
           ''
       }
@@ -207,16 +248,21 @@ in
   };
 
   config = mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = acmeHosts == [ ] || config.security.acme.enable;
-        message = "services.reverseProxy serves hostnames with tls.acme = true, which requires security.acme.enable.";
-      }
-      {
-        assertion = hasVhosts;
-        message = "services.reverseProxy is enabled but no services have port contracts with hostnames. Add hostname to at least one service's port contract.";
-      }
-    ];
+    assertions =
+      map (conflict: {
+        assertion = conflict.ok;
+        message = "services.reverseProxy: several port contracts serve ${conflict.hostname}${conflict.path}; a path takes at most one gRPC and one other contract.";
+      }) pathConflicts
+      ++ [
+        {
+          assertion = acmeHosts == [ ] || config.security.acme.enable;
+          message = "services.reverseProxy serves hostnames with tls.acme = true, which requires security.acme.enable.";
+        }
+        {
+          assertion = hasVhosts;
+          message = "services.reverseProxy is enabled but no services have port contracts with hostnames. Add hostname to at least one service's port contract.";
+        }
+      ];
 
     services.reverseProxy = {
       command = "${cfg.package}/bin/nginx";
