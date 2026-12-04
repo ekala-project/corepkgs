@@ -35,6 +35,9 @@
   # Port contracts (services.<name>.settings.ports -> listening port)
   port-contracts = pkgs.ekaosTest ./port-contracts.nix;
 
+  # ACME placeholder certificate, renewal units and nginx challenge serving
+  acme-nginx = pkgs.ekaosTest ./acme-nginx.nix;
+
   # Critical MVP packages test (nano, cronie, timesyncd)
   critical-packages = pkgs.ekaosTest ./critical-packages.nix;
 
