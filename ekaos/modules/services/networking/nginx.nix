@@ -51,13 +51,11 @@ let
               };
             }
           );
-          default = [
-            {
-              addr = "0.0.0.0";
-              port = 80;
-            }
-          ];
-          description = "Listen directives for this virtual host.";
+          default = [ ];
+          description = ''
+            Listen directives for this virtual host. When empty, it listens
+            on port 80, and on port 443 with SSL when it has a certificate.
+          '';
         };
 
         root = mkOption {
@@ -76,25 +74,33 @@ let
         forceSSL = mkOption {
           type = types.bool;
           default = false;
-          description = "Whether to redirect all HTTP traffic to HTTPS.";
+          description = ''
+            Whether to redirect all HTTP traffic to HTTPS. The non-SSL
+            listeners then only serve the redirect and the ACME challenge.
+          '';
         };
 
         enableACME = mkOption {
           type = types.bool;
           default = false;
-          description = "Whether to enable ACME (Let's Encrypt) for this host.";
+          description = ''
+            Whether to obtain a certificate for this host through
+            security.acme. The certificate is named after serverName and
+            covers serverAliases; the ACME HTTP-01 challenge is served on
+            the non-SSL listeners.
+          '';
         };
 
         sslCertificate = mkOption {
           type = types.nullOr types.path;
           default = null;
-          description = "Path to SSL certificate file.";
+          description = "Path to SSL certificate file. Defaults to the ACME certificate with enableACME.";
         };
 
         sslCertificateKey = mkOption {
           type = types.nullOr types.path;
           default = null;
-          description = "Path to SSL certificate key file.";
+          description = "Path to SSL certificate key file. Defaults to the ACME key with enableACME.";
         };
 
         locations = mkOption {
@@ -166,33 +172,104 @@ let
     }
   '';
 
-  # Generate server block for a virtual host
-  mkVhost = name: vhost: ''
-    server {
-      ${concatMapStringsSep "\n  " (
-        l: "listen ${l.addr}:${toString l.port}${optionalString l.ssl " ssl"};"
-      ) vhost.listen}
-      server_name ${vhost.serverName} ${concatStringsSep " " vhost.serverAliases};
+  acmeVhosts = filter (vhost: vhost.enableACME) (attrValues cfg.virtualHosts);
+  acmeCertNames = unique (map (vhost: vhost.serverName) acmeVhosts);
+  acmeCert = vhost: config.security.acme.certs.${vhost.serverName};
 
-      ${optionalString (vhost.root != null) "root ${vhost.root};"}
-      index ${vhost.index};
+  vhostCertificate =
+    vhost:
+    if vhost.sslCertificate != null then
+      vhost.sslCertificate
+    else if vhost.enableACME then
+      "${(acmeCert vhost).directory}/fullchain.pem"
+    else
+      null;
 
-      ${optionalString (vhost.sslCertificate != null) "ssl_certificate ${vhost.sslCertificate};"}
-      ${optionalString (
-        vhost.sslCertificateKey != null
-      ) "ssl_certificate_key ${vhost.sslCertificateKey};"}
+  vhostCertificateKey =
+    vhost:
+    if vhost.sslCertificateKey != null then
+      vhost.sslCertificateKey
+    else if vhost.enableACME then
+      "${(acmeCert vhost).directory}/key.pem"
+    else
+      null;
 
-      ${optionalString vhost.forceSSL ''
-        if ($scheme != "https") {
-          return 301 https://$server_name$request_uri;
+  hasSSL = vhost: vhostCertificate vhost != null;
+
+  vhostListen =
+    vhost:
+    if vhost.listen != [ ] then
+      vhost.listen
+    else
+      [
+        {
+          addr = "0.0.0.0";
+          port = 80;
+          ssl = false;
+        }
+      ]
+      ++ optional (hasSSL vhost) {
+        addr = "0.0.0.0";
+        port = 443;
+        ssl = true;
+      };
+
+  listenLines = concatMapStringsSep "\n" (
+    l: "listen ${l.addr}:${toString l.port}${optionalString l.ssl " ssl"};"
+  );
+
+  # Serves lego's HTTP-01 challenge files. ^~ keeps regex locations from
+  # taking the request.
+  acmeLocation =
+    vhost:
+    let
+      cert = acmeCert vhost;
+    in
+    optionalString (vhost.enableACME && cert.dnsProvider == null && cert.webroot != null) ''
+      location ^~ /.well-known/acme-challenge/ {
+        root ${cert.webroot};
+      }
+    '';
+
+  # Generate server blocks for a virtual host
+  mkVhost =
+    name: vhost:
+    let
+      listen = vhostListen vhost;
+      plainListen = filter (l: !l.ssl) listen;
+      sslListen = filter (l: l.ssl) listen;
+      serverNames = "${vhost.serverName} ${concatStringsSep " " vhost.serverAliases}";
+    in
+    ''
+      ${optionalString (vhost.forceSSL && plainListen != [ ]) ''
+        server {
+          ${listenLines plainListen}
+          server_name ${serverNames};
+
+          ${acmeLocation vhost}
+          location / {
+            return 301 https://$host$request_uri;
+          }
         }
       ''}
+      server {
+        ${listenLines (if vhost.forceSSL then sslListen else listen)}
+        server_name ${serverNames};
 
-      ${concatStringsSep "\n" (mapAttrsToList mkLocation vhost.locations)}
+        ${optionalString (vhost.root != null) "root ${vhost.root};"}
+        index ${vhost.index};
 
-      ${vhost.extraConfig}
-    }
-  '';
+        ${optionalString (hasSSL vhost) ''
+          ssl_certificate ${vhostCertificate vhost};
+          ssl_certificate_key ${vhostCertificateKey vhost};
+        ''}
+
+        ${acmeLocation vhost}
+        ${concatStringsSep "\n" (mapAttrsToList mkLocation vhost.locations)}
+
+        ${vhost.extraConfig}
+      }
+    '';
 
   # Full nginx.conf
   nginxConf = pkgs.writeText "nginx.conf" ''
@@ -392,6 +469,17 @@ in
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = acmeVhosts == [ ] || config.security.acme.enable;
+        message = "services.nginx.virtualHosts.<name>.enableACME requires security.acme.enable.";
+      }
+    ]
+    ++ mapAttrsToList (name: vhost: {
+      assertion = vhost.forceSSL -> hasSSL vhost;
+      message = "services.nginx.virtualHosts.${name}.forceSSL needs enableACME or sslCertificate.";
+    }) cfg.virtualHosts;
+
     services.nginx = {
       command = "${cfg.package}/bin/nginx";
       args = [
@@ -400,7 +488,10 @@ in
       ];
       restartPolicy = "always";
       systemd = {
-        after = [ "network.target" ];
+        # The placeholder certificates let nginx start before the first
+        # issuance
+        after = [ "network.target" ] ++ map (c: "acme-selfsigned-${c}.service") acmeCertNames;
+        wants = map (c: "acme-selfsigned-${c}.service") acmeCertNames;
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
           # nginx runs as cfg.user, which cannot bind ports below 1024 by
@@ -441,6 +532,25 @@ in
         openFirewall = true;
       };
     };
+
+    security.acme.certs = listToAttrs (
+      map (
+        vhost:
+        nameValuePair vhost.serverName {
+          extraDomainNames = vhost.serverAliases;
+          # nginx runs as cfg.user and reads the key itself
+          group = mkDefault cfg.group;
+          reloadServices = [ "nginx.service" ];
+        }
+      ) acmeVhosts
+    );
+
+    # nginx serves the HTTP-01 challenge, so it must be up before lego runs
+    systemd.services = mkIf config.security.acme.enable (
+      genAttrs (map (c: "acme-${c}") acmeCertNames) (_: {
+        after = [ "nginx.service" ];
+      })
+    );
 
     environment.etc."nginx/nginx.conf".source = nginxConf;
     environment.systemPackages = [ cfg.package ];
