@@ -25,13 +25,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "redis";
-  version = "8.12.0";
+  version = "8.12.1";
 
   src = fetchFromGitHub {
     owner = "redis";
     repo = "redis";
     tag = finalAttrs.version;
-    hash = "sha256-lCCQYTopXmSnnasD2YI3bJykJoOmGNqBVFXZAslkUcw=";
+    hash = "sha256-4YpYkTZ/psla6FUEV20SOQUxvqNfa7F2t/y6ARTrO5c=";
   };
 
   patches = lib.optional useSystemJemalloc (fetchpatch2 {
