@@ -7,15 +7,15 @@
   libxcrypt,
 }:
 
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "tcb";
-  version = "1.2";
+  version = "1.3";
 
   src = fetchFromGitHub {
     owner = "openwall";
     repo = "tcb";
-    rev = "070cf4aa784de13c52788ac22ff611d7cbca0854";
-    sha256 = "sha256-Sp5u7iTEZZnAqKQXoPO8eWpSkZeBzQqZI82wRQmgU9A=";
+    rev = "tcb-${finalAttrs.version}";
+    sha256 = "sha256-EpvyaIiJLZhnRL32+AYSv7yipPd9C4XacZjfiuEGSDQ=";
   };
 
   outputs = [
@@ -63,4 +63,4 @@ stdenv.mkDerivation {
     license = lib.licenses.bsd3;
     platforms = lib.systems.inspect.patterns.isGnu;
   };
-}
+})
