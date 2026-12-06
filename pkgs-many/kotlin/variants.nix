@@ -1,8 +1,8 @@
 {
   v2_1 = {
-    version = "2.1.20";
+    version = "2.1.21";
     # Kotlin 2.1 (Latest stable with K2 compiler)
-    src-hash = "sha256-oRgZew3lX/qyvI1c0DpeOQM8+1M4PWkxvHYd7AeEiRo=";
+    src-hash = "sha256-G6CKi0XamTOaBgETTMA3tUz4XpvA7b523L0nwtaEqXc=";
   };
   v2_4 = {
     version = "2.4.21";
