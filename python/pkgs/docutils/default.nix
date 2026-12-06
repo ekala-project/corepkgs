@@ -12,12 +12,12 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "docutils";
-  version = "0.23";
+  version = "0.23.1";
   pyproject = true;
 
   src = fetchurl {
     url = "mirror://sourceforge/docutils/docutils-${finalAttrs.version}.tar.gz";
-    hash = "sha256-dG9QYDIlESgKHlDrdoRu1r8jQphLKsBNxCyqGo14eZ4=";
+    hash = "sha256-ioOsiBDkEii28g6WoYOr0kYKF1f3jiYD49SzH+fSliI=";
   };
 
   build-system = [ flit-core ];
