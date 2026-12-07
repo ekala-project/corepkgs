@@ -8,13 +8,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "binaryen";
-  version = "133";
+  version = "134";
 
   src = fetchFromGitHub {
     owner = "WebAssembly";
     repo = "binaryen";
     tag = "version_${finalAttrs.version}";
-    hash = "sha256-ip10rXDnBfgSLrc4q8TXGckGnyq4SSoXQKoCU/KQIE8=";
+    hash = "sha256-P8w65jV2uOng25tr2lPhLjA8VD9JJpEf3vIE83QPsTY=";
   };
 
   nativeBuildInputs = [
