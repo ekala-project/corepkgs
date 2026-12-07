@@ -21,25 +21,20 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "cryptography";
-  version = "46.0.6";
+  version = "51.0.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "pyca";
     repo = "cryptography";
     tag = finalAttrs.version;
-    hash = "sha256-b6wQnPEf18ViqQVch+Jg1w0Cn372QKxLknD9rL4JjxY=";
+    hash = "sha256-NEh34HBwPTOPZ5mZIS0Z846oeIOuUApioP3GYpr1p3s=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-5ElDEl7MdcQfu/hy+POSBcvkNCFAMo6La5s6uRhZ/fM=";
+    hash = "sha256-+yTF8NYIBZzeQY2DdHeQWKLHNGq3y0ZpZGStXvfzKI4=";
   };
-
-  postPatch = ''
-    substituteInPlace pyproject.toml \
-      --replace-fail "--benchmark-disable" ""
-  '';
 
   build-system = [
     rustPlatform.cargoSetupHook
@@ -68,6 +63,13 @@ buildPythonPackage (finalAttrs: {
     pytest-xdist
   ]
   ++ finalAttrs.optional-dependencies.ssh;
+
+  # The test derivation runs from the unpatched source, so drop the
+  # pytest-benchmark option (not a test dependency) here rather than in postPatch.
+  preCheck = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail "--benchmark-disable" ""
+  '';
 
   pytestFlags = [ "--disable-pytest-warnings" ];
 
