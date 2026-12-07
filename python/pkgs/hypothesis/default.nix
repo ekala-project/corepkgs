@@ -3,6 +3,7 @@
   buildPythonPackage,
   isPyPy,
   fetchFromGitHub,
+  git,
   setuptools,
   attrs,
   exceptiongroup,
@@ -59,19 +60,23 @@ buildPythonPackage (finalAttrs: {
   ++ lib.optionals (pythonOlder "3.11") [ exceptiongroup ];
 
   nativeCheckInputs = [
+    # test_filestorage runs `git init` and `git status`
+    git
     pexpect
     pytest-xdist
     pytestCheckHook
   ]
   ++ lib.optionals isPyPy [ tzdata ];
 
-  # tox.ini changes how pytest runs and breaks it.
+  # Only ship the test suite: the test derivation does not apply postUnpack's
+  # sourceRoot, and tox.ini (left out here) changes how pytest runs and breaks it.
+  testPaths = [ "tests" ];
+
   # Activate the CI profile (similar to setupHook below)
   # by setting HYPOTHESIS_PROFILE [1].
   #
   # [1]: https://github.com/HypothesisWorks/hypothesis/blob/hypothesis-python-6.130.9/hypothesis-python/tests/common/setup.py#L78
   preCheck = ''
-    rm tox.ini
     export HYPOTHESIS_PROFILE=ci
   '';
 
@@ -98,8 +103,17 @@ buildPythonPackage (finalAttrs: {
     "test_find_does_not_pollute_state"
     "test_does_print_on_reuse_from_database"
     "test_prints_seed_only_on_healthcheck"
+    "test_prints_seed_on_very_slow_shrinking" # derandomize: no generated seed to print
+    "test_regex_output_should_print_as_string" # print_blob adds a @reproduce_failure note
     # calls script with the naked interpreter
     "test_constants_from_running_file"
+    # need the `snapshot` fixture from syrupy, which is not packaged
+    "test_reprs_as_created"
+    "test_reprs_as_created_interactive"
+    "test_reprs_as_created_consistent_calls_despite_indentation"
+    "test_map_to_str_prints_as_repr"
+    "test_map_to_bytes_prints_as_repr"
+    "test_invalid_call_syntax_falls_back_to_repr"
   ]
   ++ lib.optionals (pythonOlder "3.10") [
     # not sure why these tests fail with only 3.9
