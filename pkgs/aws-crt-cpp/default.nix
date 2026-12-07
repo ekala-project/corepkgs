@@ -20,7 +20,7 @@
 stdenv.mkDerivation (finalAttrs: {
   pname = "aws-crt-cpp";
   # nixpkgs-update: no auto update
-  version = "0.44.6";
+  version = "0.44.7";
 
   outputs = [
     "out"
@@ -31,7 +31,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "awslabs";
     repo = "aws-crt-cpp";
     tag = "v${finalAttrs.version}";
-    sha256 = "sha256-0L+peLta3wJeKIiAeyyzm7GzyHktSS7+LpGIA4jISJY=";
+    sha256 = "sha256-3LyfnQkesHgQEcGiPZXAWP6T8tXyAT6+gOAYKuHOi60=";
   };
 
   postPatch = ''
