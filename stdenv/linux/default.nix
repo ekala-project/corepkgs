@@ -769,7 +769,6 @@ in
             inherit (prevStage)
               gzip
               bzip2
-              xz
               bashNonInteractive
               coreutils
               findutils
@@ -784,6 +783,19 @@ in
               ;
             inherit (prevStage.grep) pcre2;
             ${localSystem.libc} = prevStage.${localSystem.libc};
+
+            # xz's passthru.tests build its consumers. Take them from this
+            # package set: the bootstrap stage's copies use fetchurl-bootstrap,
+            # which cannot evaluate fetchpatch (zstd's patches), and would not
+            # be the packages users get anyway. Only passthru changes, so the
+            # derivation is the same as prevStage.xz.
+            xz = prevStage.xz.overrideAttrs (old: {
+              passthru = old.passthru // {
+                tests = old.passthru.tests // {
+                  inherit (super) elfutils libarchive rpm;
+                };
+              };
+            });
           }
           // lib.optionalAttrs (super.stdenv.targetPlatform == localSystem) {
             # Need to get rid of these when cross-compiling.
