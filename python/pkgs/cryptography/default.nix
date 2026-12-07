@@ -36,11 +36,6 @@ buildPythonPackage (finalAttrs: {
     hash = "sha256-+yTF8NYIBZzeQY2DdHeQWKLHNGq3y0ZpZGStXvfzKI4=";
   };
 
-  postPatch = ''
-    substituteInPlace pyproject.toml \
-      --replace-fail "--benchmark-disable" ""
-  '';
-
   build-system = [
     rustPlatform.cargoSetupHook
     rustPlatform.maturinBuildHook
@@ -68,6 +63,13 @@ buildPythonPackage (finalAttrs: {
     pytest-xdist
   ]
   ++ finalAttrs.optional-dependencies.ssh;
+
+  # The test derivation runs from the unpatched source, so drop the
+  # pytest-benchmark option (not a test dependency) here rather than in postPatch.
+  preCheck = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail "--benchmark-disable" ""
+  '';
 
   pytestFlags = [ "--disable-pytest-warnings" ];
 
