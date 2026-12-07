@@ -7,20 +7,20 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "iets";
-  version = "0.3.0";
+  version = "0.4.1";
 
   src = fetchFromGitHub {
     owner = "numtide";
     repo = "iets";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-iImjAY3ffQZMo1fEDcJLYwIgRYAngSE9/LDmCjB96Ms=";
+    hash = "sha256-FI3c+i5BoDun5RAau5B2UBN7LSO9jfOPNPmHcq51Tio=";
     # fixture .drv files contain nix store paths that break CA derivation resolution
     postFetch = ''
       rm -rf $out/tests/fixtures/drv
     '';
   };
 
-  cargoHash = "sha256-mlTAAo/BuV1VcItkUCpkQc5ED/rwUGK4wH7Lvps/aZo=";
+  cargoHash = "sha256-UpmGExUrAiQPfAgrzXrGkf3ZXT3gIpnOVCpkdQAa8qs=";
 
   # source::scm::git::tests runs `git init`/`git add` in a temp repository
   nativeCheckInputs = [ git ];
