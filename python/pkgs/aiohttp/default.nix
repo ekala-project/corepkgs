@@ -5,7 +5,6 @@
   fetchFromGitHub,
   replaceVars,
   isPy310,
-  isPyPy,
   pythonOlder,
 
   # build-system
@@ -15,6 +14,7 @@
 
   # native dependencies
   llhttp,
+  pkg-config,
 
   # dependencies
   aiohappyeyeballs ? null,
@@ -25,11 +25,11 @@
   frozenlist ? null,
   multidict,
   propcache ? null,
+  typing-extensions,
   yarl ? null,
 
   # optional dependencies
   aiodns ? null,
-  brotli ? null,
   brotlicffi,
 
   # tests
@@ -42,6 +42,7 @@
   pytest-codspeed ? null,
   pytest-cov-stub ? null,
   pytest-mock ? null,
+  pytest-timeout,
   pytest-xdist ? null,
   pytestCheckHook ? null,
   re-assert ? null,
@@ -51,14 +52,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "aiohttp";
-  version = "3.13.2";
+  version = "3.14.5";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "aio-libs";
     repo = "aiohttp";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-LqYGrrWgSZazk0hjQvTFwqtU/PtMEaPi+m1Ya8Ds+pU=";
+    hash = "sha256-gSxqab8AYJ6PsMP1PYWUxQ8TJ9KtEehoekLD8ziBt+g=";
   };
 
   postPatch = ''
@@ -69,6 +70,10 @@ buildPythonPackage (finalAttrs: {
     # don't install Cython using pip
     substituteInPlace Makefile \
       --replace-fail "cythonize: .install-cython" "cythonize:"
+
+    # the warning filter imports coverage, which pytest-cov-stub does not provide
+    substituteInPlace pytest.ini \
+      --replace-fail "ignore:Couldn't import C tracer:coverage.exceptions.CoverageWarning" ""
   '';
 
   build-system = [
@@ -78,6 +83,7 @@ buildPythonPackage (finalAttrs: {
   ];
 
   nativeBuildInputs = [
+    pkg-config # used by pkgconfig to locate llhttp
     multidict # tools/gen.py imports multidict at build time
   ];
 
@@ -104,12 +110,17 @@ buildPythonPackage (finalAttrs: {
     ++ lib.optionals (pythonOlder "3.11") [
       async-timeout
     ]
+    ++ lib.optionals (pythonOlder "3.13") [
+      typing-extensions
+    ]
     ++ finalAttrs.optional-dependencies.speedups;
 
   optional-dependencies.speedups = lib.filter (x: x != null) [
     aiodns
     backports-zstd
-    (if isPyPy then brotlicffi else brotli)
+    # the Brotli Python bindings are not packaged (`brotli` is the C library);
+    # aiohttp tries brotlicffi first anyway
+    brotlicffi
   ];
 
   nativeCheckInputs = [
@@ -122,6 +133,7 @@ buildPythonPackage (finalAttrs: {
     pytest-codspeed
     pytest-cov-stub
     pytest-mock
+    pytest-timeout
     pytest-xdist
     pytestCheckHook
     re-assert
@@ -144,6 +156,8 @@ buildPythonPackage (finalAttrs: {
     # Cannot connect to host example.com:443 ssl:default [Could not contact DNS servers]
     "test_tcp_connector_ssl_shutdown_timeout_passed_to_create_connection"
   ]
+  # imports aiohttp.worker, which needs gunicorn
+  ++ lib.optionals (gunicorn == null) [ "test_no_warnings and worker" ]
   # these tests fail with python310 but succeeds with 11+
   ++ lib.optionals isPy310 [
     "test_https_proxy_unsupported_tls_in_tls"
@@ -155,13 +169,26 @@ buildPythonPackage (finalAttrs: {
     "test_close"
   ];
 
-  testPaths = [ "tests" ];
+  disabledTestPaths = [
+    # pytest-codspeed is not packaged
+    "tests/test_benchmarks_*.py"
+    # needs docker (python-on-whales) and the autobahn test suite
+    "tests/autobahn"
+  ]
+  # test modules importing test dependencies that are not packaged yet
+  ++ lib.optionals (proxy-py == null) [ "tests/test_proxy_functional.py" ]
+  ++ lib.optionals (freezegun == null) [ "tests/test_cookiejar.py" ];
+
+  testPaths = [
+    "tests"
+    "pytest.ini"
+    # test_static_file_directory_traversal_attack serves this file
+    "README.rst"
+  ];
 
   __darwinAllowLocalNetworking = true;
 
   preCheck = ''
-    # aiohttp in current folder shadows installed version
-    rm -r aiohttp
     touch tests/data.unknown_mime_type # has to be modified after 1 Jan 1990
 
     export HOME=$(mktemp -d)
