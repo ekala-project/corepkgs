@@ -440,6 +440,17 @@ stdenv.mkDerivation (
         --replace /usr/local/lib/frei0r-1 ${frei0r}/lib/frei0r-1
       substituteInPlace doc/filters.texi \
         --replace /usr/local/lib/frei0r-1 ${frei0r}/lib/frei0r-1
+    ''
+    # Vulkan-Headers 1.4.370 no longer defines VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME.
+    # Same change as upstream 8538c65284488a4d6fb16e1a2f1624269b98e7bc (applied as a
+    # patch for >= 8), which does not apply to the older branches.
+    + optionalString (packageAtLeast "6" && packageOlder "8") ''
+      substituteInPlace libavutil/hwcontext_vulkan.c \
+        --replace-fail VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME '"VK_KHR_portability_subset"'
+    ''
+    + optionalString (packageAtLeast "7" && packageOlder "8") ''
+      substituteInPlace fftools/ffplay_renderer.c \
+        --replace-fail VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME '"VK_KHR_portability_subset"'
     '';
 
     patches =
@@ -498,6 +509,13 @@ stdenv.mkDerivation (
           name = "unbreak-svt-av1-3.0.0.patch";
           url = "https://git.ffmpeg.org/gitweb/ffmpeg.git/patch/d1ed5c06e3edc5f2b5f3664c80121fa55b0baa95";
           hash = "sha256-2NVkIhQVS1UQJVYuDdeH+ZvWYKVbtwW9Myu5gx7JnbA=";
+        })
+      ]
+      ++ optionals (packageAtLeast "8") [
+        (fetchpatch2 {
+          name = "vulkan-headers-1.4.370-compat.patch";
+          url = "https://github.com/FFmpeg/FFmpeg/commit/8538c65284488a4d6fb16e1a2f1624269b98e7bc.patch";
+          hash = "sha256-QZeE1muUUQkaH4CKgxRUGco7wPfohhKdkLv+Jl0/1Mo=";
         })
       ];
 
