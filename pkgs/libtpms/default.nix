@@ -10,13 +10,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "libtpms";
-  version = "0.10.2";
+  version = "0.10.3";
 
   src = fetchFromGitHub {
     owner = "stefanberger";
     repo = "libtpms";
     tag = "v${finalAttrs.version}";
-    sha256 = "sha256-UhEpq5f/FT5DmtzQBe/Si414mOq+D4glikgRNK60GKQ=";
+    sha256 = "sha256-opzVjJBhApbALpqC1ow5106gj4z53cstBwwaEXwzcwI=";
   };
 
   hardeningDisable = [ "strictflexarrays3" ];
