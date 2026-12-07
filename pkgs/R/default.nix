@@ -164,6 +164,10 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   doCheck = true;
+  # tests/reg-IO.R, reg-IO2.R, reg-tests-1a.R and reg-tests-1b.R all write and
+  # unlink the same tests/test.dat, so running them in parallel races
+  # ("cannot open file 'test.dat': No such file or directory").
+  enableParallelChecking = false;
   preCheck = "export HOME=$TMPDIR; export TZ=CET; bin/Rscript -e 'sessionInfo()'";
 
   setupHook = ./setup-hook.sh;
