@@ -2,6 +2,7 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
+  git,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -20,6 +21,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   cargoHash = "sha256-mlTAAo/BuV1VcItkUCpkQc5ED/rwUGK4wH7Lvps/aZo=";
+
+  # source::scm::git::tests runs `git init`/`git add` in a temp repository
+  nativeCheckInputs = [ git ];
 
   meta = {
     description = "Fast Nix evaluator and remote-build client in Rust";
