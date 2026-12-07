@@ -15,7 +15,7 @@
 stdenv.mkDerivation (finalAttrs: {
   pname = "aws-c-mqtt";
   # nixpkgs-update: no auto update
-  version = "1.1.4";
+  version = "1.1.5";
 
   outputs = [
     "out"
@@ -26,7 +26,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "awslabs";
     repo = "aws-c-mqtt";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-i4FhSg29bdcc7bNaWruoR6i1vkOrtelCkrChWRKdkEA=";
+    hash = "sha256-9mw2n/RWq/TGt1LKfSzIb30xyL+6WTEDlcGj9S0olcY=";
   };
 
   nativeBuildInputs = [
