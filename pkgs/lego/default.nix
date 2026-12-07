@@ -6,16 +6,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "lego";
-  version = "5.8.2";
+  version = "5.9.0";
 
   src = fetchFromGitHub {
     owner = "go-acme";
     repo = "lego";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-k23IQ2otfAhVo2Bp3OXoOo0PZRgUKA5era32b4UL5+c=";
+    hash = "sha256-v8NEko0+xREEpXX00wbI+fVvXJfzkuZUvblJJp/vpYg=";
   };
 
-  vendorHash = "sha256-ffaPAl01gDA9MbxyD9SJXb5O07R4iEsY6aZUWEDQKGs=";
+  vendorHash = "sha256-a4ZFphrwoRaNpLfFnJa/ptsCFBUfwHLiSgOUC7oloY0=";
 
   subPackages = [ "." ];
 
