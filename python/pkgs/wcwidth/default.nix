@@ -9,15 +9,31 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "wcwidth";
-  version = "0.9.4";
+  version = "0.9.6";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "jquast";
     repo = "wcwidth";
     tag = finalAttrs.version;
-    hash = "sha256-p5T+nZI5/Lu5+hw9VILPg2fY58vtaK8bNAtRdDkj4DE=";
+    hash = "sha256-mpyZHFONk584O7T9V+sUdb30R0xJ+eXSlu58OVbEsqQ=";
   };
+
+  # tox.ini's pytest addopts enable coverage, but pytest-cov(-stub) is not
+  # packaged here, so pytest rejects the --cov* arguments. This is a preCheck
+  # (not postPatch) so it also applies to the passthru.tests derivation.
+  preCheck = ''
+    substituteInPlace tox.ini \
+      --replace-fail "--cov-append --cov-report=html " "" \
+      --replace-fail "--cov=wcwidth" ""
+
+    # tests/conftest.py requires the compiled C extension, which only the
+    # installed package has: run the tests and doctests against it instead of
+    # the source tree, which would shadow it on sys.path.
+    installed=$(cd / && python -c 'import os, wcwidth; print(os.path.dirname(wcwidth.__file__))')
+    rm -r wcwidth
+    ln -s "$installed" wcwidth
+  '';
 
   build-system = [ setuptools ];
 
