@@ -32,7 +32,7 @@ buildPythonPackage (finalAttrs: {
     owner = "HypothesisWorks";
     repo = "hypothesis";
     tag = "hypothesis-python-${finalAttrs.version}";
-    hash = "sha256-hwKkL+DmjQwHy3gF3dSTGMLE6bjeDfX3GZEVaTuuSBA=";
+    hash = "sha256-1KtH0Ad3/Yw+Knt7Ak24qZAivpoewqiKx6YPxdwOAPs=";
   };
 
   # I tried to package sphinx-selective-exclude, but it throws
