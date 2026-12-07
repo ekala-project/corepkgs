@@ -13,7 +13,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "shaderc";
-  version = "2026.4";
+  version = "2026.5";
 
   outputs = [
     "out"
@@ -27,7 +27,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "google";
     repo = "shaderc";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-T9+bpLgBQc3XmyMKL3l2Us6ZJ2d7LZJL/FpSCgA3OfE=";
+    hash = "sha256-GlBJxI6fRTlxG8AlE86XfFQw7eQf4wtMdv4vpxZxMNA=";
   };
 
   patches = [
