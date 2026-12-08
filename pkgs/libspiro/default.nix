@@ -8,13 +8,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "libspiro";
-  version = "20240903";
+  version = "20261208";
 
   src = fetchFromGitHub {
     owner = "fontforge";
     repo = "libspiro";
     tag = finalAttrs.version;
-    hash = "sha256-psEF1SWkire6ngEUcMU0xnGYaT8ktqDCBlBckToGUMg=";
+    hash = "sha256-mIADVGy1abMDseHyWOj+xa+YvTVhzaPBFZTD/xloLME=";
   };
 
   nativeBuildInputs = [
