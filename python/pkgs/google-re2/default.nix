@@ -10,7 +10,7 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "google-re2";
-  version = "1.1.20251105";
+  version = "1.1.20261208";
   pyproject = true;
 
   disabled = pythonOlder "3.8";
@@ -18,7 +18,7 @@ buildPythonPackage (finalAttrs: {
   src = fetchPypi {
     pname = "google_re2";
     inherit (finalAttrs) version;
-    hash = "sha256-HbFKKS7oMDuR6R58N+BawX08Rn8pQWx5rHCni+PmW9o=";
+    hash = "sha256-VpjR/Xk20TJn0WI024dIVsi47oV2S5U3z8fUwJ74KVE=";
   };
 
   build-system = [ setuptools ];
