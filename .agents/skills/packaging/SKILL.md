@@ -230,14 +230,14 @@ patches = [
 
 ```nix
 installPhase = ''
-  runHook preInstall
-
   mkdir -p $out/bin
   cp example $out/bin/
-
-  runHook postInstall
 '';
 ```
+
+Do **not** call `runHook preInstall` / `runHook postInstall` (or the pre/post
+hooks of any other standard phase): stdenv runs them around every phase
+automatically, so calling them by hand runs the hooks twice.
 
 **Post-install fixups:**
 ```nix

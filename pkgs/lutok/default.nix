@@ -75,9 +75,7 @@ lib.fix (
     # Test programs are built by "make check", not the default target.
     # Override checkPhase to build and run tests together via make.
     checkPhase = ''
-      runHook preCheck
       make -j''${NIX_BUILD_CORES:-1} check
-      runHook postCheck
     '';
 
     meta = {
