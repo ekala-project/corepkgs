@@ -10,7 +10,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "lerc";
-  version = "4.3.0";
+  version = "4.3.2";
 
   outputs = [
     "out"
@@ -20,8 +20,8 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "esri";
     repo = "lerc";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-ClrsgFGJCYDQD3Aorjqa+THiN+UPzrR+SomOqButX8Q=";
+    tag = "js_v${finalAttrs.version}";
+    hash = "sha256-sybjMA5XrpRd78x5sM6x6FS07R57tSJ2W/6/ZvYJsGg=";
   };
 
   # Required to get the freebsd-ports patch to apply.
