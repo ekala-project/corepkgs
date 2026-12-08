@@ -36,7 +36,6 @@
   symlinkJoin,
   concatTextFile,
   makeSetupHook,
-  nix-update-script,
   java,
   mitm-cache,
 
@@ -205,19 +204,13 @@ let
     passthru.jdk = jdk;
     passthru.unwrapped = finalAttrs.finalPackage;
 
-    passthru.updateScript =
-      if enableUpdateScript then
-        nix-update-script {
-          extraArgs = [
-            "--url=https://github.com/gradle/gradle"
-            # Gradle's .0 releases are tagged as `vX.Y.0`, but the actual
-            # release version omits the `.0`, so we'll wanto to only capture
-            # the version up but not including the the trailing `.0`.
-            "--version-regex=^v(\\d+\\.\\d+(?:\\.[1-9]\\d?)?)(\\.0)?$"
-          ];
-        }
-      else
-        null;
+    passthru.ekapkgs-update = lib.optionalAttrs enableUpdateScript {
+      github-repo = "gradle/gradle";
+      # Gradle's .0 releases are tagged as `vX.Y.0`, but the actual
+      # release version omits the `.0`, so we'll wanto to only capture
+      # the version up but not including the the trailing `.0`.
+      version-regex = "^v(\\d+\\.\\d+(?:\\.[1-9]\\d?)?)(\\.0)?$";
+    };
 
     meta = {
       inherit platforms;

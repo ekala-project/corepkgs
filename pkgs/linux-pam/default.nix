@@ -20,7 +20,6 @@
   libxml2,
   findXMLCatalogs,
   docbook-xsl-ns,
-  nix-update-script,
   withLogind ? lib.meta.availableOn stdenv.hostPlatform systemdLibs,
   withAudit ?
     lib.meta.availableOn stdenv.hostPlatform audit
@@ -116,10 +115,6 @@ stdenv.mkDerivation (finalAttrs: {
     bash
     bashNonInteractive
   ];
-
-  passthru = {
-    updateScript = nix-update-script { };
-  };
 
   meta = {
     changelog = "https://github.com/linux-pam/linux-pam/releases/tag/${finalAttrs.src.tag}";

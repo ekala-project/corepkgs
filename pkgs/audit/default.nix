@@ -21,7 +21,6 @@
     && stdenv.hostPlatform.parsed.cpu.bits == stdenv.buildPlatform.parsed.cpu.bits,
 
   # passthru
-  nix-update-script,
   testers,
   pkgsStatic ? { }, # CI has allowVariants = false, in which case pkgsMusl would not be passed. So, instead add a default here.
   pkgsMusl ? { },
@@ -140,7 +139,6 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru = {
-    updateScript = nix-update-script { };
     tests = {
       musl = pkgsMusl.audit or null;
       static = pkgsStatic.audit or null;

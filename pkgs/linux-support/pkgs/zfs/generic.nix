@@ -31,7 +31,6 @@ let
       pkg-config,
       curl,
       pam,
-      nix-update-script,
 
       # Kernel dependencies
       kernel ? null,
@@ -316,12 +315,7 @@ let
         inherit tests;
       }
       // lib.optionalAttrs (kernelModuleAttribute != "zfs_unstable") {
-        updateScript = nix-update-script {
-          extraArgs = [
-            "--version-regex=^zfs-(${lib.versions.major version}\\.${lib.versions.minor version}\\.[0-9]+)"
-            "--override-filename=pkgs/os-specific/linux/zfs/${lib.versions.major version}_${lib.versions.minor version}.nix"
-          ];
-        };
+        ekapkgs-update.version-regex = "^zfs-(${lib.versions.major version}\\.${lib.versions.minor version}\\.[0-9]+)";
       };
 
       meta = {

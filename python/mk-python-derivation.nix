@@ -12,7 +12,6 @@
   # Whether the derivation provides a Python module or not.
   toPythonModule,
   namePrefix,
-  nix-update-script,
   pypaBuildHook,
   pypaInstallHook,
   pythonCatchConflictsHook,
@@ -566,7 +565,6 @@ lib.extendMkDerivation {
             dependencies
             optional-dependencies
             ;
-          updateScript = nix-update-script { };
           tests = autoTests // (userPassthru.tests or { });
         }
         // removeAttrs userPassthru [ "tests" ];
