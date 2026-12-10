@@ -8,12 +8,12 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "distlib";
-  version = "0.4.4";
+  version = "0.4.5";
   pyproject = true;
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
-    hash = "sha256-ykF1tKx/cSI8ww7XJIxF0rOMJDnY7m5JirZ+1jzzUI0=";
+    hash = "sha256-DkCCF4friDH60aWiQLwUkvSyBtrEey9jB1dhCaZTkCA=";
   };
 
   build-system = [ setuptools ];
