@@ -12,7 +12,7 @@
     hash = "sha256-B1WaKO6qCSn/P+c8vShivC1LoRXV/AHGtlG7M7jwWIk=";
   };
   v29 = {
-    version = "29.1.3";
-    hash = "sha256-4iE84PlRkdVoZVNBOmGc+/kNINGipY4TEyGqJ4PiIFc=";
+    version = "29.2";
+    hash = "sha256-OPnaTEYUxTP4wDJDFckecc0+EzMx9HckCScwomOhNg4=";
   };
 }
