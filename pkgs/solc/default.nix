@@ -9,11 +9,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "solc";
-  version = "0.8.39";
+  version = "0.9.0";
 
   src = fetchzip {
     url = "https://github.com/ethereum/solidity/releases/download/v${finalAttrs.version}/solidity_${finalAttrs.version}.tar.gz";
-    hash = "sha256-xu3VUP2MweVP7EvWcDYKPD49aiNYgiE/BydndAQ59mI=";
+    hash = "sha256-7QEgp4e2TnR3MBidDnO4NJlkLjDprTCx+g69ibQURwA=";
   };
 
   nativeBuildInputs = [
