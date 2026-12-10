@@ -9,7 +9,7 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "argcomplete";
-  version = "3.8.0";
+  version = "3.9.1";
   pyproject = true;
 
   disabled = pythonOlder "3.8";
@@ -18,7 +18,7 @@ buildPythonPackage (finalAttrs: {
     owner = "kislyuk";
     repo = "argcomplete";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-dKlIqqvA2/eoNvCbU+aN3jQA641k/hzhtKdCKNhzrJs=";
+    hash = "sha256-DIOPhjPJabtIB4tvuFAIvjYsEo8VRgUYtG379WuPek8=";
   };
 
   build-system = [
