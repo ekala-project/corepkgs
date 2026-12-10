@@ -8,7 +8,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "vulkan-headers";
-  version = "1.4.370";
+  version = "1.4.371";
 
   nativeBuildInputs = [
     cmake
@@ -24,7 +24,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "KhronosGroup";
     repo = "Vulkan-Headers";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-TSuaPO0mOFKH3CsXvLXvQLEL9bK8yF5yy3RRyqdnS6E=";
+    hash = "sha256-BZpQc54/S0fggVLk0MkmitzpgbYHWSCOZ3OHDOPB6JE=";
   };
 
   meta = {
