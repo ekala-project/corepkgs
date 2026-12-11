@@ -12,7 +12,7 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "poetry-dynamic-versioning";
-  version = "1.10.1";
+  version = "1.10.2";
   pyproject = true;
 
   disabled = pythonOlder "3.7";
@@ -21,7 +21,7 @@ buildPythonPackage (finalAttrs: {
     owner = "mtkennerly";
     repo = "poetry-dynamic-versioning";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-M9JduX1oeaDVDZXPKst77xUWgEcxcrL+CstCBH49M/Y=";
+    hash = "sha256-uBFa55Habqb7cWMSiPv6mCyupO0J72MP2g8taOVsWuk=";
   };
 
   nativeBuildInputs = [ poetry-core ];
