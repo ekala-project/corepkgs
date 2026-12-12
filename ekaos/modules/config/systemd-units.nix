@@ -46,66 +46,109 @@ let
       '';
     };
 
-  # Type for systemd unit configuration (serviceConfig, socketConfig, etc.)
-  unitConfigType = types.attrsOf (
-    types.oneOf [
-      types.str
-      types.int
-      types.bool
-      types.path
-      types.package
-    ]
-  );
+  # Type for systemd unit configuration (unitConfig, serviceConfig, etc.).
+  # A list value is written as one line per element.
+  unitValueAtom = types.oneOf [
+    types.str
+    types.int
+    types.bool
+    types.path
+    types.package
+  ];
+  unitConfigType = types.attrsOf (types.either unitValueAtom (types.listOf unitValueAtom));
+
+  # Render a section attrset as unit-file lines. Lists become repeated keys
+  # and booleans become yes/no.
+  renderUnitValue = v: if isBool v then (if v then "yes" else "no") else toString v;
+  attrsToLines =
+    attrs:
+    concatStringsSep "\n" (
+      concatLists (mapAttrsToList (k: v: map (x: "${k}=${renderUnitValue x}") (toList v)) attrs)
+    );
+
+  unitListOption =
+    description:
+    mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      inherit description;
+    };
+
+  # [Unit] section options shared by services, sockets, timers and targets.
+  commonUnitOptions = what: {
+    description = mkOption {
+      type = types.str;
+      default = "";
+      description = "${what} description.";
+    };
+
+    documentation = unitListOption "Documentation URIs for this unit.";
+    after = unitListOption "Units that must start before this unit.";
+    before = unitListOption "Units that must start after this unit.";
+    wants = unitListOption "Units wanted by this unit.";
+    requires = unitListOption "Units required by this unit.";
+    requisite = unitListOption "Units that must already be active when this unit starts.";
+    bindsTo = unitListOption "Units this unit is bound to; it stops when they stop.";
+    partOf = unitListOption "Units whose stop or restart also stops or restarts this unit.";
+    upholds = unitListOption "Units that are kept running while this unit is active.";
+    conflicts = unitListOption "Units that cannot run at the same time as this unit.";
+    onFailure = unitListOption "Units activated when this unit enters the failed state.";
+    onSuccess = unitListOption "Units activated when this unit finishes successfully.";
+
+    startLimitIntervalSec = mkOption {
+      type = types.nullOr types.int;
+      default = null;
+      description = "StartLimitIntervalSec= for this unit, in seconds.";
+    };
+
+    startLimitBurst = mkOption {
+      type = types.nullOr types.int;
+      default = null;
+      description = "StartLimitBurst= for this unit.";
+    };
+
+    unitConfig = mkOption {
+      type = unitConfigType;
+      default = { };
+      example = {
+        ConditionPathExists = "/etc/foo.conf";
+        RequiresMountsFor = [ "/var/lib/foo" ];
+      };
+      description = "Extra systemd [Unit] section options.";
+    };
+  };
+
+  # Lines for the [Unit] section generated from commonUnitOptions.
+  unitSectionLines =
+    u:
+    concatStringsSep "\n" (
+      optional (u.description != "") "Description=${u.description}"
+      ++ optional (u.documentation != [ ]) "Documentation=${concatStringsSep " " u.documentation}"
+      ++ map (d: "After=${d}") u.after
+      ++ map (d: "Before=${d}") u.before
+      ++ map (d: "Wants=${d}") u.wants
+      ++ map (d: "Requires=${d}") u.requires
+      ++ map (d: "Requisite=${d}") u.requisite
+      ++ map (d: "BindsTo=${d}") u.bindsTo
+      ++ map (d: "PartOf=${d}") u.partOf
+      ++ map (d: "Upholds=${d}") u.upholds
+      ++ map (d: "Conflicts=${d}") u.conflicts
+      ++ map (d: "OnFailure=${d}") u.onFailure
+      ++ map (d: "OnSuccess=${d}") u.onSuccess
+      ++ optional (
+        u.startLimitIntervalSec != null
+      ) "StartLimitIntervalSec=${toString u.startLimitIntervalSec}"
+      ++ optional (u.startLimitBurst != null) "StartLimitBurst=${toString u.startLimitBurst}"
+      ++ optional (u.unitConfig != { }) (attrsToLines u.unitConfig)
+    );
 
   # Type for a systemd service unit
   serviceOptions = {
-    options = {
+    options = commonUnitOptions "Service" // {
       enable = mkOption {
         type = types.bool;
         default = true;
         description = "Whether to enable this service.";
-      };
-
-      description = mkOption {
-        type = types.str;
-        default = "";
-        description = "Service description.";
-      };
-
-      after = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units that must start before this service.";
-      };
-
-      before = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units that must start after this service.";
-      };
-
-      wants = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units wanted by this service.";
-      };
-
-      requires = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units required by this service.";
-      };
-
-      bindsTo = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units this service binds to.";
-      };
-
-      conflicts = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units that conflict with this service.";
       };
 
       wantedBy = mkOption {
@@ -192,13 +235,7 @@ let
 
   # Type for a systemd socket unit
   socketOptions = {
-    options = {
-      description = mkOption {
-        type = types.str;
-        default = "";
-        description = "Socket description.";
-      };
-
+    options = commonUnitOptions "Socket" // {
       wantedBy = mkOption {
         type = types.listOf types.str;
         default = [ ];
@@ -224,72 +261,12 @@ let
 
   # Type for a systemd target unit
   targetOptions = {
-    options = {
-      description = mkOption {
-        type = types.str;
-        default = "";
-        description = "Target description.";
-      };
-
-      wants = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units wanted by this target.";
-      };
-
-      requires = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units required by this target.";
-      };
-
-      after = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units that must start before this target.";
-      };
-
-      before = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units that must start after this target.";
-      };
-
-      bindsTo = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units this target is bound to; it stops when they stop.";
-      };
-
-      partOf = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units whose stop or restart also stops or restarts this target.";
-      };
-
-      conflicts = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Units that cannot run at the same time as this target.";
-      };
-
-      documentation = mkOption {
-        type = types.listOf types.str;
-        default = [ ];
-        description = "Documentation URIs for this target.";
-      };
-    };
+    options = commonUnitOptions "Target";
   };
 
   # Type for a systemd timer unit
   timerOptions = {
-    options = {
-      description = mkOption {
-        type = types.str;
-        default = "";
-        description = "Timer description.";
-      };
-
+    options = commonUnitOptions "Timer" // {
       wantedBy = mkOption {
         type = types.listOf types.str;
         default = [ ];
@@ -376,25 +353,17 @@ let
     in
     pkgs.writeText "${name}.service" ''
       [Unit]
-      ${optionalString (svc.description != "") "Description=${svc.description}"}
-      ${concatMapStringsSep "\n" (d: "After=${d}") svc.after}
-      ${concatMapStringsSep "\n" (d: "Before=${d}") svc.before}
-      ${concatMapStringsSep "\n" (d: "Wants=${d}") svc.wants}
-      ${concatMapStringsSep "\n" (d: "Requires=${d}") svc.requires}
-      ${concatMapStringsSep "\n" (d: "BindsTo=${d}") svc.bindsTo}
-      ${concatMapStringsSep "\n" (d: "Conflicts=${d}") svc.conflicts}
+      ${unitSectionLines svc}
       ${switchKeys.unitLines name svc}
 
       [Service]
       ${switchKeys.serviceLines svc}
       ${optionalString (svc.script != null) "ExecStart=${execStart}"}
-      ${concatStringsSep "\n" (
-        mapAttrsToList (k: v: "${k}=${toString v}") (
-          removeAttrs svc.serviceConfig [ "ExecStart" ]
-          // optionalAttrs (svc.script == null && svc.serviceConfig ? ExecStart) {
-            ExecStart = svc.serviceConfig.ExecStart;
-          }
-        )
+      ${attrsToLines (
+        removeAttrs svc.serviceConfig [ "ExecStart" ]
+        // optionalAttrs (svc.script == null && svc.serviceConfig ? ExecStart) {
+          ExecStart = svc.serviceConfig.ExecStart;
+        }
       )}
       ${concatStringsSep "\n" envLines}
       ${pathStr}
@@ -409,12 +378,12 @@ let
     name: sock:
     pkgs.writeText "${name}.socket" ''
       [Unit]
-      ${optionalString (sock.description != "") "Description=${sock.description}"}
+      ${unitSectionLines sock}
       ${switchKeys.unitLines name sock}
 
       [Socket]
       ${concatMapStringsSep "\n" (s: "ListenStream=${s}") sock.listenStreams}
-      ${concatStringsSep "\n" (mapAttrsToList (k: v: "${k}=${toString v}") sock.socketConfig)}
+      ${attrsToLines sock.socketConfig}
 
       [Install]
       ${concatMapStringsSep "\n" (t: "WantedBy=${t}") sock.wantedBy}
@@ -425,17 +394,7 @@ let
     name: tgt:
     pkgs.writeText "${name}.conf" ''
       [Unit]
-      ${optionalString (tgt.description != "") "Description=${tgt.description}"}
-      ${optionalString (
-        tgt.documentation != [ ]
-      ) "Documentation=${concatStringsSep " " tgt.documentation}"}
-      ${concatMapStringsSep "\n" (u: "Wants=${u}") tgt.wants}
-      ${concatMapStringsSep "\n" (u: "Requires=${u}") tgt.requires}
-      ${concatMapStringsSep "\n" (u: "BindsTo=${u}") tgt.bindsTo}
-      ${concatMapStringsSep "\n" (u: "PartOf=${u}") tgt.partOf}
-      ${concatMapStringsSep "\n" (u: "Conflicts=${u}") tgt.conflicts}
-      ${concatMapStringsSep "\n" (u: "After=${u}") tgt.after}
-      ${concatMapStringsSep "\n" (u: "Before=${u}") tgt.before}
+      ${unitSectionLines tgt}
     '';
 
   # Generate a systemd timer unit file
@@ -443,11 +402,11 @@ let
     name: tmr:
     pkgs.writeText "${name}.timer" ''
       [Unit]
-      ${optionalString (tmr.description != "") "Description=${tmr.description}"}
+      ${unitSectionLines tmr}
       ${switchKeys.unitLines name tmr}
 
       [Timer]
-      ${concatStringsSep "\n" (mapAttrsToList (k: v: "${k}=${toString v}") tmr.timerConfig)}
+      ${attrsToLines tmr.timerConfig}
 
       [Install]
       ${concatMapStringsSep "\n" (t: "WantedBy=${t}") tmr.wantedBy}
