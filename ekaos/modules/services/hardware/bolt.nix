@@ -32,7 +32,9 @@ in
     environment.systemPackages = [ cfg.package ];
     services.udev.packages = [ cfg.package ];
 
-    # TODO: systemd.packages not yet available in ekaOS
-    # systemd.packages = [ cfg.package ];
+    # bolt.service has no [Install] section: it is started on demand by the
+    # udev rule (SYSTEMD_WANTS) or by D-Bus activation of org.freedesktop.bolt.
+    services.dbus.packages = [ cfg.package ];
+    systemd.packages = [ cfg.package ];
   };
 }

@@ -8,6 +8,9 @@
 }:
 let
   cfg = config.services.fprintd;
+  # TODO: tod.enable is broken: there is no pkgs.fprintd-tod, and the
+  # FP_TOD_DRIVERS_DIR environment NixOS sets needs a drop-in for the packaged
+  # fprintd.service (systemd.services.fprintd would shadow the whole unit).
   fprintdPkg = if cfg.tod.enable then pkgs.fprintd-tod else cfg.package;
 in
 {
@@ -33,10 +36,15 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # The D-Bus service file delegates activation to fprintd.service
+    # (SystemdService=), so the unit must be installed for pam_fprintd and
+    # fprintd-* clients to reach net.reactivated.Fprint.
     services.dbus.packages = [ fprintdPkg ];
+    systemd.packages = [ fprintdPkg ];
     environment.systemPackages = [ fprintdPkg ];
 
-    # TODO: systemd.packages not yet available in ekaOS
-    # systemd.packages = [ fprintdPkg ];
+    # fprintd authorizes every device method (Claim, Verify, Enroll) through
+    # polkit and answers "Not Authorized" when polkitd is unreachable.
+    security.polkit.enable = lib.mkDefault true;
   };
 }

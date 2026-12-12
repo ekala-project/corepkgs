@@ -52,4 +52,7 @@
 
   # Declarative unit enablement and unit directory reconciliation
   unit-enablement = import ./unit-enablement.nix { inherit pkgs; };
+
+  # services.fprintd unit installation and D-Bus activation
+  fprintd = import ./fprintd.nix { inherit pkgs; };
 }

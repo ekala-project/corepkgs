@@ -33,7 +33,11 @@ in
     services.dbus.packages = [ cfg.package ];
     services.udev.packages = [ cfg.package ];
 
-    # TODO: systemd.packages not yet available in ekaOS
-    # systemd.packages = [ cfg.package ];
+    systemd.packages = [ cfg.package ];
+
+    # The unit's [Install] WantedBy=graphical.target is not applied to
+    # packaged units, so enable it declaratively. multi-user.target, as in
+    # NixOS, also covers systems that never reach graphical.target.
+    systemd.install.system."power-profiles-daemon.service".wantedBy = [ "multi-user.target" ];
   };
 }
