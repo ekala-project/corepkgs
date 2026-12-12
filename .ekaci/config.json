@@ -1,7 +1,8 @@
 {
   "jobs": {
     "core-pkgs": {
-      "file": "/ci/ci-jobs.nix"
+      "file": "/ci/ci-jobs.nix",
+      "allow_eval_failures": false
     }
   }
 }
