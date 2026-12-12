@@ -35,6 +35,9 @@
   # Port contracts (services.<name>.settings.ports -> listening port)
   port-contracts = pkgs.ekaosTest ./port-contracts.nix;
 
+  # polkitd activation and authorization checks
+  polkit = pkgs.ekaosTest ./polkit.nix;
+
   # Critical MVP packages test (nano, cronie, timesyncd)
   critical-packages = pkgs.ekaosTest ./critical-packages.nix;
 
