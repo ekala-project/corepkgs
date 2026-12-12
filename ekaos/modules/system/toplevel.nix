@@ -447,8 +447,10 @@ in
   };
 
   config = {
-    # Default system build (uses systemd by default via misc/defaults.nix)
-    system.build.toplevel = baseSystem;
+    # Default system build (uses systemd by default via misc/defaults.nix).
+    # Failed assertions throw and warnings are printed when the toplevel
+    # is evaluated, so a broken configuration cannot produce a system.
+    system.build.toplevel = lib.asserts.checkAssertWarn config.assertions config.warnings baseSystem;
 
     # Service manager variants - lazily evaluated via extendModules
     # Users select the service manager by choosing which build attribute to use
