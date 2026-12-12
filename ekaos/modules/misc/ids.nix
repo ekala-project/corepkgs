@@ -47,6 +47,7 @@
       gnome-remote-desktop = 906;
       bluealsa = 907;
       ollama = 908;
+      acme = 909;
     };
 
     # lp, audio and the other base groups are builtins in users-groups.nix
@@ -71,6 +72,7 @@
       colord = 905;
       gnome-remote-desktop = 906;
       ollama = 908;
+      acme = 909;
     };
   };
 }
