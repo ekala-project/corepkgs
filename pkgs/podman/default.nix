@@ -37,13 +37,13 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "podman";
-  version = "6.1.4";
+  version = "6.2.1";
 
   src = fetchFromGitHub {
     owner = "containers";
     repo = "podman";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-RTPxNoKRqFGDFEYHUwPbsNAAZqNfBXbetfphxrwn6eM=";
+    hash = "sha256-MERd0C+mzdw7BXK9b2yppe12CtwA7LhDGj05eMs0/NE=";
   };
 
   patches = [
@@ -138,7 +138,8 @@ buildGoModule (finalAttrs: {
     tests = {
       version = testers.testVersion {
         package = finalAttrs.finalPackage;
-        command = "podman --version";
+        # podman resolves $HOME on startup; the sandbox HOME (/homeless-shelter) does not exist
+        command = "HOME=$TMPDIR podman --version";
       };
     };
     # do not add qemu to this wrapper, store paths get written to the podman vm config and break when GCed
