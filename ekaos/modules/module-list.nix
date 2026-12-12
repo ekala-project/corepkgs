@@ -22,6 +22,7 @@
 
   # Hardware
   ./hardware/firmware.nix
+  ./hardware/graphics.nix
   ./hardware/facter
   ./hardware/cpu.nix
   ./hardware/ipu6.nix

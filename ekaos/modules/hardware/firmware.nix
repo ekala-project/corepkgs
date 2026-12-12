@@ -138,36 +138,6 @@ in
       };
     };
 
-    graphics = {
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-        description = ''
-          Whether to enable graphics/GPU support.
-
-          Installs Mesa drivers and enables DRI.
-        '';
-      };
-
-      enable32Bit = mkOption {
-        type = types.bool;
-        default = false;
-        description = "Whether to enable 32-bit graphics drivers (for Steam, Wine, etc.).";
-      };
-
-      extraPackages = mkOption {
-        type = types.listOf types.package;
-        default = [ ];
-        description = "Additional graphics driver packages.";
-      };
-
-      extraPackages32 = mkOption {
-        type = types.listOf types.package;
-        default = [ ];
-        description = "Additional 32-bit graphics driver packages.";
-      };
-    };
-
     i2c = {
       enable = mkOption {
         type = types.bool;
@@ -230,11 +200,6 @@ in
       };
 
       services.dbus.packages = [ cfg.bluetooth.package ];
-    })
-
-    # Graphics
-    (mkIf cfg.graphics.enable {
-      environment.systemPackages = cfg.graphics.extraPackages;
     })
 
     # I2C
