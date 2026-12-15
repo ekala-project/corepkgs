@@ -34,39 +34,7 @@ let
     };
   };
 
-  # Topologically sort activation scripts by dependencies
-  sortActivationScripts =
-    scripts:
-    let
-      # Create dependency graph
-      scriptNames = attrNames scripts;
-
-      # Simple topological sort (Kahn's algorithm)
-      sort =
-        remaining: sorted:
-        if remaining == [ ] then
-          sorted
-        else
-          let
-            # Find scripts with no unsatisfied dependencies
-            ready = filter (
-              name:
-              let
-                deps = scripts.${name}.deps or [ ];
-                unsatisfied = filter (d: elem d remaining) deps;
-              in
-              unsatisfied == [ ]
-            ) remaining;
-
-            # Remove ready scripts from remaining
-            newRemaining = filter (name: !(elem name ready)) remaining;
-          in
-          if ready == [ ] then
-            throw "Circular dependency in activation scripts: ${toString remaining}"
-          else
-            sort newRemaining (sorted ++ ready);
-    in
-    sort scriptNames [ ];
+  activationLib = import ../../lib/activation-script.nix { inherit lib pkgs; };
 
   # Reconciles /etc/systemd/{system,user} against /etc/static
   pruneEtc = pkgs.writeShellScript "ekaos-prune-etc" ''
@@ -90,40 +58,29 @@ let
     ${builtins.readFile ./sync-unit-dir.sh}
   '';
 
-  # Build the activation script
-  activationScript =
-    let
-      sortedScripts = sortActivationScripts config.system.activationScripts;
+  # Tools the snippets call by bare name. The system profile comes last
+  # so that boot (stage-2 PATH) and switch (sudo secure_path) see the same
+  # tools.
+  activationPath = [
+    pkgs.coreutils
+    pkgs.findutils
+    pkgs.grep
+    pkgs.sed
+    pkgs.gawk
+    pkgs.getent
+    pkgs.shadow
+    pkgs.util-linux
+    pkgs.kmod
+    pkgs.net-tools
+    pkgs.procps
+    config.systemd.package
+    config.system.path
+  ];
 
-      scriptBodies = map (
-        name:
-        let
-          script = config.system.activationScripts.${name};
-        in
-        ''
-          # Activation script: ${name}
-          ${script.text}
-        ''
-      ) sortedScripts;
-
-    in
-    pkgs.writeScript "activate" ''
-      #!${pkgs.runtimeShell}
-      set -e
-
-      # Parse arguments
-      action="''${1:-switch}"
-
-      echo "Running activation scripts (action: $action)..."
-
-      # Set current system symlink
-      mkdir -p /run
-      ln -sfn @out@ /run/current-system
-
-      ${concatStringsSep "\n" scriptBodies}
-
-      echo "Activation complete."
-    '';
+  activationScript = activationLib.mkActivationScript {
+    scripts = config.system.activationScripts;
+    path = activationPath;
+  };
 
 in
 
@@ -170,39 +127,62 @@ in
         deps = [ ];
         text = ''
           echo "Setting up /etc..."
+          mkdir -p /etc
+
           # Remember the previous generation's tree so files it installed
           # and this one dropped can be pruned below.
           oldEtcStatic=
           if [ -L /etc/static ]; then
             oldEtcStatic=$(readlink -f /etc/static)
-            rm /etc/static
           fi
-          ln -sfn ${config.system.build.etc}/etc /etc/static
+          ln -sfn ${config.system.build.etc}/etc /etc/.static.tmp
+          mv -T /etc/.static.tmp /etc/static
 
-          # For now, just ensure /etc exists
-          # In a full implementation, we'd manage /etc overlays here
-          if [ ! -d /etc ]; then
-            mkdir -p /etc
-          fi
+          # Copy one entry of /etc/static into a directory under /etc.
+          # cp cannot replace a directory with a file or the other way
+          # round, so an entry that changed type is removed first, but only
+          # if the previous generation installed it; anything else is left
+          # for the administrator.
+          etcFailed=
+          installEtcEntry() {
+            local src=$1 destDir=$2 rel=$3
+            local dest="$destDir/''${src##*/}"
+            if [ -e "$dest" ] || [ -L "$dest" ]; then
+              local srcIsDir="" destIsDir=""
+              if [ -d "$src" ]; then srcIsDir=1; fi
+              if [ -d "$dest" ]; then destIsDir=1; fi
+              if [ "$srcIsDir" != "$destIsDir" ]; then
+                if [ -n "$oldEtcStatic" ] \
+                  && { [ -e "$oldEtcStatic/$rel" ] || [ -L "$oldEtcStatic/$rel" ]; }; then
+                  rm -rf "$dest"
+                else
+                  echo "Not replacing $dest: its type changed and the previous generation did not install it" >&2
+                  etcFailed=1
+                  return 0
+                fi
+              fi
+            fi
+            cp -rfL "$src" "$destDir/"
+          }
 
           # Copy files from /etc/static to /etc, overwriting any existing files.
           # The systemd unit directories are excluded: they are reconciled
           # below so that administrator state survives activation.
-          if [ -d /etc/static ]; then
-            for entry in /etc/static/*; do
-              if [ "''${entry##*/}" = systemd ] && [ -d "$entry" ]; then
-                mkdir -p /etc/systemd
-                for sub in "$entry"/*; do
-                  case "''${sub##*/}" in
-                    system | user) continue ;;
-                  esac
-                  cp -rfL "$sub" /etc/systemd/
-                done
-              else
-                cp -rfL "$entry" /etc/
-              fi
-            done
-          fi
+          for entry in /etc/static/*; do
+            [ -e "$entry" ] || continue
+            name=''${entry##*/}
+            if [ "$name" = systemd ] && [ -d "$entry" ]; then
+              mkdir -p /etc/systemd
+              for sub in "$entry"/*; do
+                case "''${sub##*/}" in
+                  system | user) continue ;;
+                esac
+                installEtcEntry "$sub" /etc/systemd "systemd/''${sub##*/}"
+              done
+            else
+              installEtcEntry "$entry" /etc "$name"
+            fi
+          done
 
           # Copies keep the read-only store mode; apply the declared ones
           ${concatMapStrings (f: ''
@@ -222,6 +202,11 @@ in
           # managed by the configuration, everything else is left alone.
           ${syncUnitDir} /etc/static/systemd/system /etc/systemd/system
           ${syncUnitDir} /etc/static/systemd/user /etc/systemd/user
+
+          if [ -n "$etcFailed" ]; then
+            echo "Some /etc entries could not be installed" >&2
+            exit 1
+          fi
         '';
         supportsDryActivation = true;
       };
