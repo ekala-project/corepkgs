@@ -66,7 +66,11 @@ let
     # Run the activation script
     echo "Running activation script..."
     if [ -x "$systemConfig/activate" ]; then
-      "$systemConfig/activate"
+      # A failed snippet must not stop the boot: exiting here would kill
+      # PID 1. The activation script reports which snippets failed.
+      if ! "$systemConfig/activate"; then
+        echo "Warning: activation script reported errors, continuing boot" >&2
+      fi
     else
       echo "Warning: No activation script found at $systemConfig/activate"
     fi
