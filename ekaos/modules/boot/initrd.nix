@@ -16,6 +16,24 @@ with lib;
 let
   cfg = config.boot.initrd;
 
+  # Filesystems the initrd mounts before switching to stage 2: the root
+  # filesystem, /nix, /nix/store and anything marked neededForBoot.
+  # Sorted by mount point so parents are mounted before their children.
+  initrdFileSystems = sort (a: b: a.mountPoint < b.mountPoint) (
+    filter (
+      fs:
+      fs.enable
+      && (
+        fs.neededForBoot
+        || elem fs.mountPoint [
+          "/"
+          "/nix"
+          "/nix/store"
+        ]
+      )
+    ) (attrValues config.fileSystems)
+  );
+
 in
 
 {
@@ -263,6 +281,7 @@ in
         supportedFilesystems
         ;
       inherit pkgs lib;
+      fileSystems = initrdFileSystems;
       kernelPackages = config.boot.kernelPackages;
     };
 
