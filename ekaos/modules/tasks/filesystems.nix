@@ -141,7 +141,18 @@ let
         neededForBoot = mkOption {
           type = types.bool;
           default = false;
-          description = "Whether this filesystem is required during early boot.";
+          description = ''
+            Whether this filesystem is required during early boot.
+            Such filesystems are mounted by the initrd (under the new root)
+            before switching to stage 2. The root filesystem, /nix and
+            /nix/store are always mounted by the initrd.
+          '';
+        };
+
+        noCheck = mkOption {
+          type = types.bool;
+          default = false;
+          description = "Disable running fsck on this filesystem in the initrd.";
         };
       };
 
