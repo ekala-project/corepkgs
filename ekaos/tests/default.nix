@@ -50,6 +50,9 @@
   # Lightweight boot tests (no disk image, 9p nix store)
   boot-to-multiuser = import ./boot-to-multiuser.nix { inherit pkgs; };
 
+  # Account ids, passwords and imperative accounts across generations (no VM)
+  users-groups = import ./users-groups.nix { inherit pkgs; };
+
   # Declarative unit enablement and unit directory reconciliation
   unit-enablement = import ./unit-enablement.nix { inherit pkgs; };
 }

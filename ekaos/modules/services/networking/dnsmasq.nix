@@ -229,7 +229,7 @@ in
     };
     users.groups.dnsmasq.gid = mkDefault config.ids.gids.dnsmasq;
 
-    system.activationScripts.dnsmasq = stringAfter [ "etc" ] ''
+    system.activationScripts.dnsmasq = stringAfter [ "etc" "users" ] ''
       mkdir -m 755 -p ${stateDir}
       touch ${stateDir}/dnsmasq.leases
       chown -R dnsmasq:dnsmasq ${stateDir}

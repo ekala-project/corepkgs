@@ -191,8 +191,7 @@ in
       mode = "0644";
     };
 
-    # A useradd at activation would be undone by the next generated
-    # /etc/passwd, so the user is declared
+    # Declared, so the account exists without a useradd at activation
     users.users.systemd-timesync = {
       isSystemUser = true;
       uid = 154;
@@ -202,7 +201,7 @@ in
     users.groups.systemd-timesync.gid = 154;
 
     # Create state directory
-    system.activationScripts.timesyncd = stringAfter [ "etc" ] ''
+    system.activationScripts.timesyncd = stringAfter [ "etc" "users" ] ''
       # Create timesyncd state directory
       mkdir -p /var/lib/systemd/timesync
       chmod 755 /var/lib/systemd/timesync

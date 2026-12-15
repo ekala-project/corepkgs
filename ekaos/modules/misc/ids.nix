@@ -1,9 +1,9 @@
 # Static user and group ids for the accounts ekaos modules create
 #
-# /etc/passwd and /etc/group are generated at evaluation time, with no
-# allocation state on disk, so a system account's id has to be fixed in
-# the configuration: one that changed between generations would leave
-# the service's files owned by someone else.
+# Normal users get an id allocated at activation, but a system account's
+# id is fixed in the configuration: it is the same on every machine, and
+# the service's files may exist before the account does (in an image, or
+# state copied from another host).
 #
 # Numbers are NixOS's where it has (or had) one, so state moved from a
 # NixOS machine keeps its ownership. Ids NixOS never assigned are taken
