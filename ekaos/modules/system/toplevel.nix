@@ -61,55 +61,83 @@ let
     substituteInPlace $out/activate \
       --replace '@out@' "$out"
 
-    # Create bin directory and switch-to-configuration wrapper
+    # Create bin directory and the NixOS-compatible switch-to-configuration.
+    #
+    # This is the legacy entry point for tools that drive a toplevel the
+    # NixOS way (make-disk-image, nixos-install, deploy-rs, colmena, ...).
+    # `ekapkgs system switch` does not use it: it reads ekaos-switch-version
+    # and calls bin/install-bootloader and activate itself, and also stops,
+    # restarts and starts changed units. This script cannot do the latter,
+    # so `switch` and `test` here only run the activation script; use
+    # `ekapkgs system switch` to have unit changes take effect immediately.
     mkdir -p $out/bin
     cat > $out/bin/switch-to-configuration <<'WRAPPER'
     #!${pkgs.runtimeShell}
-    set -e
-    action="''${1:-switch}"
+    set -euo pipefail
 
-    # Install bootloader when requested (e.g. during disk image creation)
-    if [ -n "$EKAOS_INSTALL_BOOTLOADER" ] || [ -n "$NIXOS_INSTALL_BOOTLOADER" ]; then
-      if [ -x $out/bin/install-bootloader ]; then
-        echo "Installing bootloader..."
-        $out/bin/install-bootloader $out
-      fi
+    toplevel=@out@
 
-      # Write boot entry directly (fallback for fresh installs without generations)
-      bootMount="${config.boot.loader.efi.efiSysMountPoint}"
-      if [ -d "$bootMount" ] && [ ! -f "$bootMount/loader/entries/ekaos.conf" ]; then
-        echo "Writing boot entry..."
-        mkdir -p "$bootMount/ekaos" "$bootMount/loader/entries"
+    usage() {
+      cat >&2 <<USAGE
+    Usage: $0 [switch|boot|test|dry-activate]
 
-        # Copy kernel
-        cp $out/extra-dependencies/kernel/${config.system.boot.loader.kernelFile} "$bootMount/ekaos/vmlinuz" 2>/dev/null || true
+    switch:       make the configuration the boot default and activate it now
+    boot:         make the configuration the boot default
+    test:         activate the configuration, but don't make it the boot default
+    dry-activate: show what would be done if this configuration were activated
 
-        cp $out/initrd "$bootMount/ekaos/initrd"
+    Units are not restarted by this script; use 'ekapkgs system switch' for that.
+    USAGE
+      exit 1
+    }
 
-        # Write loader config
-        cat > "$bootMount/loader/loader.conf" << 'LOADEREOF'
-    timeout 3
-    default ekaos.conf
-    editor no
-    LOADEREOF
+    [ "$#" -eq 1 ] || usage
+    action=$1
+    case "$action" in
+      switch | boot | test | dry-activate) ;;
+      *) usage ;;
+    esac
+    export NIXOS_ACTION="$action" EKAOS_ACTION="$action"
 
-        # Write boot entry
-        cat > "$bootMount/loader/entries/ekaos.conf" << ENTRYEOF
-    title   ekaos
-    linux   /ekaos/vmlinuz
-    initrd  /ekaos/initrd
-    options init=$out/init ${toString config.boot.kernelParams}
-    ENTRYEOF
-      fi
+    if [ "$action" = dry-activate ]; then
+      # The activation script has no dry-run mode, so do not run it.
+      echo "would activate the configuration $toplevel"
+      echo "(unit changes are not shown; use 'ekapkgs system switch --dry-run' for a full plan)"
+      exit 0
     fi
 
-    exec $out/activate "$action"
+    if [ "$EUID" -ne 0 ]; then
+      echo "$0: must be run as root" >&2
+      exit 1
+    fi
+
+    # Shares its lock with the ekaos switch engine.
+    if mkdir -p /run/ekaos 2>/dev/null && exec 9>>/run/ekaos/switch.lock; then
+      if ! ${pkgs.util-linux}/bin/flock -n 9; then
+        echo "$0: another switch is in progress (/run/ekaos/switch.lock)" >&2
+        exit 1
+      fi
+    else
+      echo "$0: warning: could not take /run/ekaos/switch.lock, continuing without it" >&2
+    fi
+
+    if [ "$action" = switch ] || [ "$action" = boot ]; then
+      # EKAOS_INSTALL_BOOTLOADER / NIXOS_INSTALL_BOOTLOADER pass through and
+      # ask the installer for a fresh install of the boot loader itself.
+      "$toplevel/bin/install-bootloader" "$toplevel" 9>&-
+      # In case the new generation hangs the machine.
+      ${pkgs.coreutils}/bin/sync -f /nix/store || true
+    fi
+
+    if [ "$action" = boot ]; then
+      exit 0
+    fi
+
+    "$toplevel/activate" "$action" 9>&-
     WRAPPER
     chmod +x $out/bin/switch-to-configuration
-
-    # Substitute $out in switch-to-configuration
     substituteInPlace $out/bin/switch-to-configuration \
-      --replace '$out' "$out"
+      --replace-fail '@out@' "$out"
 
     # Create symlinks to key components
     ln -s ${config.system.build.etc}/etc $out/etc
