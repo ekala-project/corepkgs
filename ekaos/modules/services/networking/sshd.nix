@@ -222,14 +222,15 @@ in
             authorizedKeysFiles = mkOption {
               type = types.listOf types.str;
               default = [ ];
-              example = [
-                "%h/.ssh/authorized_keys"
-                "/etc/ssh/authorized_keys.d/%u"
-              ];
+              example = [ "/etc/ssh/extra_authorized_keys/%u" ];
               description = ''
                 Files to check for authorized keys.
 
-                If empty, the OpenSSH default is used.
+                The module always contributes "%h/.ssh/authorized_keys" and
+                "/etc/ssh/authorized_keys.d/%u" (where
+                users.users.<name>.openssh.authorizedKeys.keys are installed);
+                entries set here are appended. Use lib.mkForce to replace
+                the whole list.
                 Supports tokens: %h (home dir), %u (username), %% (literal %).
               '';
             };
@@ -255,125 +256,146 @@ in
     };
   };
 
-  config = mkIf cfg.enable {
-    # Define the openssh service using cross-platform interface
-    services.openssh = {
-      command = "${pkgs.openssh}/bin/sshd";
-      args = [
-        "-D"
-        "-f"
-        "${sshdConfig}"
-      ];
-      user = "root";
-      restartPolicy = "always";
+  config = mkIf cfg.enable (mkMerge [
+    {
+      # Define the openssh service using cross-platform interface
+      services.openssh = {
+        # Declared keys live in root-owned /etc; per-user files are still read.
+        settings.authorizedKeysFiles = [
+          "%h/.ssh/authorized_keys"
+          "/etc/ssh/authorized_keys.d/%u"
+        ];
 
-      # Port contract (uses first port)
-      ports.ssh = {
-        port = head portsList;
-        protocol = "tcp";
-        transport = "tcp";
-        internal = true;
-        openFirewall = true;
+        command = "${pkgs.openssh}/bin/sshd";
+        args = [
+          "-D"
+          "-f"
+          "${sshdConfig}"
+        ];
+        user = "root";
+        restartPolicy = "always";
+
+        # Port contract (uses first port)
+        ports.ssh = {
+          port = head portsList;
+          protocol = "tcp";
+          transport = "tcp";
+          internal = true;
+          openFirewall = true;
+        };
+
+        # Systemd-specific options
+        systemd = {
+          after = [ "network.target" ];
+          wantedBy = [ "multi-user.target" ];
+          # Restart after activation instead of stopping first, so a switch
+          # run over SSH keeps its connection.
+          stopIfChanged = false;
+          restartTriggers = [ sshdConfig ];
+        };
       };
 
-      # Systemd-specific options
-      systemd = {
-        after = [ "network.target" ];
-        wantedBy = [ "multi-user.target" ];
-        # Restart after activation instead of stopping first, so a switch
-        # run over SSH keeps its connection.
-        stopIfChanged = false;
-        restartTriggers = [ sshdConfig ];
+      # Privilege separation user; sshd refuses to start without it
+      users.users.sshd = {
+        isSystemUser = true;
+        uid = 74;
+        group = "sshd";
+        description = "SSH privilege separation user";
       };
-    };
+      users.groups.sshd.gid = 74;
 
-    # Privilege separation user; sshd refuses to start without it
-    users.users.sshd = {
-      isSystemUser = true;
-      uid = 74;
-      group = "sshd";
-      description = "SSH privilege separation user";
-    };
-    users.groups.sshd.gid = 74;
+      # Install sshd configuration
+      environment.etc."ssh/sshd_config".source = sshdConfig;
 
-    # Install sshd configuration
-    environment.etc."ssh/sshd_config".source = sshdConfig;
+      # Add openssh to system packages
+      environment.systemPackages = [ pkgs.openssh ];
 
-    # Add openssh to system packages
-    environment.systemPackages = [ pkgs.openssh ];
+      # Add PAM configuration for sshd
+      environment.etc."pam.d/sshd".text = ''
+        # PAM configuration for sshd
+        auth      substack     password-auth
+        auth      include      postlogin
+        account   required     pam_nologin.so
+        account   include      password-auth
+        password  include      password-auth
+        session   required     pam_loginuid.so
+        session   optional     pam_keyinit.so force revoke
+        session   optional     pam_motd.so
+        session   include      password-auth
+        session   include      postlogin
+      '';
 
-    # Add PAM configuration for sshd
-    environment.etc."pam.d/sshd".text = ''
-      # PAM configuration for sshd
-      auth      substack     password-auth
-      auth      include      postlogin
-      account   required     pam_nologin.so
-      account   include      password-auth
-      password  include      password-auth
-      session   required     pam_loginuid.so
-      session   optional     pam_keyinit.so force revoke
-      session   optional     pam_motd.so
-      session   include      password-auth
-      session   include      postlogin
-    '';
+      # Basic PAM includes
+      environment.etc."pam.d/password-auth".text = ''
+        auth      required    pam_env.so
+        auth      sufficient  pam_unix.so try_first_pass nullok
+        auth      required    pam_deny.so
 
-    # Basic PAM includes
-    environment.etc."pam.d/password-auth".text = ''
-      auth      required    pam_env.so
-      auth      sufficient  pam_unix.so try_first_pass nullok
-      auth      required    pam_deny.so
+        account   required    pam_unix.so
 
-      account   required    pam_unix.so
+        password  required    pam_unix.so try_first_pass nullok sha512 shadow
+        password  required    pam_deny.so
 
-      password  required    pam_unix.so try_first_pass nullok sha512 shadow
-      password  required    pam_deny.so
+        session   required    pam_limits.so
+        session   required    pam_unix.so
+        session   optional    pam_umask.so
+      '';
 
-      session   required    pam_limits.so
-      session   required    pam_unix.so
-      session   optional    pam_umask.so
-    '';
+      environment.etc."pam.d/postlogin".text = ''
+        session   optional    pam_motd.so
+        session   optional    pam_lastlog.so silent
+      '';
 
-    environment.etc."pam.d/postlogin".text = ''
-      session   optional    pam_motd.so
-      session   optional    pam_lastlog.so silent
-    '';
+      # Create SSH directories and generate host keys
+      system.activationScripts.sshd = stringAfter [ "etc" "users" ] ''
+        # Create SSH directories
+        mkdir -p /etc/ssh
+        mkdir -p /var/empty
+        chmod 755 /etc/ssh
+        chmod 711 /var/empty
 
-    # Create SSH directories and generate host keys
-    system.activationScripts.sshd = stringAfter [ "etc" "users" ] ''
-      # Create SSH directories
-      mkdir -p /etc/ssh
-      mkdir -p /var/empty
-      chmod 755 /etc/ssh
-      chmod 711 /var/empty
-
-      # Generate host keys if they don't exist
-      ${concatMapStringsSep "\n" (
-        keyPath:
-        let
-          keyType =
-            if hasSuffix "_rsa_key" keyPath then
-              "rsa"
-            else if hasSuffix "_ed25519_key" keyPath then
-              "ed25519"
-            else if hasSuffix "_ecdsa_key" keyPath then
-              "ecdsa"
-            else
-              "rsa";
-        in
-        ''
-          if [ ! -f "${keyPath}" ]; then
-            echo "Generating SSH ${keyType} host key..."
-            # Set USER and HOME to work around NSS issues during disk image builds
-            USER=root HOME=/root ${pkgs.openssh}/bin/ssh-keygen -t ${keyType} -f "${keyPath}" -N "" -q || true
-            # Verify the key was created even if ssh-keygen complained
-            if [ -f "${keyPath}" ]; then
-              chmod 600 "${keyPath}"
-              chmod 644 "${keyPath}.pub"
+        # Generate host keys if they don't exist
+        ${concatMapStringsSep "\n" (
+          keyPath:
+          let
+            keyType =
+              if hasSuffix "_rsa_key" keyPath then
+                "rsa"
+              else if hasSuffix "_ed25519_key" keyPath then
+                "ed25519"
+              else if hasSuffix "_ecdsa_key" keyPath then
+                "ecdsa"
+              else
+                "rsa";
+          in
+          ''
+            if [ ! -f "${keyPath}" ]; then
+              echo "Generating SSH ${keyType} host key..."
+              # Set USER and HOME to work around NSS issues during disk image builds
+              USER=root HOME=/root ${pkgs.openssh}/bin/ssh-keygen -t ${keyType} -f "${keyPath}" -N "" -q || true
+              # Verify the key was created even if ssh-keygen complained
+              if [ -f "${keyPath}" ]; then
+                chmod 600 "${keyPath}"
+                chmod 644 "${keyPath}.pub"
+              fi
             fi
-          fi
-        ''
-      ) cfg.settings.hostKeys}
+          ''
+        ) cfg.settings.hostKeys}
 
-    '';
-  };
+      '';
+    }
+
+    {
+      # Declared authorized keys. Written to /etc rather than into home
+      # directories: activation runs as root, and paths under a user's home
+      # are controlled by that user (e.g. ~/.ssh -> /root/.ssh).
+      environment.etc = mapAttrs' (
+        name: user:
+        nameValuePair "ssh/authorized_keys.d/${name}" {
+          mode = "0444";
+          text = concatMapStrings (key: key + "\n") user.openssh.authorizedKeys.keys;
+        }
+      ) (filterAttrs (_: user: user.openssh.authorizedKeys.keys != [ ]) userCfg.users);
+    }
+  ]);
 }

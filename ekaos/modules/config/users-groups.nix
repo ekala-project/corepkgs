@@ -121,7 +121,11 @@ let
         openssh.authorizedKeys.keys = mkOption {
           type = types.listOf types.str;
           default = [ ];
-          description = "SSH public keys for the user.";
+          description = ''
+            SSH public keys for the user. When services.openssh is enabled
+            they are installed to /etc/ssh/authorized_keys.d/<name>; the
+            user's own ~/.ssh/authorized_keys is never touched.
+          '';
         };
       };
 
@@ -445,27 +449,6 @@ let
     ''
   ) allUsers;
 
-  # Generate SSH authorized_keys setup
-  setupSSHKeys = concatMapStringsSep "\n" (
-    user:
-    let
-      keys = user.openssh.authorizedKeys.keys or [ ];
-      uid = toString (uidOf user);
-      gid = toString (primaryGid user);
-    in
-    optionalString (keys != [ ]) ''
-      if [ ! -d "${user.homeDirectory}/.ssh" ]; then
-        mkdir -p "${user.homeDirectory}/.ssh"
-        chmod 0700 "${user.homeDirectory}/.ssh"
-      fi
-      cat > "${user.homeDirectory}/.ssh/authorized_keys" <<'EOF'
-      ${concatStringsSep "\n" keys}
-      EOF
-      chmod 0600 "${user.homeDirectory}/.ssh/authorized_keys"
-      chown -R ${uid}:${gid} "${user.homeDirectory}/.ssh"
-    ''
-  ) allUsers;
-
 in
 
 {
@@ -595,15 +578,12 @@ in
       '';
     };
 
-    # Activation script to create home directories and set up SSH keys
+    # Activation script to create home directories
     system.activationScripts.users = stringAfter [ "etc" ] ''
       echo "Setting up user accounts..."
 
       # Create home directories
       ${createHomeDirs}
-
-      # Set up SSH authorized keys
-      ${setupSSHKeys}
 
       # Hash the initial passwords into /etc/shadow
       ${setInitialPasswords}
