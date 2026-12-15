@@ -413,7 +413,9 @@ let
         else
           "!"; # Locked account
     in
-    "${user.name}:${hashedPass}:1::::: "
+    # name:password:lastchg:min:max:warn:inactive:expire:reserved
+    # glibc's fgetspent rejects lines without all nine fields
+    "${user.name}:${hashedPass}:1::::::"
   ) allUsers;
 
   # Hash each initialPassword into /etc/shadow. A plaintext value in the
@@ -558,17 +560,17 @@ in
     # Generate /etc/passwd, /etc/group, /etc/shadow
     environment.etc = {
       "passwd" = {
-        text = passwdContent;
+        text = passwdContent + "\n";
         mode = "0644";
       };
 
       "group" = {
-        text = groupContent;
+        text = groupContent + "\n";
         mode = "0644";
       };
 
       "shadow" = {
-        text = shadowContent;
+        text = shadowContent + "\n";
         mode = "0600";
       };
 
