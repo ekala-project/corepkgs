@@ -128,6 +128,12 @@
     machine.succeed("grep -q '^alice:' /etc/shadow")
     machine.succeed("grep -q '^root:' /etc/shadow")
 
+    # glibc must be able to parse every shadow entry (pam_unix uses getspnam)
+    machine.succeed("test $(getent shadow | wc -l) -eq $(grep -c . /etc/shadow)")
+    machine.succeed("getent shadow alice | grep -q '^alice:\\$6\\$'")
+    machine.succeed("getent shadow bob | grep -q '^bob:!:'")
+    machine.succeed("getent shadow root")
+
     # Test that getent works (nsswitch)
     machine.succeed("getent passwd root")
     machine.succeed("getent passwd alice")
