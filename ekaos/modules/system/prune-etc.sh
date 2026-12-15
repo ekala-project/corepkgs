@@ -8,7 +8,8 @@
 # by content: a file is removed only while it is still identical to what
 # the old generation installed (or is a symlink to it). Anything an
 # administrator changed is kept and reported. The systemd unit
-# directories are reconciled separately (sync-unit-dir) and skipped here.
+# directories are reconciled separately (sync-unit-dir) and skipped here,
+# as are the account files (written by the users activation script).
 set -eu
 
 old=$1
@@ -34,6 +35,10 @@ while IFS= read -r -d '' src; do
 
   case "$rel" in
     systemd/system/* | systemd/user/*) continue ;;
+    # Account files: written by the users activation script. Generations
+    # from before that shipped them in /etc/static, and the copy in /etc
+    # is the starting point the script keeps ids and passwords from.
+    passwd | group | shadow) continue ;;
   esac
 
   # Still provided by the new generation: it was just copied over.

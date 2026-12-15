@@ -29,7 +29,7 @@ let
         uid = mkOption {
           type = types.nullOr types.int;
           default = null;
-          description = "The user ID for the user. If null, an ID will be assigned automatically.";
+          description = "The user ID for the user. If null, one is allocated at activation from 1000 up and kept for as long as the account exists (system users need a static one).";
         };
 
         group = mkOption {
@@ -106,14 +106,15 @@ let
         hashedPassword = mkOption {
           type = types.nullOr types.str;
           default = null;
-          description = "The user's hashed password. Use mkpasswd to generate.";
+          description = "The user's hashed password. Use mkpasswd to generate. Written to /etc/shadow on every activation, replacing a password set with passwd(1).";
         };
 
         initialPassword = mkOption {
           type = types.nullOr types.str;
           default = null;
           description = ''
-            The user's initial password (plaintext). Only used if hashedPassword is null.
+            The user's initial password (plaintext). Only used if hashedPassword is null,
+            and only when the account is created: a password changed later is kept.
             WARNING: This is stored in the Nix store, which is world-readable.
           '';
         };
@@ -150,7 +151,7 @@ let
         gid = mkOption {
           type = types.nullOr types.int;
           default = null;
-          description = "The group ID. If null, an ID will be assigned automatically.";
+          description = "The group ID. If null, one is allocated at activation from 1000 up and kept for as long as the group exists (a system user's group needs a static one).";
         };
 
         members = mkOption {
@@ -295,35 +296,12 @@ let
     );
   builtinsOf = entries: listToAttrs (map (e: nameValuePair e.name (asDefaults e)) entries);
 
-  # Ids. /etc/passwd and /etc/group are generated here, with no allocation
-  # state on disk, so an id must not depend on which other accounts exist.
-  # System accounts therefore need a static one (modules take theirs from
-  # ids.uids/ids.gids). Normal users and other groups without one are
-  # numbered from 1000 by name, skipping every id that is taken.
-  firstFree = taken: n: if elem n taken then firstFree taken (n + 1) else n;
-  allocate =
-    taken: names:
-    (foldl'
-      (
-        acc: name:
-        let
-          id = firstFree acc.taken acc.next;
-        in
-        {
-          taken = acc.taken ++ [ id ];
-          next = id + 1;
-          ids = acc.ids // {
-            ${name} = id;
-          };
-        }
-      )
-      {
-        inherit taken;
-        next = 1000;
-        ids = { };
-      }
-      (sort lessThan names)
-    ).ids;
+  # Ids. /etc/passwd and /etc/group are generated at activation by
+  # update-users-groups.py, which keeps the allocation state on disk, so
+  # normal users and other groups without a static id are numbered there
+  # and keep their number across generations. System accounts still need
+  # a static one (modules take theirs from ids.uids/ids.gids): a service's
+  # files are often created before activation, e.g. in an image.
 
   # Groups that are a system user's primary group: these hold the
   # service's files too, so they need a static id like the user
@@ -338,27 +316,24 @@ let
     ++ map (
       g: "users.groups.${g.name} is a system user's group without a gid; set gid, or add it to ids.gids"
     ) missingGid;
-  # passwd and group need every id, and are evaluated before the
-  # assertions are checked, so report all the missing ones at once
-  missingIds = throw "\nMissing ids:\n${concatMapStringsSep "\n" (m: "- ${m}") missingIdMessages}";
+  # Ids known at evaluation time; the others are resolved at activation
+  staticIdUsers = filter (u: u.uid != null) allUsers;
+  staticIdGroups = filter (g: g.gid != null) allGroups;
 
-  allocatedUids = allocate (filter (id: id != null) (map (u: u.uid) allUsers)) (
-    map (u: u.name) (filter (u: u.uid == null && !u.isSystemUser) allUsers)
-  );
-  allocatedGids = allocate (filter (id: id != null) (map (g: g.gid) allGroups)) (
-    map (g: g.name) (filter (g: g.gid == null && !elem g.name systemGroupNames) allGroups)
-  );
-
-  uidOf = user: if user.uid != null then user.uid else allocatedUids.${user.name} or missingIds;
-  gidOf = group: if group.gid != null then group.gid else allocatedGids.${group.name} or missingIds;
-
-  # The gid of a user's primary group
+  # For the activation snippets below: a static id, or a lookup in the
+  # /etc/passwd that update-users-groups has just written
+  id = "${pkgs.coreutils}/bin/id";
+  uidOf =
+    user: if user.uid != null then toString user.uid else "\"$(${id} -u ${escapeShellArg user.name})\"";
   primaryGid =
     user:
     let
       group = findFirst (g: g.name == user.group) null allGroups;
     in
-    if group == null then 100 else gidOf group;
+    if group != null && group.gid != null then
+      toString group.gid
+    else
+      "\"$(${id} -g ${escapeShellArg user.name})\"";
 
   duplicates =
     idOf: entries:
@@ -372,78 +347,36 @@ let
       id: es: "${kind} ${concatMapStringsSep ", " (e: e.name) es} share the id ${id}"
     ) dups;
 
-  # Generate passwd file
-  passwdContent = concatMapStringsSep "\n" (
-    user:
-    let
-      uid = toString (uidOf user);
-      gid = toString (primaryGid user);
-      home = user.homeDirectory or "/var/empty";
-      shell = user.shell or "/run/current-system/sw/bin/bash";
-      description = user.description or "";
-    in
-    "${user.name}:x:${uid}:${gid}:${description}:${home}:${shell}"
-  ) allUsers;
+  # The declarative accounts, for update-users-groups.py
+  spec = pkgs.writeText "users-groups.json" (
+    builtins.toJSON {
+      inherit (cfg) mutableUsers;
+      users = map (user: {
+        inherit (user)
+          name
+          uid
+          group
+          description
+          shell
+          hashedPassword
+          initialPassword
+          createHome
+          ;
+        home = user.homeDirectory;
+      }) allUsers;
+      groups = map (group: {
+        inherit (group) name gid;
+        members = unique (
+          group.members ++ map (user: user.name) (filter (user: elem group.name user.extraGroups) allUsers)
+        );
+      }) allGroups;
+    }
+  );
 
-  # Generate group file
-  groupContent = concatMapStringsSep "\n" (
-    group:
-    let
-      gid = toString (gidOf group);
-      members = concatStringsSep "," (
-        group.members or [ ]
-        ++ (filter (m: m != "") (
-          map (user: if elem group.name user.extraGroups or [ ] then user.name else "") allUsers
-        ))
-      );
-    in
-    "${group.name}:x:${gid}:${members}"
-  ) allGroups;
-
-  # Generate shadow file
-  shadowContent = concatMapStringsSep "\n" (
-    user:
-    let
-      # Hash password if initialPassword is set
-      hashedPass =
-        if user.hashedPassword or null != null then
-          user.hashedPassword
-        # initialPassword is hashed at activation (setInitialPasswords);
-        # until then the account stays locked
-        else
-          "!"; # Locked account
-    in
-    "${user.name}:${hashedPass}:1::::: "
-  ) allUsers;
-
-  # Hash each initialPassword into /etc/shadow. A plaintext value in the
-  # hash field never matches, and would sit in a root-readable file.
-  setInitialPasswords = concatMapStringsSep "\n" (
-    user:
-    optionalString (user.hashedPassword or null == null && user.initialPassword or null != null) ''
-      hash=$(printf '%s' ${escapeShellArg user.initialPassword} | ${pkgs.openssl}/bin/openssl passwd -6 -stdin)
-      (umask 077; ${pkgs.gawk}/bin/awk -F: -v OFS=: -v user=${escapeShellArg user.name} -v hash="$hash" \
-        '$1 == user { $2 = hash } { print }' /etc/shadow > /etc/shadow.new)
-      chmod --reference=/etc/shadow /etc/shadow.new
-      mv /etc/shadow.new /etc/shadow
-    ''
-  ) allUsers;
-
-  # Generate home directory creation script
-  createHomeDirs = concatMapStringsSep "\n" (
-    user:
-    let
-      uid = toString (uidOf user);
-      gid = toString (primaryGid user);
-    in
-    optionalString (user.createHome or false) ''
-      if [ ! -d "${user.homeDirectory}" ]; then
-        mkdir -p "${user.homeDirectory}"
-        chown ${uid}:${gid} "${user.homeDirectory}"
-        chmod 0700 "${user.homeDirectory}"
-      fi
-    ''
-  ) allUsers;
+  updateUsersGroups = pkgs.writeShellScript "update-users-groups" ''
+    export OPENSSL=${pkgs.openssl}/bin/openssl
+    exec ${pkgs.python3Minimal}/bin/python3 -I ${./update-users-groups.py} "$@"
+  '';
 
   # Generate SSH authorized_keys setup
   setupSSHKeys = concatMapStringsSep "\n" (
@@ -513,9 +446,30 @@ in
       type = types.bool;
       default = true;
       description = ''
-        If true, users and groups can be modified with useradd, groupadd, etc.
-        If false, the passwd and group files are read-only.
+        If true, accounts and group members added imperatively (useradd,
+        groupadd, usermod -aG, ...) are kept across activations. If false,
+        /etc/passwd and /etc/group contain only the declared accounts and
+        group members.
+
+        Either way, ids allocated to accounts without a static one are
+        recorded in /var/lib/ekaos and kept, password hashes set with
+        passwd(1) are kept unless hashedPassword is set, and
+        initialPassword is only used when an account is first created.
       '';
+    };
+
+    system.build.updateUsersGroups = mkOption {
+      type = types.package;
+      internal = true;
+      readOnly = true;
+      description = "The script that writes the account files at activation.";
+    };
+
+    system.build.usersGroupsSpec = mkOption {
+      type = types.package;
+      internal = true;
+      readOnly = true;
+      description = "The declarative accounts, as passed to {option}`system.build.updateUsersGroups`.";
     };
 
     users.defaultUserShell = mkOption {
@@ -539,6 +493,11 @@ in
     users.users = builtinsOf systemUsers;
     users.groups = builtinsOf systemGroups;
 
+    system.build = {
+      inherit updateUsersGroups;
+      usersGroupsSpec = spec;
+    };
+
     assertions =
       map
         (message: {
@@ -547,31 +506,13 @@ in
         })
         (
           missingIdMessages
-          ++ duplicateMessages "users" (
-            duplicates uidOf (filter (u: u.uid != null || !u.isSystemUser) allUsers)
-          )
-          ++ duplicateMessages "groups" (
-            duplicates gidOf (filter (g: g.gid != null || !elem g.name systemGroupNames) allGroups)
-          )
+          ++ duplicateMessages "users" (duplicates (u: u.uid) staticIdUsers)
+          ++ duplicateMessages "groups" (duplicates (g: g.gid) staticIdGroups)
         );
 
-    # Generate /etc/passwd, /etc/group, /etc/shadow
+    # /etc/passwd, /etc/group and /etc/shadow are written at activation
+    # (see the users activation script), not taken from /etc/static
     environment.etc = {
-      "passwd" = {
-        text = passwdContent;
-        mode = "0644";
-      };
-
-      "group" = {
-        text = groupContent;
-        mode = "0644";
-      };
-
-      "shadow" = {
-        text = shadowContent;
-        mode = "0600";
-      };
-
       # Create /etc/login.defs for shadow suite
       "login.defs".text = ''
         # Login configuration
@@ -595,18 +536,18 @@ in
       '';
     };
 
-    # Activation script to create home directories and set up SSH keys
+    # Activation script to write the account files, create home
+    # directories and set up SSH keys
     system.activationScripts.users = stringAfter [ "etc" ] ''
       echo "Setting up user accounts..."
 
-      # Create home directories
-      ${createHomeDirs}
+      # Write /etc/passwd, /etc/group and /etc/shadow, keeping ids,
+      # passwords and (with mutableUsers) imperative accounts, and create
+      # home directories
+      ${updateUsersGroups} ${spec}
 
       # Set up SSH authorized keys
       ${setupSSHKeys}
-
-      # Hash the initial passwords into /etc/shadow
-      ${setInitialPasswords}
 
       # Ensure /var/empty exists for system users
       mkdir -p /var/empty
