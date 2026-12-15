@@ -216,6 +216,8 @@ let
     mkdir -p $out/extra-dependencies
     ln -s ${config.boot.kernelPackages.kernel} $out/extra-dependencies/kernel
     ln -s ${config.system.build.initrd} $out/extra-dependencies/initrd
+
+    ${config.system.systemBuilderCommands}
   '';
 
   # The top-level system derivation
@@ -303,6 +305,17 @@ in
       description = ''
         Script that installs the bootloader for a toplevel, called as
         `install-bootloader <toplevel>`. Bootloader modules set it.
+      '';
+    };
+
+    system.systemBuilderCommands = mkOption {
+      type = types.lines;
+      internal = true;
+      default = "";
+      description = ''
+        Extra shell commands run at the end of the toplevel builder, with
+        `$out` set to the toplevel. Modules use this to add entries to the
+        system closure (e.g. `$out/firmware`).
       '';
     };
 
