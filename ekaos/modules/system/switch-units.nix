@@ -29,6 +29,12 @@ in
       "systemd-random-seed.service".restartIfChanged = false;
       "systemd-remount-fs.service".restartIfChanged = false;
       "systemd-update-utmp.service".restartIfChanged = false;
+      # Long delays on switch
+      "systemd-udev-settle.service".restartIfChanged = false;
+      "systemd-udevd.service".stopIfChanged = false;
+      # Restarting these ends every user session
+      "user@.service".restartIfChanged = false;
+      "systemd-user-sessions.service".restartIfChanged = false;
       "local-fs.target".stopOnReconfiguration = true;
       "remote-fs.target".stopOnReconfiguration = true;
     };

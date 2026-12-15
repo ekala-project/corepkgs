@@ -28,6 +28,35 @@ let
 
   cfg = config.serviceManager.systemd;
 
+  # Upstream units disabled by the 00-ekaos.preset policy, which are also
+  # kept out of the upstream .wants/ links installed with systemd.
+  presetDisabledUnits = [
+    # Interactive first-boot wizard — hangs in unattended environments.
+    # ekaos pre-generates /etc/machine-id so ConditionFirstBoot=yes is
+    # never true, but disable explicitly as a safety net.
+    "systemd-firstboot.service"
+
+    # These daemons run as dedicated users (systemd-resolve,
+    # systemd-network, systemd-timesync, systemd-oom) that must be
+    # created before the service starts.  The ekaos service modules
+    # (services.resolved, services.timesyncd, networking, etc.) handle
+    # user creation and enable the units when opted in.
+    "systemd-resolved.service"
+    "systemd-networkd.service"
+    "systemd-networkd-wait-online.service"
+    "systemd-timesyncd.service"
+    "systemd-oomd.service"
+    "systemd-oomd.socket"
+
+    # homed manages encrypted home directories — opt-in feature that
+    # requires explicit configuration.
+    "systemd-homed.service"
+    "systemd-homed-activate.service"
+  ];
+
+  # Shell case pattern matching presetDisabledUnits
+  disabledPattern = concatMapStringsSep " | " escapeShellArg presetDisabledUnits;
+
   # Filter to only include enabled services with command set
   enabledServices = filterAttrs (
     name: service: (service.enable or false) == true && (service.command or null) != null
@@ -324,91 +353,86 @@ in
 
         # Preset policy for first-boot unit enablement.  The 00- prefix gives
         # this file higher priority than the upstream 90-systemd.preset.
+        # The same units are kept out of the upstream .wants/ links below.
         #
         # Services with ConditionXxx= that make them skip gracefully when not
         # applicable (pcrlock, tpm2, pstore, sysext, oomd, boot-update, etc.)
         # are left to the upstream preset — they simply won't run when their
         # conditions aren't met.
-        #
-        # Services that need dedicated system users (resolved, networkd,
-        # timesyncd, oomd) are disabled here; the corresponding ekaos service
-        # modules create the users and enable the services when configured.
         {
-          "systemd/system-preset/00-ekaos.preset".text = ''
-            # Interactive first-boot wizard — hangs in unattended environments.
-            # ekaos pre-generates /etc/machine-id so ConditionFirstBoot=yes is
-            # never true, but disable explicitly as a safety net.
-            disable systemd-firstboot.service
-
-            # These daemons run as dedicated users (systemd-resolve,
-            # systemd-network, systemd-timesync, systemd-oom) that must be
-            # created before the service starts.  The ekaos service modules
-            # (services.resolved, services.timesyncd, networking, etc.) handle
-            # user creation and re-enable the units when opted in.
-            disable systemd-resolved.service
-            disable systemd-networkd.service
-            disable systemd-networkd-wait-online.service
-            disable systemd-timesyncd.service
-            disable systemd-oomd.service
-            disable systemd-oomd.socket
-
-            # homed manages encrypted home directories — opt-in feature that
-            # requires explicit configuration.
-            disable systemd-homed.service
-            disable systemd-homed-activate.service
-          '';
+          "systemd/system-preset/00-ekaos.preset".text = concatMapStrings (
+            unit: "disable ${unit}\n"
+          ) presetDisabledUnits;
         }
-
-        # Install essential systemd targets and units from the systemd package.
-        # Units live under example/ in the package (moved from lib/ during build).
-        (
-          let
-            sysDir = "${cfg.package}/example/systemd/system";
-            targets = [
-              # Boot chain: sysinit → basic → multi-user
-              "sysinit.target"
-              "basic.target"
-              "multi-user.target"
-              # Filesystem targets
-              "local-fs.target"
-              "local-fs-pre.target"
-              "remote-fs.target"
-              "remote-fs-pre.target"
-              "swap.target"
-              # Service targets
-              "sockets.target"
-              "timers.target"
-              "paths.target"
-              "slices.target"
-              "network.target"
-              "network-online.target"
-              "network-pre.target"
-              # Recovery / power
-              "rescue.target"
-              "emergency.target"
-              "shutdown.target"
-              "halt.target"
-              "poweroff.target"
-              "reboot.target"
-              # Getty
-              "getty.target"
-              "getty-pre.target"
-            ];
-          in
-          lib.listToAttrs (
-            map (t: lib.nameValuePair "systemd/system/${t}" { source = "${sysDir}/${t}"; }) targets
-          )
-          // {
-            "systemd/system/default.target".source = "${sysDir}/${cfg.defaultTarget}";
-          }
-        )
       ];
 
-      # Make all packaged systemd units discoverable at runtime.
-      # The systemd package moves units from lib/ to example/ during build;
-      # adding example/systemd/system to the search path lets systemd find
-      # services, sockets, and other units it ships (journald, udevd, etc.).
-      boot.extraSystemdUnitPaths = [ "${cfg.package}/example/systemd/system" ];
+      # Link every unit systemd ships (example/systemd/{system,user}) into
+      # the generated unit trees, as NixOS does, so the upstream units
+      # (journald, udevd, logind, tmpfiles-setup, ...) are part of each
+      # generation: the switch engine sees and restarts them, and they follow
+      # the generation's systemd instead of a unit path inherited by PID 1.
+      #
+      # Runs after the generated units, packaged units (systemd.packages) and
+      # declarative enablement links, none of which are shadowed. Alias
+      # symlinks (autovt@.service, dbus-org.freedesktop.login1.service, ...)
+      # stay relative so systemd keeps treating them as aliases.
+      environment.etcBuildCommands = mkAfter ''
+        # Link an upstream unit directory into a unit tree without shadowing
+        # entries already there. .wants/, .requires/ and .d/ directories are
+        # merged entry by entry; .wants/ and .requires/ links to units in
+        # presetDisabledUnits are skipped.
+        ekaosLinkUpstreamUnits() {
+          local src=$1 dest=$2 entry name sub subname target
+          [ -d "$src" ] || return 0
+          mkdir -p "$dest"
+          for entry in "$src"/*; do
+            [ -e "$entry" ] || [ -L "$entry" ] || continue
+            name=''${entry##*/}
+            if [ -d "$entry" ] && [ ! -L "$entry" ]; then
+              if [ -L "$dest/$name" ] || { [ -e "$dest/$name" ] && [ ! -d "$dest/$name" ]; }; then
+                continue
+              fi
+              mkdir -p "$dest/$name"
+              for sub in "$entry"/*; do
+                [ -e "$sub" ] || [ -L "$sub" ] || continue
+                subname=''${sub##*/}
+                case "$name" in
+                  *.wants | *.requires)
+                    case "$subname" in
+                      ${disabledPattern}) continue ;;
+                    esac
+                    ;;
+                esac
+                if [ -e "$dest/$name/$subname" ] || [ -L "$dest/$name/$subname" ]; then
+                  continue
+                fi
+                if [ -L "$sub" ]; then
+                  # Enablement links (../<unit>) only matter by name
+                  ln -s "$(readlink "$sub")" "$dest/$name/$subname"
+                else
+                  ln -s "$sub" "$dest/$name/$subname"
+                fi
+              done
+            elif [ -e "$dest/$name" ] || [ -L "$dest/$name" ]; then
+              continue
+            elif [ -L "$entry" ] && target=$(readlink "$entry") && [ "''${target#*/}" = "$target" ]; then
+              # Alias to a unit in the same directory
+              ln -s "$target" "$dest/$name"
+            else
+              ln -s "$entry" "$dest/$name"
+            fi
+          done
+        }
+
+        # default.target is an alias, so units wanted by the default target
+        # are pulled in under either name.
+        if [ ! -e "$out/etc/systemd/system/default.target" ] && [ ! -L "$out/etc/systemd/system/default.target" ]; then
+          mkdir -p "$out/etc/systemd/system"
+          ln -s ${escapeShellArg cfg.defaultTarget} "$out/etc/systemd/system/default.target"
+        fi
+        ekaosLinkUpstreamUnits ${escapeShellArg "${cfg.package}/example/systemd/system"} "$out/etc/systemd/system"
+        ekaosLinkUpstreamUnits ${escapeShellArg "${cfg.package}/example/systemd/user"} "$out/etc/systemd/user"
+      '';
 
       # Expose systemd options for backward compatibility
       systemd.package = cfg.package;
