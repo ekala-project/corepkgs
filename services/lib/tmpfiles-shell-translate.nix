@@ -29,7 +29,13 @@ let
       ''
     else if rule.type == "symlink" then
       ''
-        ln -sf ${rule.target} ${rule.path}
+        mkdir -p "$(dirname ${rule.path})"
+        ${optionalString (rule.replace or false) ''
+          if [ -e ${rule.path} ] && [ ! -L ${rule.path} ]; then
+            rm -rf ${rule.path}
+          fi
+        ''}
+        ln -sfn ${rule.target} ${rule.path}
       ''
     else if rule.type == "remove" then
       ''

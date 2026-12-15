@@ -9,14 +9,17 @@ let
     rule:
     let
       typeChar =
-        {
-          directory = "d";
-          file = "f";
-          symlink = "L";
-          remove = "r";
-          recursive-permissions = "Z";
-        }
-        .${rule.type};
+        if rule.type == "symlink" && rule.replace or false then
+          "L+"
+        else
+          {
+            directory = "d";
+            file = "f";
+            symlink = "L";
+            remove = "r";
+            recursive-permissions = "Z";
+          }
+          .${rule.type};
       age = if rule.age != null then rule.age else "-";
       argument =
         if rule.type == "symlink" then

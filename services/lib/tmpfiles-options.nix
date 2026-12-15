@@ -75,6 +75,16 @@ in
         example = "/actual/path";
         description = "Symlink target (for type = symlink).";
       };
+
+      replace = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          For type = symlink: replace whatever already exists at `path`
+          (file, directory or symlink) rather than leaving it alone.
+          Translates to the systemd tmpfiles.d `L+` type.
+        '';
+      };
     };
   };
 }
