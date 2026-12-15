@@ -46,4 +46,21 @@ with lib;
   };
 
   # Bootspec generation is handled by system/toplevel.nix
+  config = {
+    assertions = [
+      {
+        assertion = !(config.boot.bootspec.extensions ? "org.nixos.bootspec.v1");
+        message = ''
+          boot.bootspec.extensions must not set "org.nixos.bootspec.v1"; it is
+          generated from the system configuration.
+        '';
+      }
+    ];
+
+    # TODO: run a bootspec validator once one is packaged
+    warnings = optional config.boot.bootspec.enableValidation ''
+      boot.bootspec.enableValidation is set, but no bootspec validator is
+      packaged yet; boot.json will not be validated.
+    '';
+  };
 }

@@ -15,29 +15,50 @@ let
   # engine. The engine refuses toplevels with a version it does not know.
   switchContractVersion = 1;
 
+  ukiEnabled = builtins.elem "uki" config.boot.loader.efi.type;
+  systemdBootEnabled = config.boot.loader.systemd-boot.enable or false;
+
+  # The initrd is referenced straight from its own store path, so
+  # generations sharing an initrd also share its copy on the ESP.
+  initrdFile = "${config.system.build.initrd}/initrd";
+
   # Generate bootspec (boot.json) for the system
   bootspecJson = pkgs.writeText "bootspec.json" (
     builtins.toJSON (
-      {
-        "org.nixos.bootspec.v1" = {
-          system = pkgs.stdenv.hostPlatform.system;
-          kernel = "${config.boot.kernelPackages.kernel}/${config.system.boot.loader.kernelFile}";
-          kernelParams = config.boot.kernelParams;
-          init = "@init@"; # Will be substituted
-          toplevel = "@toplevel@"; # Will be substituted
-          label = config.system.ekaos.label;
-          initrd = "@initrd@"; # Will be substituted
-        };
-      }
-      // {
-        "org.nixos.specialisation.v1" = { };
-      }
-      // optionalAttrs (config.boot.loader.systemd-boot.enable or false) {
-        "org.nixos.systemd-boot" = {
-          sortKey = config.boot.loader.systemd-boot.sortKey;
-        };
-      }
+      recursiveUpdate (
+        {
+          "org.nixos.bootspec.v1" = {
+            system = pkgs.stdenv.hostPlatform.system;
+            kernel = "${config.boot.kernelPackages.kernel}/${config.system.boot.loader.kernelFile}";
+            kernelParams = config.boot.kernelParams;
+            init = "@init@"; # Will be substituted
+            toplevel = "@toplevel@"; # Will be substituted
+            label = config.system.ekaos.label;
+            initrd = initrdFile;
+          };
+        }
+        // {
+          "org.nixos.specialisation.v1" = { };
+        }
+        // optionalAttrs systemdBootEnabled {
+          "org.nixos.systemd-boot" = {
+            sortKey = config.boot.loader.systemd-boot.sortKey;
+          }
+          // optionalAttrs ukiEnabled {
+            uki = "@uki@"; # Will be substituted
+          };
+        }
+      ) config.boot.bootspec.extensions
     )
+  );
+
+  # Fill in the paths only known once $out exists
+  bootspecFilter = concatStringsSep " | " (
+    [
+      ''."org.nixos.bootspec.v1".toplevel = $toplevel''
+      ''."org.nixos.bootspec.v1".init = $init''
+    ]
+    ++ optional (systemdBootEnabled && ukiEnabled) ''."org.nixos.systemd-boot".uki = $uki''
   );
 
   # Build the system closure
@@ -132,10 +153,10 @@ let
     echo -n "systemd ${toString config.systemd.package.interfaceVersion}" > $out/init-interface-version
     echo -n "${pkgs.stdenv.hostPlatform.system}" > $out/system
 
-    cp ${config.system.build.initrd}/initrd $out/initrd
+    ln -s ${initrdFile} $out/initrd
 
     # Build UKI if requested
-    ${optionalString (builtins.elem "uki" config.boot.loader.efi.type) ''
+    ${optionalString ukiEnabled ''
             echo "Building Unified Kernel Image (UKI)..."
 
             # Determine the EFI stub path
@@ -197,7 +218,7 @@ let
               --change-section-vma .cmdline=$vma_cmdline \
               --add-section .linux="$kernelFile" --set-section-flags .linux=readonly,data \
               --change-section-vma .linux=$vma_linux \
-              --add-section .initrd=$out/initrd --set-section-flags .initrd=readonly,data \
+              --add-section .initrd=${initrdFile} --set-section-flags .initrd=readonly,data \
               --change-section-vma .initrd=$vma_initrd \
               "$stub" \
               $out/uki.efi
@@ -206,7 +227,9 @@ let
     ''}
 
     # Generate bootspec (boot.json)
-    ${pkgs.jq}/bin/jq --arg toplevel "$out" --arg init "$out/init" --arg initrd "$out/initrd" '."org.nixos.bootspec.v1".toplevel = $toplevel | ."org.nixos.bootspec.v1".init = $init | ."org.nixos.bootspec.v1".initrd = $initrd' < ${bootspecJson} > $out/boot.json
+    ${pkgs.jq}/bin/jq \
+      --arg toplevel "$out" --arg init "$out/init" --arg uki "$out/uki.efi" \
+      '${bootspecFilter}' < ${bootspecJson} > $out/boot.json
 
     # kmod and udev look for modules under /run/booted-system/kernel-modules
     # (and /run/current-system/kernel-modules); /lib/modules does not exist.
@@ -226,7 +249,7 @@ let
 
     buildCommand = systemBuilder;
 
-    nativeBuildInputs = lib.optionals (builtins.elem "uki" config.boot.loader.efi.type) [
+    nativeBuildInputs = lib.optionals ukiEnabled [
       pkgs.binutils
       pkgs.gawk
     ];
