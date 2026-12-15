@@ -171,10 +171,12 @@
     print("✓ SSH host keys generated")
 
     # Check SSH authorized_keys for alice
-    server.succeed("test -f /home/alice/.ssh/authorized_keys")
-    server.succeed("grep -q 'ssh-ed25519.*test@example.com' /home/alice/.ssh/authorized_keys")
-    server.succeed("stat -c '%a' /home/alice/.ssh | grep -q '700'")
-    server.succeed("stat -c '%a' /home/alice/.ssh/authorized_keys | grep -q '600'")
+    server.succeed("test -f /etc/ssh/authorized_keys.d/alice")
+    server.succeed("grep -q 'ssh-ed25519.*test@example.com' /etc/ssh/authorized_keys.d/alice")
+    server.succeed("stat -c '%a %U' /etc/ssh/authorized_keys.d/alice | grep -qx '444 root'")
+    # Activation must not write into home directories
+    server.succeed("test ! -e /home/alice/.ssh")
+    server.succeed("grep -qx 'AuthorizedKeysFile %h/.ssh/authorized_keys /etc/ssh/authorized_keys.d/%u' /etc/ssh/sshd_config")
     print("✓ SSH authorized_keys configured")
 
     # Check SSH is listening on port 22
