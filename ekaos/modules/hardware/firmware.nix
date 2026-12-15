@@ -69,7 +69,8 @@ in
       example = literalExpression "[ pkgs.linux-firmware ]";
       description = ''
         List of firmware packages to make available to the kernel.
-        These are installed into /lib/firmware.
+        They are combined into the system's `firmware` directory, which is
+        passed to the kernel as the firmware search path on activation.
       '';
     };
 
@@ -243,21 +244,33 @@ in
       users.groups.${cfg.i2c.group}.gid = mkDefault config.ids.gids.i2c;
     })
 
-    # Install combined firmware and set up kernel firmware path
+    # Expose the combined firmware in the toplevel ($out/firmware, like
+    # NixOS) and point the kernel at this generation's own copy on every
+    # activation. The store path is in the generation's closure, so it is
+    # GC-safe while the generation exists. /run/current-system is not used
+    # because it may still name the previous generation during activation.
     (mkIf (cfg.firmware != [ ]) {
+      system.systemBuilderCommands = ''
+        ln -s ${combinedFirmware}/lib/firmware $out/firmware
+      '';
+
       system.activationScripts.firmware = stringAfter [ "etc" ] ''
-        # Set up firmware path for the kernel
-        mkdir -p /lib/firmware
-        for fwdir in ${combinedFirmware}/lib/firmware/*; do
-          fname=$(basename "$fwdir")
-          if [ ! -e "/lib/firmware/$fname" ]; then
-            ln -sf "$fwdir" "/lib/firmware/$fname"
-          fi
-        done
+        # Earlier ekaos generations populated /lib/firmware with symlinks
+        # into a generation's firmware that were never updated or pruned.
+        # Remove those so the kernel cannot fall back to stale blobs.
+        if [ -d /lib/firmware ] && [ ! -L /lib/firmware ]; then
+          for link in /lib/firmware/*; do
+            [ -L "$link" ] || continue
+            case "$(readlink "$link")" in
+              /nix/store/*-firmware/lib/firmware/*) rm -f "$link" ;;
+            esac
+          done
+          rmdir /lib/firmware 2>/dev/null || true
+        fi
 
         # Tell the kernel where to find firmware
         if [ -w /sys/module/firmware_class/parameters/path ]; then
-          echo "${combinedFirmware}/lib/firmware" > /sys/module/firmware_class/parameters/path
+          echo -n ${combinedFirmware}/lib/firmware > /sys/module/firmware_class/parameters/path
         fi
       '';
     })
