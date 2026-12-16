@@ -9,13 +9,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "s2n-tls";
-  version = "1.7.15";
+  version = "1.7.16";
 
   src = fetchFromGitHub {
     owner = "aws";
     repo = "s2n-tls";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-elxb/PBqFNYlWsibHdic2mhfJuTRLXGPANdCzpwiXXA=";
+    hash = "sha256-eDDs8rhSbI+JMTenWIC7la2BA+OYso5UDbAMAAcA2Js=";
   };
 
   nativeBuildInputs = [
