@@ -14,7 +14,7 @@
 stdenv.mkDerivation (finalAttrs: {
   pname = "aws-c-http";
   # nixpkgs-update: no auto update
-  version = "1.3.1";
+  version = "1.3.2";
 
   outputs = [
     "out"
@@ -25,7 +25,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "awslabs";
     repo = "aws-c-http";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-7fPU/bld3LBsEGkmzIbVJvO9bIai8KNz/GhCPGla1zo=";
+    hash = "sha256-H8fIZl7euRYeHtBYJsqADQcstIYTlkWAr9zQME/C2MI=";
   };
 
   nativeBuildInputs = [
