@@ -16,14 +16,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "pytest-xdist";
-  version = "3.8.0";
+  version = "3.9.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "pytest-dev";
     repo = "pytest-xdist";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-2x3znm92wo8DCshf5sYK0stnESg0oVXbxsWRAaTj6oQ=";
+    hash = "sha256-sEQnesdZDzaCx7R92uP3Er4maTZYNFQF4bqTz6wz2c8=";
   };
 
   build-system = [
