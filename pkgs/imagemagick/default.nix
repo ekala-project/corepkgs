@@ -83,13 +83,13 @@ in
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "imagemagick";
-  version = "7.1.2-36";
+  version = "7.1.2-38";
 
   src = fetchFromGitHub {
     owner = "ImageMagick";
     repo = "ImageMagick";
     tag = finalAttrs.version;
-    hash = "sha256-yoyMyk6sDEF2Ee5Q60gZw6G7zKOr59ktE24wbg1KK4o=";
+    hash = "sha256-pmVlfiIUVwFRDA8/H8aXTsErP31rlmjiv1QTJkbVH0E=";
   };
 
   outputs = [
