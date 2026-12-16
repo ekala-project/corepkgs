@@ -23,12 +23,12 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "urllib3";
-  version = "2.8.0";
+  version = "2.8.1";
   pyproject = true;
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
-    hash = "sha256-Y78urUyHlCbr8i7yp4HutKo7SueYoENVBvhof9W7m2M=";
+    hash = "sha256-59MwBTDWLNynNYeBYZ4tnsFpCY6UjsCixb70W2Uva5U=";
   };
 
   build-system = [
