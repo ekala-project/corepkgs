@@ -9,7 +9,7 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "multidict";
-  version = "7.2.1";
+  version = "7.3.0";
   pyproject = true;
 
   disabled = pythonOlder "3.11";
@@ -18,7 +18,7 @@ buildPythonPackage (finalAttrs: {
     owner = "aio-libs";
     repo = "multidict";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-qxBtZg04UED64H5QRBb1Hw5O3pY4I/Jy/N7HamgwKzM=";
+    hash = "sha256-jGVLdgyBs7oq/B0ahIp5pnnvNyNuc1OzgbhGar76xS8=";
   };
 
   build-system = [ setuptools ];
