@@ -11,13 +11,13 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "sphinx-rtd-theme";
-  version = "3.1.0";
+  version = "3.1.1";
   pyproject = true;
 
   src = fetchPypi {
     pname = "sphinx_rtd_theme";
     inherit (finalAttrs) version;
-    hash = "sha256-tEJ28sJ26Qkjmk9slVqmZ6qv63hZeSOxxgurx223jkw=";
+    hash = "sha256-oHWyEUFj10BQ7bAMi2k9jvKQkOwMN2aucpKDUgxOt3c=";
   };
 
   build-system = [ setuptools ];
