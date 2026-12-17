@@ -9,7 +9,7 @@
 stdenv.mkDerivation (finalAttrs: {
   pname = "aws-c-common";
   # nixpkgs-update: no auto update
-  version = "1.0.7";
+  version = "1.0.8";
 
   outputs = [
     "out"
@@ -20,7 +20,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "awslabs";
     repo = "aws-c-common";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-TuTqEzF+YhxHPVOkmP1avEt7pUw2Frnpp8jqoXgaQCs=";
+    hash = "sha256-JOga80dQu0fsuGz1I2+gtxGHs2ma3W64CfwgKoSxbn0=";
   };
 
   nativeBuildInputs = [
