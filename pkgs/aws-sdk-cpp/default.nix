@@ -35,13 +35,13 @@ in
 stdenv.mkDerivation (finalAttrs: {
   pname = "aws-sdk-cpp";
   # nixpkgs-update: no auto update
-  version = "1.11.945";
+  version = "1.11.953";
 
   src = fetchFromGitHub {
     owner = "aws";
     repo = "aws-sdk-cpp";
     tag = finalAttrs.version;
-    hash = "sha256-dcwvvEPoiyjoayde0rD5G8B+5CSvxgAYFzcXbsNBV2o=";
+    hash = "sha256-MnLozta+T6Rd23u/p/FYKzg76i1T1gdQ6XInRu6ePcA=";
   };
 
   postPatch = ''
