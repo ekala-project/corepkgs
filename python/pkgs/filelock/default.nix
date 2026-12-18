@@ -13,13 +13,21 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "filelock";
-  version = "4.2.7";
+  version = "4.6.2";
   pyproject = true;
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
-    hash = "sha256-Mfb346i28L2JEU0wxdUhjqHPtj5cSqaVt1WTFKIJvH8=";
+    hash = "sha256-Cx8oU7qOJJcxalyN8Z8CwtZY08Q3SiQgalyKCwcfh0o=";
   };
+
+  # Upstream wraps hatchling in python-sbom-backend to embed a PEP 770 SBOM
+  # in the wheel; build with hatchling directly instead.
+  postPatch = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail 'build-backend = "python_sbom_backend:hatchling"' 'build-backend = "hatchling.build"' \
+      --replace-fail '"python-sbom-backend>=0.1",' ""
+  '';
 
   build-system = [
     hatch-fancy-pypi-readme
@@ -43,7 +51,12 @@ buildPythonPackage (finalAttrs: {
 
   disabledTestPaths = [
     # Circular dependency with virtualenv
-    "tests/test_virtualenv.py"
+    "tests/test_installed_package.py"
+  ];
+
+  disabledTests = [
+    # Reads docs/how-to.rst, which is not part of the test sources
+    "test_documented_cache_lock_name"
   ];
 
   meta = {
