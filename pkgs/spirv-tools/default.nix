@@ -9,13 +9,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "spirv-tools";
-  version = "1.4.363.0";
+  version = "2026.5";
 
   src = fetchFromGitHub {
     owner = "KhronosGroup";
     repo = "SPIRV-Tools";
-    tag = "vulkan-sdk-${finalAttrs.version}";
-    hash = "sha256-EYMtZe3gcskWKgJ1VTS89poc/RyuzmcnJiOys5qfrwU=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-1sJgW3fNrmXk64nsWwnVbkICUiRppoNNu08mJd7fyY0=";
   };
 
   patches = [
@@ -49,6 +49,10 @@ stdenv.mkDerivation (finalAttrs: {
     # tested compilers.
     SPIRV_WERROR = "OFF";
   };
+
+  # SPIRV-Tools needs the SPIRV-Headers revision it was released with
+  # (`spirv_headers_revision` in its DEPS), so both are updated together.
+  passthru.ekapkgs-update.parent = "spirv-headers";
 
   meta = {
     description = "SPIR-V Tools project provides an API and commands for processing SPIR-V modules";

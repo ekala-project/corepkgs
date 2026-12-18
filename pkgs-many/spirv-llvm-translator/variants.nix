@@ -10,9 +10,9 @@
     hash = "sha256-VgA47AGMnOKYNeW95nxJZzmKnYK8D/9okgssPnPqXXI=";
   };
   v20 = {
-    version = "20.1.5";
+    version = "20.1.20";
     llvmMajor = "20";
-    hash = "sha256-GdlC/Vl61nTNdua2s+CW2YOvkSKK6MNOvBc/393iths=";
+    hash = "sha256-Rc1Hl9Dm+xKLB97xGH7zekHplEiNlKHI6XGV7eYn4lA=";
   };
   v21 = {
     version = "21.1.0";
@@ -20,8 +20,8 @@
     hash = "sha256-kk8BbPl/UBW1gaO/cuOQ9OsiNTEk0TkvRDLKUAh6exk=";
   };
   v22 = {
-    version = "22.1.4";
+    version = "22.1.9";
     llvmMajor = "22";
-    hash = "sha256-V1Busaxxq5di+kGPNrqR2PwOMEdu1OCeaz3cTLojf60=";
+    hash = "sha256-Z6H5arurkYC2CuB+13Btjgc5D1TnYSPKbdKrCXzuIVY=";
   };
 }
