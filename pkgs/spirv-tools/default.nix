@@ -50,6 +50,10 @@ stdenv.mkDerivation (finalAttrs: {
     SPIRV_WERROR = "OFF";
   };
 
+  # SPIRV-Tools needs the SPIRV-Headers revision it was released with
+  # (`spirv_headers_revision` in its DEPS), so both are updated together.
+  passthru.ekapkgs-update.parent = "spirv-headers";
+
   meta = {
     description = "SPIR-V Tools project provides an API and commands for processing SPIR-V modules";
     homepage = "https://github.com/KhronosGroup/SPIRV-Tools";
