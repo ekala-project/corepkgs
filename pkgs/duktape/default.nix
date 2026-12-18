@@ -16,7 +16,11 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   # https://github.com/svaarala/duktape/issues/2464
-  LDFLAGS = [ "-lm" ];
+  # Must be a string in `env`: with structured attrs a list attribute is a bash
+  # array that is not exported, so make would never see it and libduktape.so
+  # would lose its DT_NEEDED on libm (breaks the IFUNC resolution of ceil/floor
+  # at load time, crashing e.g. qt6's qmlcachegen through libproxy).
+  env.LDFLAGS = "-lm";
 
   nativeBuildInputs = [
     validatePkgConfig
