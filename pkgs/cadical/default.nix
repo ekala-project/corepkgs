@@ -79,6 +79,11 @@ stdenv.mkDerivation (finalAttrs: {
 
   '';
 
+  # The version is a function argument (lean4 overrides it) and each
+  # version's hash is looked up in the table above, so a version bump
+  # needs a new table entry: update by hand.
+  passthru.ekapkgs-update.skip = true;
+
   meta = {
     description = "Simplified Satisfiability Solver";
     platforms = lib.platforms.unix;
