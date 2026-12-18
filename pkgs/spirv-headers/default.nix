@@ -21,6 +21,12 @@ stdenv.mkDerivation (finalAttrs: {
     cmake.configurePhaseHook
   ];
 
+  passthru.ekapkgs-update = {
+    # Releases are the Vulkan SDK tags. Other tags (`v2026.08.0`,
+    # `v1.202609.0`, `sdk-1.3.*`) use unrelated schemes and are not newer.
+    version-regex = "^vulkan-sdk-(.+)$";
+  };
+
   meta = {
     description = "Machine-readable components of the Khronos SPIR-V Registry";
     homepage = "https://github.com/KhronosGroup/SPIRV-Headers";
