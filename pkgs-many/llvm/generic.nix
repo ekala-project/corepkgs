@@ -51,7 +51,9 @@ llvmLib.overrideAttrs (oldAttrs: {
       # The inner llvm sets ekapkgs-update.skip since its file uses
       # `inherit version` and can't be updated directly. The outer
       # mkManyVariants wrapper CAN be updated via variants.nix, so
-      # clear the skip flag.
-      ekapkgs-update.skip = false;
+      # clear the skip flag. The `git` variant tracks an unreleased
+      # snapshot (its version comes from `gitRelease.rev-version`), which
+      # a release must not replace: it is bumped by hand.
+      ekapkgs-update.skip = gitRelease != null;
     };
 })
