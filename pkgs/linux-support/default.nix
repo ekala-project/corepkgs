@@ -270,6 +270,8 @@ lib.makeScope pkgs.newScope (
 
           tbs = callPackage ./pkgs/tbs { };
 
+          macbook12-spi-driver = callPackage ./pkgs/macbook12-spi-driver { };
+
           mbp2018-bridge-drv = callPackage ./pkgs/mbp-modules/mbp2018-bridge-drv { };
 
           nct6687d = callPackage ./pkgs/nct6687d { };
