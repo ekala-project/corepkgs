@@ -16,7 +16,10 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   # https://github.com/svaarala/duktape/issues/2464
-  LDFLAGS = [ "-lm" ];
+  # LDFLAGS is not exported under structuredAttrs, and the Makefile puts it
+  # before the objects where the linker drops it; NIX_LDFLAGS gets libduktape
+  # a NEEDED entry for libm so IFUNC symbols like ceil resolve at load time.
+  env.NIX_LDFLAGS = "-lm";
 
   nativeBuildInputs = [
     validatePkgConfig
