@@ -10,15 +10,23 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "platformdirs";
-  version = "4.14.3";
+  version = "4.16.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "tox-dev";
     repo = "platformdirs";
     tag = finalAttrs.version;
-    hash = "sha256-8/zTOfB1UxvvJcUUpV7++8fnLkkTF0TDLRtlohvPLjE=";
+    hash = "sha256-nie6ANAhP8uMcxp9GijNrpeqgJjUooLZHF4mY6EU3YA=";
   };
+
+  # Upstream wraps hatchling in python-sbom-backend to embed a PEP 770 SBOM
+  # in the wheel; build with hatchling directly instead.
+  postPatch = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail 'build-backend = "python_sbom_backend:hatchling"' 'build-backend = "hatchling.build"' \
+      --replace-fail '"python-sbom-backend>=0.1",' ""
+  '';
 
   build-system = [
     hatch-fancy-pypi-readme

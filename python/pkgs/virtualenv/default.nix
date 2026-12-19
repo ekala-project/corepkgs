@@ -6,25 +6,36 @@
   distlib,
   fetchPypi,
   filelock,
+  hatch-fancy-pypi-readme,
   hatch-vcs,
   hatchling,
+  packaging,
   platformdirs,
   python-discovery,
 }:
 
 buildPythonPackage (finalAttrs: {
   pname = "virtualenv";
-  version = "21.10.0";
+  version = "21.19.0";
   pyproject = true;
 
   disabled = pythonOlder "3.9";
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
-    hash = "sha256-dBbLwXbYoGsMceK/ZXRbAIIqXCBN+aJHO5HY/Qbk9v0=";
+    hash = "sha256-EjsZjha9RwCwLAFRPRw8Tpf7DvsZzbdsQ0uxo1henQU=";
   };
 
+  # Upstream wraps hatchling in python-sbom-backend to embed a PEP 770 SBOM
+  # in the wheel; build with hatchling directly instead.
+  postPatch = ''
+    substituteInPlace pyproject.toml \
+      --replace-fail 'build-backend = "python_sbom_backend:hatchling"' 'build-backend = "hatchling.build"' \
+      --replace-fail '"python-sbom-backend>=0.1",' ""
+  '';
+
   build-system = [
+    hatch-fancy-pypi-readme
     hatch-vcs
     hatchling
   ];
@@ -32,9 +43,14 @@ buildPythonPackage (finalAttrs: {
   dependencies = [
     distlib
     filelock
+    packaging
     platformdirs
     python-discovery
   ];
+
+  # Requires packaging>=26.3; the APIs it uses (specifiers, versions,
+  # canonicalize_name, parse_wheel_filename) are available in older releases.
+  pythonRelaxDeps = [ "packaging" ];
 
   # nativeCheckInputs = [
   #   cython
