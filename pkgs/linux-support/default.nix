@@ -307,7 +307,7 @@ lib.makeScope pkgs.newScope (
 
           nxp-pn5xx = callPackage ./pkgs/nxp-pn5xx { };
 
-          # openrazer removed: references non-existent path ../pkgs/development/python-modules/openrazer/common.nix
+          openrazer = callPackage ./pkgs/openrazer { };
 
           ply = callPackage ./pkgs/ply { };
 
