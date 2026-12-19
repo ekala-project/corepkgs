@@ -1,0 +1,79 @@
+Drop the vendor's private SIOCDEVPRIVATE interface (fuxi-gmac-ioctl.c).
+It gives userspace raw MAC/PHY register access and lets it rewrite the
+eFuse (MAC address, subsystem ID, PHY patches). Nothing in the normal
+driver path uses it. Same change as Omarchy's yt6801-dkms patch.diff.
+
+diff --git a/fuxi-gmac-net.c b/fuxi-gmac-net.c
+--- a/fuxi-gmac-net.c
++++ b/fuxi-gmac-net.c
+@@ -2130,47 +2130,6 @@
+     return 0;
+ }
+ 
+-/*
+- * cmd = [0x89F0, 0x89FF]
+- * When using it, we must pay attention to the thread synchronization
+- * of this interface. Because it's an external call that isn't
+- * initiated by the OS.
+- */
+-static int fxgmac_ioctl(struct net_device *netdev,
+-            struct ifreq *ifr, int cmd)
+-{
+-    struct file f;
+-    int ret = FXGMAC_SUCCESS;
+-    struct fxgmac_pdata *pdata = netdev_priv(netdev);
+-
+-    if (!netif_running(netdev) ||
+-        pdata->expansion.dev_state != FXGMAC_DEV_START)
+-        return -ENODEV;
+-
+-    f.private_data = pdata;
+-
+-    switch (cmd) {
+-        case FXGMAC_DEV_CMD:
+-            ret = fxgmac_netdev_ops_ioctl(&f, FXGMAC_IOCTL_DFS_COMMAND, (unsigned long)(ifr->ifr_data));
+-            break;
+-        default:
+-            ret = -EINVAL;
+-            break;
+-    }
+-
+-    return ret;
+-}
+-
+-#if ( LINUX_VERSION_CODE >= KERNEL_VERSION(5,15,0) )
+-static int fxgmac_siocdevprivate(struct net_device *dev,
+-                                            struct ifreq *ifr,
+-                                            void __user *data,
+-                                            int cmd)
+-{
+-    return fxgmac_ioctl(dev, ifr, cmd);
+-}
+-#endif
+-
+ static int fxgmac_change_mtu(struct net_device *netdev, int mtu)
+ {
+     struct fxgmac_pdata *pdata = netdev_priv(netdev);
+@@ -2366,10 +2325,6 @@
+ 
+     .ndo_set_mac_address    = fxgmac_set_mac_address,
+     .ndo_validate_addr      = eth_validate_addr,
+-    .ndo_do_ioctl           = fxgmac_ioctl,
+-#if ( LINUX_VERSION_CODE >= KERNEL_VERSION(5,15,0) )
+-    .ndo_siocdevprivate     = fxgmac_siocdevprivate,
+-#endif
+     .ndo_vlan_rx_add_vid    = fxgmac_vlan_rx_add_vid,
+     .ndo_vlan_rx_kill_vid   = fxgmac_vlan_rx_kill_vid,
+ #ifdef CONFIG_NET_POLL_CONTROLLER
+diff --git a/Makefile b/Makefile
+--- a/Makefile
++++ b/Makefile
+@@ -67,7 +67,7 @@
+ 	ccflags-y += -DFXGMAC_USE_STATIC_ALLOC
+ endif
+ 
+-yt6801-objs := fuxi-gmac-common.o fuxi-gmac-desc.o fuxi-gmac-ethtool.o fuxi-gmac-hw.o fuxi-gmac-net.o fuxi-gmac-pci.o fuxi-gmac-phy.o fuxi-efuse.o fuxi-gmac-ioctl.o
++yt6801-objs := fuxi-gmac-common.o fuxi-gmac-desc.o fuxi-gmac-ethtool.o fuxi-gmac-hw.o fuxi-gmac-net.o fuxi-gmac-pci.o fuxi-gmac-phy.o fuxi-efuse.o
+ 
+ BASEDIR := /lib/modules/$(shell uname -r)
+ KERNELDIR ?= $(BASEDIR)/build
