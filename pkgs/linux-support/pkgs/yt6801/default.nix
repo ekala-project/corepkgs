@@ -1,61 +1,58 @@
 {
   lib,
   stdenv,
-  fetchzip,
-  kmod,
+  fetchurl,
+  unzip,
   kernel,
+  kernelModuleMakeFlags,
 }:
 
-let
-  modDestDir = "$(out)/lib/modules/${kernel.modDirVersion}/kernel/drivers/net/ethernet/motorcomm";
-
-in
 stdenv.mkDerivation (finalAttrs: {
   pname = "yt6801";
-  version = "1.0.30-20250430";
+  version = "1.0.34";
 
-  src =
-    let
-      version-split = lib.strings.splitString "-" finalAttrs.version;
-      versionName = builtins.elemAt version-split 0;
-      uploadDate = builtins.elemAt version-split 1;
-    in
-    fetchzip {
-      stripRoot = false;
-      url = "https://www.motor-comm.com/Public/Uploads/uploadfile/files/${uploadDate}/yt6801-linux-driver-${versionName}.zip";
-      sha256 = "sha256-6HeU3bbTaKOCy3X+nMpC9/bBc+0c4Ip5TdG+LGUGTKk=";
-    };
+  # Motorcomm only serves the driver from an unversioned endpoint
+  # (https://www.motor-comm.com/Cn/Skippower/downloadFile.html?id=1817) that
+  # always returns the newest release, and its older dated upload paths are
+  # gone. This is a byte-identical copy of the vendor's
+  # yt6801-linux-driver-1.0.34.zip, pinned by commit.
+  src = fetchurl {
+    url = "https://raw.githubusercontent.com/kubernetes-loong64/yt6801/07ef7a613ca669aa9fce0af7d223b10d82489eee/${finalAttrs.version}/yt6801-linux-driver-${finalAttrs.version}.zip";
+    hash = "sha256-h35pU/xutHIyp05HsNrzPeDn+emjldO8ENUA08QVCvg=";
+  };
 
-  nativeBuildInputs = kernel.moduleBuildDependencies ++ [ kmod ];
-
-  patches =
-    lib.optionals (lib.versionAtLeast kernel.version "6.15") [
-      ./kernel_6.15_fix.patch
-    ]
-    ++ lib.optionals (lib.versionAtLeast kernel.version "6.16") [
-      ./kernel_6_16_fix.patch
-    ];
-
-  postPatch = ''
-    substituteInPlace src/Makefile \
-      --replace-fail "sudo ls -l" "ls -l" \
-      --replace-fail 'depmod $(shell uname -r)' "" \
-      --replace-fail 'modprobe $(KFILE)' ""
+  # The zip wraps a flat source tarball.
+  unpackPhase = ''
+    unzip -q "$src" "yt6801-${finalAttrs.version}.tar.gz"
+    mkdir source
+    tar -xzf "yt6801-${finalAttrs.version}.tar.gz" -C source
+    export sourceRoot="$PWD/source"
   '';
 
-  makeFlags = [
-    "KERNELRELEASE=${kernel.modDirVersion}"
-    "KSRC_BASE="
-    "KSRC=${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
-    "KDST=kernel/drivers/net/ethernet/motorcomm"
-    "INSTALL_MOD_PATH=${placeholder "out"}"
-    "ko_dir=${modDestDir}"
-    "ko_full=${modDestDir}/yt6801.ko.xz"
+  patches = [ ./remove-private-ioctl.patch ];
+
+  postPatch = ''
+    rm fuxi-gmac-ioctl.c
+  '';
+
+  nativeBuildInputs = kernel.moduleBuildDependencies ++ [ unzip ];
+
+  makeFlags = kernelModuleMakeFlags ++ [
+    "-C"
+    "${kernel.dev}/lib/modules/${kernel.modDirVersion}/build"
+    "M=$(sourceRoot)"
   ];
+
+  buildFlags = [ "modules" ];
+  installFlags = [
+    "INSTALL_MOD_PATH=${placeholder "out"}"
+    "INSTALL_MOD_DIR=kernel/drivers/net/ethernet/motorcomm"
+  ];
+  installTargets = [ "modules_install" ];
 
   meta = {
     homepage = "https://www.motor-comm.com/product/ethernet-control-chip";
-    description = "YT6801 Gigabit PCIe Ethernet controller chip";
+    description = "Kernel module for the Motorcomm YT6801 Gigabit PCIe Ethernet controller";
     license = lib.licenses.gpl2Plus;
     platforms = lib.platforms.linux;
     sourceProvenance = with lib.sourceTypes; [ fromSource ];
