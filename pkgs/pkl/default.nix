@@ -8,12 +8,12 @@
 }:
 
 let
-  version = "0.33.1";
+  version = "0.33.2";
 
   srcs = {
     x86_64-linux = fetchurl {
       url = "https://github.com/apple/pkl/releases/download/${version}/pkl-linux-amd64";
-      hash = "sha256-rLypu08xE50J4pXQPJ+yX3ft9adK9OdytWsy3G3BfEQ=";
+      hash = "sha256-u+1SrneKG0A6kZ5oWHhiFJvdS2tru4ad9Mkqowv7Lc4=";
     };
     aarch64-linux = fetchurl {
       url = "https://github.com/apple/pkl/releases/download/${version}/pkl-linux-aarch64";
