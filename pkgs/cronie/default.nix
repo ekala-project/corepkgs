@@ -8,11 +8,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "cronie";
-  version = "1.7.2";
+  version = "1.8.0";
 
   src = fetchurl {
     url = "https://github.com/cronie-crond/cronie/releases/download/cronie-${finalAttrs.version}/cronie-${finalAttrs.version}.tar.gz";
-    hash = "sha256-8do3ShW6dgXPN4NH+WvItnjT18B2UmnIJCz+WweJxXE=";
+    hash = "sha256-UJLIYEOQ3yaJZUlRmKgJ58dldxVtdHNVz+PuLGU11ws=";
   };
 
   # K&R-style function declarations are errors under GCC 15's C23 default
