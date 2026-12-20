@@ -39,13 +39,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "crun";
-  version = "1.30.1";
+  version = "1.32";
 
   src = fetchFromGitHub {
     owner = "containers";
     repo = "crun";
     tag = finalAttrs.version;
-    hash = "sha256-SHhmtAySMkVCxPW++zThVEaO5zXoPTMbLqBZRm2CSDY=";
+    hash = "sha256-IBT75gldQA2ePsOiuAgkxm7nmAIXlfn0GsXAoRJUErI=";
     fetchSubmodules = true;
     leaveDotGit = true;
     postFetch = ''
