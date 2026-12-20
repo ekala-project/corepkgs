@@ -7,12 +7,12 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "soupsieve";
-  version = "4.1.4";
+  version = "4.1.6";
   pyproject = true;
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
-    hash = "sha256-nxLLn6vvO73o7qB1OUElEpYP4jINZ4NLPFvnHZrqUi8=";
+    hash = "sha256-e/jh+S/9P/+l7W5r6lUi/+u36lTh1Q5TVS8/WXO9YpA=";
   };
 
   nativeBuildInputs = [ hatchling ];
