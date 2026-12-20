@@ -17,13 +17,13 @@
 
 buildGoModule (finalAttrs: {
   pname = "runc";
-  version = "1.6.0";
+  version = "1.6.1";
 
   src = fetchFromGitHub {
     owner = "opencontainers";
     repo = "runc";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-mRmD/reiUOQwe6J5leznUJXS1qEzDvo5uYAgPtHggEQ=";
+    hash = "sha256-g5ra3HBavG/VDDkhZEYFRnBR60RFT2R/Hb6oTEH99K8=";
   };
 
   vendorHash = null;
