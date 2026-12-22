@@ -32,6 +32,20 @@ let
     "nix-path = ${concatStringsSep ":" cfg.nixPath}"
   );
 
+  daemonCfg = config.services.nix-daemon;
+
+  # Value of a free-form systemd unit key. Lists render as repeated keys
+  # and merge across definitions, so e.g. RequiresMountsFor can be
+  # extended from a machine configuration.
+  unitValue =
+    with types;
+    oneOf [
+      bool
+      int
+      str
+      (listOf str)
+    ];
+
 in
 
 {
@@ -424,6 +438,99 @@ in
     };
   };
 
+  options.services.nix-daemon = {
+    enable = mkOption {
+      type = types.bool;
+      default = cfg.enable;
+      defaultText = literalExpression "config.nix.enable";
+      description = ''
+        Whether to run the Nix daemon, which performs builds and store
+        operations on behalf of non-root users (multi-user Nix).
+
+        The daemon is socket-activated on
+        /nix/var/nix/daemon-socket/socket.
+      '';
+    };
+
+    description = mkOption {
+      type = types.str;
+      default = "Nix Daemon";
+      description = "Service description.";
+    };
+
+    command = mkOption {
+      type = types.str;
+      internal = true;
+      description = "Command to run (set automatically).";
+    };
+
+    args = mkOption {
+      type = types.listOf types.str;
+      internal = true;
+      default = [ ];
+      description = "Command arguments (set automatically).";
+    };
+
+    user = mkOption {
+      type = types.str;
+      default = "root";
+      internal = true;
+      description = "User to run the daemon as. The Nix daemon must run as root.";
+    };
+
+    restartPolicy = mkOption {
+      type = types.str;
+      default = "always";
+      description = "Restart policy.";
+    };
+
+    environment = mkOption {
+      type = types.attrsOf types.str;
+      default = { };
+      example = {
+        AWS_SHARED_CREDENTIALS_FILE = "/var/lib/eka-cache/aws-credentials";
+      };
+      description = ''
+        Environment variables for the daemon, e.g. credentials for
+        substituters and binary caches it talks to.
+      '';
+    };
+
+    path = mkOption {
+      type = types.listOf types.package;
+      default = [ ];
+      description = "Packages added to the daemon's PATH.";
+    };
+
+    systemd = mkOption {
+      type = types.submodule {
+        freeformType = types.attrsOf types.anything;
+        options = {
+          unitConfig = mkOption {
+            type = types.attrsOf unitValue;
+            default = { };
+            example = {
+              RequiresMountsFor = [ "/var/nix-builds" ];
+            };
+            description = ''
+              Extra [Unit] keys. List values merge, so
+              RequiresMountsFor can be extended, e.g. when
+              nix.settings.build-dir is on a separate mount.
+            '';
+          };
+
+          serviceConfig = mkOption {
+            type = types.attrsOf unitValue;
+            default = { };
+            description = "Extra [Service] keys.";
+          };
+        };
+      };
+      default = { };
+      description = "Systemd-specific options.";
+    };
+  };
+
   config = {
     # Default sane settings
     nix.settings = {
@@ -453,6 +560,7 @@ in
       mkdir -p /etc/nix
       mkdir -p /nix/var/nix/profiles/per-user
       mkdir -p /nix/var/nix/gcroots/per-user
+      mkdir -p /nix/var/nix/daemon-socket
 
       # Ensure nixbld group exists and create build users
       ${optionalString (cfg.nrBuildUsers > 0) ''
@@ -534,6 +642,66 @@ in
             };
           }
         ) cfg.registry;
+      };
+    };
+
+    # The daemon, socket-activated like upstream's nix-daemon.socket
+    services.nix-daemon = mkIf daemonCfg.enable {
+      command = "${cfg.package}/bin/nix-daemon";
+      args = [ "--daemon" ];
+      user = "root";
+      restartPolicy = mkDefault "always";
+
+      path = [
+        cfg.package
+        pkgs.util-linux
+        pkgs.openssh
+      ]
+      ++ optional cfg.distributedBuilds pkgs.gzip;
+
+      environment = {
+        CURL_CA_BUNDLE = mkDefault "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+      }
+      // optionalAttrs (config.networking.proxy.default or null != null) {
+        http_proxy = mkDefault config.networking.proxy.default;
+        https_proxy = mkDefault config.networking.proxy.default;
+      };
+
+      systemd = {
+        # Started on demand through the socket.
+        wantedBy = [ ];
+        socket = {
+          description = "Nix Daemon Socket";
+          listenStreams = [ "/nix/var/nix/daemon-socket/socket" ];
+          unitConfig = {
+            Before = "multi-user.target";
+            RequiresMountsFor = "/nix/store";
+            ConditionPathIsReadWrite = "/nix/var/nix/daemon-socket";
+          };
+        };
+
+        unitConfig.RequiresMountsFor = [
+          "/nix/store"
+          "/nix/var"
+          "/nix/var/nix/db"
+        ];
+        unitConfig.ConditionPathIsReadWrite = "/nix/var/nix/daemon-socket";
+
+        serviceConfig = {
+          # Builds run in the daemon's cgroup; don't kill them on restart.
+          KillMode = "process";
+          LimitNOFILE = 1048576;
+          TasksMax = 1048576;
+          Delegate = "yes";
+          CPUSchedulingPolicy = cfg.daemonCPUSchedPolicy;
+          IOSchedulingClass = cfg.daemonIOSchedClass;
+          IOSchedulingPriority = cfg.daemonIOSchedPriority;
+        };
+
+        # Pick up nix.conf changes, but restart rather than stop/start so
+        # the socket keeps accepting connections during a switch.
+        restartTriggers = [ config.environment.etc."nix/nix.conf".text ];
+        stopIfChanged = false;
       };
     };
 
