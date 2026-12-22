@@ -6,6 +6,7 @@
   ./boot/initrd.nix
   ./boot/stage-2.nix
   ./boot/systemd-boot.nix
+  ./boot/grub.nix
   ./boot/modprobe.nix
   ./boot/zfs.nix
   ./boot/grow-partition.nix
