@@ -4,11 +4,12 @@ ekaos is a minimal, bootable Linux system builder using Nix. It provides a clean
 
 ## Features
 
-- **Two-stage boot**: UEFI → systemd-boot → kernel → initramfs (stage-1) → stage-2 init → systemd
+- **Two-stage boot**: firmware (UEFI or BIOS) → systemd-boot or GRUB → kernel → initramfs (stage-1) → stage-2 init → systemd
 - **Initramfs**: Always part of the system generation; handles LUKS encryption, LVM, custom modules
 - **Modular configuration**: NixOS-inspired module system
 - **Service management**: Integrates with the ekaos unified service interface (services/)
 - **systemd-boot**: Modern UEFI bootloader with automatic boot entry generation
+- **GRUB**: For legacy BIOS machines (most cloud VMs), optionally also installed for UEFI
 - **Bootspec compliant**: Uses RFC-0125 bootspec (boot.json) for boot configuration
 - **Testing framework**: ekaosTest - automated testing with Python test driver (see `lib/testing/README.md`)
 
@@ -133,6 +134,34 @@ boot.kernelParams = [ "quiet" "splash" ];
 boot.kernelModules = [ "kvm-intel" ];
 ```
 
+### GRUB (BIOS or UEFI)
+
+Use GRUB instead of systemd-boot on machines that boot through legacy BIOS,
+such as most cloud VMs. Only one bootloader can be enabled.
+
+```nix
+boot.loader.grub = {
+  enable = true;
+  device = "/dev/vda";          # MBR to install to; "nodev" for UEFI only
+  # devices = [ ... ];          # more disks (e.g. RAID members)
+  # efiSupport = true;          # also install the EFI build on the ESP
+  timeout = 5;
+  configurationLimit = 20;
+  extraConfig = ''
+    serial --unit=0 --speed=115200
+    terminal_input serial console
+    terminal_output serial console
+  '';
+};
+```
+
+On every switch the installer (`ekaos/lib/grub-builder.py`) copies each
+generation's kernel and initrd to `/boot/kernels` and rewrites
+`/boot/grub/grub.cfg`. It copies them because the Nix store may be on a
+filesystem or disk GRUB cannot read. It only runs `grub-install` again when
+the GRUB package, devices or EFI settings change, or when
+`EKAOS_INSTALL_BOOTLOADER=1` is set.
+
 ### System Options
 
 ```nix
@@ -222,6 +251,48 @@ environment.etc."myconfig.conf" = {
   mode = "0644";
 };
 ```
+
+## Services
+
+Machine configurations define services through the cross-platform
+`services.<name>` interface (see `services/AGENTS.md`). **ekaOS has no
+user-facing `systemd.*` namespace.** `systemd.services` and related options
+are internal plumbing for ekaOS's own modules and test harness, so don't
+use them. Put anything systemd-specific in the service's `systemd`
+attribute:
+
+```nix
+services.nix-daemon = {
+  environment.AWS_SHARED_CREDENTIALS_FILE = "/var/lib/secrets/aws";
+  systemd.unitConfig.RequiresMountsFor = [ "/var/nix-builds" ];
+};
+
+services.my-app = {
+  enable = true;
+  command = "${pkgs.my-app}/bin/my-app";
+  systemd = {
+    after = [ "network-online.target" ];
+    serviceConfig.OOMScoreAdjust = -900;
+    # Socket activation: generates my-app.socket; the service Requires= it
+    socket.listenStreams = [ "/run/my-app.sock" ];
+  };
+};
+```
+
+The Nix daemon is `services.nix-daemon`. It is enabled when `nix.enable` is
+set, and it is socket-activated on `/nix/var/nix/daemon-socket/socket`.
+
+### Coming from NixOS
+
+| NixOS | ekaOS |
+|---|---|
+| `systemd.services.<name>.<opt>` | `services.<name>.systemd.<opt>` |
+| `systemd.services.nix-daemon.*` | `services.nix-daemon.*` |
+| `systemd.tmpfiles.rules` (strings) | `tmpfiles.rules` (structured: `{ type = "directory"; path = ...; mode = ...; }`) |
+| `zramSwap.enable` | `swap.zram.enable` |
+| `networking.dhcpcd.enable` | `services.dhcpcd.enable` |
+| `queued-build-hook.*` | `services.queued-build-hook.*` |
+| `services.openssh.settings.PasswordAuthentication` | `services.openssh.settings.passwordAuthentication` |
 
 ## Installation (Manual)
 
@@ -512,7 +583,6 @@ System booted and systemd started
 ## Current Limitations
 
 - **Manual installation to real hardware**: Automated installer for physical disks not yet implemented
-- **systemd-boot only**: GRUB not yet supported
 - **Minimal /etc management**: Simple symlink farm, no overlays
 - **No networking**: Network configuration not yet implemented
 - **No users**: User management not yet implemented
@@ -522,6 +592,7 @@ System booted and systemd started
 
 ✅ **QEMU/VM boot testing** - Full testing infrastructure with automated tests
 ✅ **systemd-boot bootloader** - Generates boot entries, manages generations
+✅ **GRUB bootloader** - Legacy BIOS (and optional UEFI) boot with a generations submenu
 ✅ **Bootspec (boot.json)** - RFC-0125 compliant boot configuration
 ✅ **Initramfs (initrd)** - Two-stage boot with LUKS, LVM, custom modules
 ✅ **Stage-1 init** - Kernel module loading, device unlocking, root mounting
@@ -537,9 +608,8 @@ System booted and systemd started
 3. **Network configuration**: Add networking modules (static IP, DHCP, etc.)
 4. **User management**: Add user/group management modules
 5. **More services**: Add essential system services (sshd, cron, etc.)
-6. **GRUB support**: Add alternative bootloader for legacy BIOS
-7. **Filesystem management**: Better /etc handling, fstab generation, ZFS/Btrfs support
-8. **Network root filesystem**: Add iSCSI/NFS support to initramfs
+6. **Filesystem management**: Better /etc handling, fstab generation, ZFS/Btrfs support
+7. **Network root filesystem**: Add iSCSI/NFS support to initramfs
 
 ## Dependencies
 
