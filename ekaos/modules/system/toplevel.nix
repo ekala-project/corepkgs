@@ -75,9 +75,12 @@ let
         $out/bin/install-bootloader $out
       fi
 
-      # Write boot entry directly (fallback for fresh installs without generations)
+      # Write a systemd-boot entry directly (fallback for fresh installs
+      # without generations). GRUB's installer writes grub.cfg itself.
       bootMount="${config.boot.loader.efi.efiSysMountPoint}"
-      if [ -d "$bootMount" ] && [ ! -f "$bootMount/loader/entries/ekaos.conf" ]; then
+      if ${
+        if config.boot.loader.grub.enable then "false" else "true"
+      } && [ -d "$bootMount" ] && [ ! -f "$bootMount/loader/entries/ekaos.conf" ]; then
         echo "Writing boot entry..."
         mkdir -p "$bootMount/ekaos" "$bootMount/loader/entries"
 

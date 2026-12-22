@@ -45,12 +45,6 @@ in
 {
   options = {
     # Compatibility options for nixpkgs make-disk-image.nix
-    boot.loader.grub.enable = mkOption {
-      type = types.bool;
-      default = false;
-      description = "GRUB is not supported in ekaos. Use systemd-boot instead.";
-    };
-
     boot.loader.limine.enable = mkOption {
       type = types.bool;
       default = false;
