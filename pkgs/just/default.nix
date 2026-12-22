@@ -16,7 +16,7 @@
   withDocumentation ? stdenv.buildPlatform.canExecute stdenv.hostPlatform,
 }:
 let
-  version = "1.59.0";
+  version = "1.60.0";
 in
 rustPlatform.buildRustPackage {
   inherit version;
@@ -33,10 +33,10 @@ rustPlatform.buildRustPackage {
     owner = "casey";
     repo = "just";
     tag = version;
-    hash = "sha256-3VMa1BhVIstQNg9Vl0WsVwWe9OKoqGywWZvmdWJOiBM=";
+    hash = "sha256-BIMMVZfJhrX+dCiKeP8TJ5OhOkEtdFeFuuGfy5nEU4o=";
   };
 
-  cargoHash = "sha256-eFHruoEJXQdyryoQMH88vfqo3gXfjdFqlcqq2usNPC8=";
+  cargoHash = "sha256-8bbUEL/5+7W0yEj0+AgD+lhou0wih8Lel0mGsLWLGHM=";
 
   nativeBuildInputs =
     lib.optionals (installShellCompletions || installManPages) [ installShellFiles ]
