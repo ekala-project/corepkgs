@@ -45,6 +45,18 @@ let
   # Targets that pull in a generated unit. Shared by the [Install] section and
   # the declarative enablement links so the two cannot drift apart.
   systemWantedBy = serviceCfg: (serviceCfg.systemd or { }).wantedBy or [ "multi-user.target" ];
+
+  # Socket activation. A service opts in with
+  #   services.<name>.systemd.socket = {
+  #     listenStreams = [ "/run/foo.sock" ];   # ListenStream= entries
+  #     socketConfig = { SocketMode = "0660"; };  # extra [Socket] keys
+  #     unitConfig = { };                       # extra [Unit] keys
+  #     wantedBy = [ "sockets.target" ];        # default
+  #   };
+  # which generates <name>.socket; the service then Requires= and is
+  # After= that socket.
+  socketOf = serviceCfg: (serviceCfg.systemd or { }).socket or null;
+  socketWantedBy = serviceCfg: (socketOf serviceCfg).wantedBy or [ "sockets.target" ];
   userWantedBy = serviceCfg: (serviceCfg.systemd or { }).wantedBy or [ "default.target" ];
 
   # Generate a systemd unit file for a service
@@ -77,10 +89,11 @@ let
       # Systemd-specific options
       systemdCfg = serviceCfg.systemd or { };
 
-      # Dependencies
-      after = systemdCfg.after or [ ];
+      # Dependencies (a socket-activated service depends on its socket)
+      socketDeps = optional (socketOf serviceCfg != null) "${name}.socket";
+      after = (systemdCfg.after or [ ]) ++ socketDeps;
       wants = systemdCfg.wants or [ ];
-      requires = systemdCfg.requires or [ ];
+      requires = (systemdCfg.requires or [ ]) ++ socketDeps;
       before = systemdCfg.before or [ ];
       wantedBy = systemWantedBy serviceCfg;
 
@@ -122,7 +135,7 @@ let
         ) "WorkingDirectory=${serviceCfg.workingDirectory}"}
         ${concatStringsSep "\n" envVars}
         ${pathLine}
-        ${concatStringsSep "\n" (mapAttrsToList (k: v: "${k}=${toString v}") serviceConfig)}
+        ${unitKeyLines (removeAttrs serviceConfig [ "Type" ])}
 
         [Install]
         ${concatMapStringsSep "\n" (t: "WantedBy=${t}") wantedBy}
@@ -131,6 +144,32 @@ let
 
   # Generate all systemd units
   systemdUnits = mapAttrs mkSystemdUnit enabledServices;
+
+  # Generate a socket unit for a socket-activated service
+  mkSystemdSocket =
+    name: serviceCfg:
+    let
+      sock = socketOf serviceCfg;
+    in
+    pkgs.writeTextFile {
+      name = "${name}.socket";
+      text = ''
+        [Unit]
+        Description=${sock.description or "${serviceCfg.description or name} socket"}
+        ${unitKeyLines (sock.unitConfig or { })}
+
+        [Socket]
+        ${concatMapStringsSep "\n" (l: "ListenStream=${l}") (sock.listenStreams or [ ])}
+        ${unitKeyLines (sock.socketConfig or { })}
+
+        [Install]
+        ${concatMapStringsSep "\n" (t: "WantedBy=${t}") (socketWantedBy serviceCfg)}
+      '';
+    };
+
+  socketUnits = mapAttrs mkSystemdSocket (
+    filterAttrs (_: serviceCfg: socketOf serviceCfg != null) enabledServices
+  );
 
   # Generate a systemd user unit file for a user service
   mkUserSystemdUnit =
@@ -199,7 +238,7 @@ let
         ) "WorkingDirectory=${serviceCfg.workingDirectory}"}
         ${concatStringsSep "\n" envVars}
         ${pathLine}
-        ${concatStringsSep "\n" (mapAttrsToList (k: v: "${k}=${toString v}") serviceConfig)}
+        ${unitKeyLines (removeAttrs serviceConfig [ "Type" ])}
 
         [Install]
         ${concatMapStringsSep "\n" (t: "WantedBy=${t}") wantedBy}
@@ -254,9 +293,13 @@ in
     # Systemd configuration
     {
       # Enable the generated units declaratively; [Install] alone is inert.
-      systemd.install.system = mapAttrs' (
-        name: serviceCfg: nameValuePair "${name}.service" { wantedBy = systemWantedBy serviceCfg; }
-      ) enabledServices;
+      systemd.install.system =
+        mapAttrs' (
+          name: serviceCfg: nameValuePair "${name}.service" { wantedBy = systemWantedBy serviceCfg; }
+        ) enabledServices
+        // mapAttrs' (
+          name: _: nameValuePair "${name}.socket" { wantedBy = socketWantedBy enabledServices.${name}; }
+        ) socketUnits;
 
       systemd.install.user = mapAttrs' (
         name: serviceCfg: nameValuePair "${name}.service" { wantedBy = userWantedBy serviceCfg; }
@@ -273,6 +316,11 @@ in
             }
           ) (attrNames systemdUnits)
         ))
+
+        # Copy socket units of socket-activated services
+        (mapAttrs' (
+          name: unit: nameValuePair "systemd/system/${name}.socket" { source = unit; }
+        ) socketUnits)
 
         # Copy user systemd unit files
         (listToAttrs (
