@@ -58,6 +58,12 @@ let
     check "getty enabled declaratively" '[ -L $sys/multi-user.target.wants/getty@tty1.service ]'
     check "sync marker written" '[ -e $sys/.ekaos-managed ]'
 
+    # Socket activation (services.<name>.systemd.socket), via nix-daemon
+    check "nix-daemon socket listening" \
+      'systemctl is-active --quiet nix-daemon.socket && [ -S /nix/var/nix/daemon-socket/socket ]'
+    check "nix-daemon socket-activated by a client" \
+      '${pkgs.nix}/bin/nix --extra-experimental-features nix-command store info --store daemon >/dev/null && systemctl is-active --quiet nix-daemon.service'
+
     # Administrator state
     printf '[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=${pkgs.coreutils}/bin/true\n[Install]\nWantedBy=multi-user.target\n' \
       > $sys/imperative.service
