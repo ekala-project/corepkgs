@@ -83,6 +83,13 @@ ekaos modules use the same service interface. Services are defined at `services.
 
 **Location:** Service modules are in `ekaos/modules/services/`
 
+**No `systemd.*` in ekaOS configs or modules.** ekaOS has no user-facing
+`systemd.services` / `systemd.sockets` interface. `systemd.services` exists
+only as internal plumbing for ekaOS's own modules and test harness. Define
+every service as `services.<name>`, and put systemd-only settings in its
+`systemd = { ... }` attribute. When porting NixOS config,
+`systemd.services.<name>.<opt>` becomes `services.<name>.systemd.<opt>`.
+
 ## ekaos Service Module Conventions
 
 When creating ekaos service modules:
@@ -292,10 +299,27 @@ All platforms support:
 ## Platform-Specific Options
 
 Under `systemd = { ... }`:
-- `serviceConfig` - [Service] section options
-- `unitConfig` - [Unit] section options
+- `serviceConfig` - [Service] section options (list values repeat the key, bools render as yes/no)
+- `unitConfig` - [Unit] section options (same rendering)
 - `wants` / `requires` / `after` / `before` - Dependencies
-- `wantedBy` - Installation targets
+- `wantedBy` - Installation targets (`[ ]` for a socket-activated service started on demand)
+- `socket` (ekaOS) - Socket activation. Generates `<name>.socket`, and the
+  service gets `Requires=`/`After=` on it:
+  ```nix
+  systemd.socket = {
+    listenStreams = [ "/run/foo.sock" ];          # ListenStream=
+    socketConfig = { SocketMode = "0660"; };      # extra [Socket] keys
+    unitConfig = { };                             # extra [Unit] keys
+    wantedBy = [ "sockets.target" ];              # default
+  };
+  ```
+- `restartTriggers`, `stopIfChanged`, `restartIfChanged`, ... - switch-engine keys (see `ekaos/lib/systemd-switch-keys.nix`)
+
+If a module declares `systemd` as `types.attrsOf types.anything`, list values
+(e.g. `RequiresMountsFor`) defined in both the module and a machine config
+conflict instead of merging. When users are expected to extend a module's
+defaults, declare `unitConfig`/`serviceConfig` as typed sub-options inside a
+freeform submodule. `ekaos/modules/config/nix-daemon.nix` shows how.
 
 Under `launchd = { ... }`:
 - `label` - Service identifier
