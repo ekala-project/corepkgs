@@ -196,6 +196,7 @@
 
   # Monitoring
   ./monitoring/prometheus-scrape.nix
+  ./services/monitoring/do-agent.nix
   ./services/monitoring/prometheus.nix
 
   # Installer
