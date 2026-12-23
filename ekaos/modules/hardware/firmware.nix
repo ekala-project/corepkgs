@@ -196,7 +196,12 @@ in
     # When redistributable firmware is enabled without facter, add the
     # combined linux-firmware meta-package as a fallback.  When facter is
     # active, firmware-split.nix selects only the needed sub-packages.
-    (mkIf (cfg.enableRedistributableFirmware && !config.hardware.facter.enable && pkgs ? linux-firmware)
+    (mkIf
+      (
+        cfg.enableRedistributableFirmware
+        && !(config.hardware.facter.enable or false)
+        && pkgs ? linux-firmware
+      )
       {
         hardware.firmware = [ pkgs.linux-firmware ];
       }
