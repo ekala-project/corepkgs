@@ -52,13 +52,17 @@ let
     }
   );
 
-  # grub-install shells out to these; findmnt locates the /boot filesystem.
-  builderPath = makeBinPath [
-    pkgs.coreutils
-    pkgs.util-linux
-    pkgs.sed
-    pkgs.grep
-  ];
+  # grub-install shells out to these; findmnt locates the /boot filesystem,
+  # and efibootmgr registers the NVRAM boot entry.
+  builderPath = makeBinPath (
+    [
+      pkgs.coreutils
+      pkgs.util-linux
+      pkgs.sed
+      pkgs.grep
+    ]
+    ++ optional (cfg.efiSupport && efi.canTouchEfiVariables) pkgs.efibootmgr
+  );
 
 in
 
