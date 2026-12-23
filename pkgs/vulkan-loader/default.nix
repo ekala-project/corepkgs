@@ -18,13 +18,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "vulkan-loader";
-  version = "1.4.341.0";
+  version = "1.4.370";
 
   src = fetchFromGitHub {
     owner = "KhronosGroup";
     repo = "Vulkan-Loader";
-    tag = "vulkan-sdk-${finalAttrs.version}";
-    hash = "sha256-OcguNyi1yZ2OMnI2HSrx+pYvk4RHbn6IGZqnYwWGmB0=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-LQv0NEHs11Iex0SzkhfZLHF70jfJC7LDqmpmbEpHWaE=";
   };
 
   nativeBuildInputs = [
