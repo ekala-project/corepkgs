@@ -162,6 +162,16 @@ filesystem or disk GRUB cannot read. It only runs `grub-install` again when
 the GRUB package, devices or EFI settings change, or when
 `EKAOS_INSTALL_BOOTLOADER=1` is set.
 
+With `efiSupport`, GRUB is installed to the removable-media path
+(`EFI/BOOT/BOOTX64.EFI`) unless `boot.loader.efi.canTouchEfiVariables` is
+true. In that case it registers an NVRAM boot entry with `efibootmgr`.
+`grub-install` also copies `unicode.pf2` to `/boot/grub/fonts`, so a graphical
+menu can `loadfont unicode` from `extraConfig`.
+
+A VM of a GRUB system with BIOS devices (`virtualisation.enable`) boots
+through SeaBIOS from an MBR disk; set `virtualisation.useEFIBoot` to override.
+`nix-build -A ekaosTests.grub` boots both a BIOS and a UEFI GRUB system.
+
 ### System Options
 
 ```nix
