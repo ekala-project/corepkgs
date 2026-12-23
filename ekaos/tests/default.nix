@@ -8,6 +8,9 @@
   # A/B boot partition test
   ab-boot = pkgs.ekaosTest ./ab-boot.nix;
 
+  # GRUB on BIOS and UEFI
+  grub = pkgs.ekaosTest ./grub.nix;
+
   # Basic boot test
   simple = pkgs.ekaosTest ./simple.nix;
 
