@@ -13,16 +13,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "yq-go";
-  version = "4.54.1";
+  version = "4.55.1";
 
   src = fetchFromGitHub {
     owner = "mikefarah";
     repo = "yq";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-XuFeCF8oyURkcBuQsv2ePjRST/nZtHh+PnLFwD/GMCM=";
+    hash = "sha256-3pHISA4M120wj3g5X2CLcX2xv2ZLPDSV1aRIXmaIkBw=";
   };
 
-  vendorHash = "sha256-CaglyW5YwmukObKYXMTsTiLY31gs2bgLwyTfxJUtTdY=";
+  vendorHash = "sha256-EVdj3BdTJLXZHFvqYJEI1yJ1my+wTk1qq7n49RjQam4=";
 
   # TestFormatStringFromFilename expects "unknown" for unrecognized extensions,
   # but upstream changed the default to "yaml". Go's regexp engine has no
