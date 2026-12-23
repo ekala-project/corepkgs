@@ -18,14 +18,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "jedi";
-  version = "0.20.1";
+  version = "0.20.2";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "davidhalter";
     repo = "jedi";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-s8ITHaV3cSpo0oMW7RmZ3PejmMoERC7RbNPcbIfWqA0=";
+    hash = "sha256-QiVcbwrkzsA38fDGZmjG2BLCoJypHGp+EGizpVbtbvs=";
     fetchSubmodules = true;
   };
 
