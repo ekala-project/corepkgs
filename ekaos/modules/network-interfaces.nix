@@ -12,6 +12,81 @@ with lib;
 let
   cfg = config.networking;
 
+  # ip-route(8) style route options, as NixOS accepts them, mapped to their
+  # systemd.network(5) [Route] keys.
+  routeOptionKeys = {
+    metric = "Metric";
+    table = "Table";
+    src = "PreferredSource";
+    scope = "Scope";
+    protocol = "Protocol";
+    mtu = "MTUBytes";
+    advmss = "TCPAdvertisedMaximumSegmentSize";
+    initcwnd = "InitialCongestionWindow";
+    initrwnd = "InitialAdvertisedReceiveWindow";
+    quickack = "QuickAck";
+    fastopen_no_cookie = "FastOpenNoCookie";
+    onlink = "GatewayOnLink";
+  };
+
+  routeOpts =
+    v:
+    types.submodule {
+      options = {
+        address = mkOption {
+          type = types.str;
+          example = if v == 4 then "10.0.0.0" else "2001:db8::";
+          description = "Destination network address.";
+        };
+        prefixLength = mkOption {
+          type = types.ints.between 0 (if v == 4 then 32 else 128);
+          example = if v == 4 then 24 else 64;
+          description = "Destination prefix length.";
+        };
+        via = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          example = if v == 4 then "10.0.0.1" else "2001:db8::1";
+          description = ''
+            Gateway to route through. Without one the route is on-link:
+            the destination is reached directly on this interface.
+          '';
+        };
+        type = mkOption {
+          type = types.nullOr (
+            types.enum [
+              "unicast"
+              "local"
+              "broadcast"
+              "multicast"
+              "anycast"
+              "blackhole"
+              "unreachable"
+              "prohibit"
+              "throw"
+              "nat"
+              "xresolve"
+            ]
+          );
+          default = null;
+          description = "Route type; null leaves it to systemd-networkd (unicast).";
+        };
+        options = mkOption {
+          type = types.attrsOf types.str;
+          default = { };
+          example = {
+            metric = "100";
+            table = "200";
+          };
+          description = ''
+            Extra route attributes, named as in ip-route(8). Supported:
+            ${concatStringsSep ", " (attrNames routeOptionKeys)}.
+            `onlink` is a flag; its value is ignored.
+          '';
+        };
+      };
+    };
+
   # Interface configuration type
   interfaceOpts =
     { name, ... }:
@@ -40,6 +115,32 @@ let
 
             Each address should include a prefix length for the subnet.
           '';
+        };
+
+        ipv4.routes = mkOption {
+          type = types.listOf (routeOpts 4);
+          default = [ ];
+          example = [
+            {
+              address = "10.0.0.0";
+              prefixLength = 16;
+              via = "192.168.1.1";
+            }
+          ];
+          description = "Static IPv4 routes added when this interface is configured.";
+        };
+
+        ipv6.routes = mkOption {
+          type = types.listOf (routeOpts 6);
+          default = [ ];
+          example = [
+            {
+              address = "2001:db8:1::";
+              prefixLength = 48;
+              via = "fe80::1";
+            }
+          ];
+          description = "Static IPv6 routes added when this interface is configured.";
         };
 
         ipv6.addresses = mkOption {
@@ -95,6 +196,28 @@ let
       };
     };
 
+  mkRouteSection =
+    route:
+    let
+      optionLines = mapAttrsToList (
+        k: v: if k == "onlink" then "GatewayOnLink=yes" else "${routeOptionKeys.${k}}=${v}"
+      ) route.options;
+    in
+    concatStringsSep "\n" (
+      [
+        "[Route]"
+        "Destination=${route.address}/${toString route.prefixLength}"
+      ]
+      ++ optional (route.via != null) "Gateway=${route.via}"
+      ++ optional (route.type != null) "Type=${route.type}"
+      ++ optionLines
+    );
+
+  allRoutes = concatMap (icfg: icfg.ipv4.routes ++ icfg.ipv6.routes) (attrValues cfg.interfaces);
+  unknownRouteOptions = unique (
+    concatMap (r: filter (k: !(routeOptionKeys ? ${k})) (attrNames r.options)) allRoutes
+  );
+
   # Generate systemd-networkd .network file content
   mkNetworkUnit =
     iface: icfg:
@@ -120,12 +243,19 @@ let
       [Link]
       ${optionalString (icfg.mtu != null) "MTUBytes=${toString icfg.mtu}"}
       RequiredForOnline=no
+
+      ${concatMapStringsSep "\n\n" mkRouteSection (icfg.ipv4.routes ++ icfg.ipv6.routes)}
     '';
 
   # Only generate configs for interfaces that have been explicitly configured
   configuredInterfaces = filterAttrs (
     name: icfg:
-    icfg.ipv4.addresses != [ ] || icfg.ipv6.addresses != [ ] || icfg.useDHCP != null || icfg.mtu != null
+    icfg.ipv4.addresses != [ ]
+    || icfg.ipv6.addresses != [ ]
+    || icfg.ipv4.routes != [ ]
+    || icfg.ipv6.routes != [ ]
+    || icfg.useDHCP != null
+    || icfg.mtu != null
   ) cfg.interfaces;
 
 in
@@ -158,6 +288,17 @@ in
   };
 
   config = mkIf (configuredInterfaces != { }) {
+    assertions = [
+      {
+        assertion = unknownRouteOptions == [ ];
+        message = ''
+          networking.interfaces.<name>.ipv{4,6}.routes: unsupported route
+          options: ${concatStringsSep ", " unknownRouteOptions}. Supported:
+          ${concatStringsSep ", " (attrNames routeOptionKeys)}.
+        '';
+      }
+    ];
+
     # Generate systemd-networkd .network files
     environment.etc = mkMerge [
       # Network configuration files
