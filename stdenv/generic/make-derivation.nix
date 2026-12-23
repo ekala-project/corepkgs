@@ -957,8 +957,29 @@ let
       );
 
     let
+      # Seed for GCC's -frandom-seed (see setup-hooks/reproducible-builds.sh),
+      # taken from the package's name without its version. Seeding from $out
+      # puts the output hash in every compile's arguments, so a compile cache
+      # like ekacache could only hit when the same derivation is rebuilt; with
+      # this, unchanged files hit across version bumps and dependency changes.
+      # Hashed so that the hook's 10-character cut cannot make
+      # `python3.13-numpy` and `python3.13-scipy` collide.
+      # Names can carry string context (e.g. `baseNameOf` of a store path),
+      # which parseDrvName rejects; the seed only needs the characters.
+      seedName =
+        if attrs ? pname then
+          unsafeDiscardStringContext attrs.pname
+        else if attrs ? name then
+          (builtins.parseDrvName (unsafeDiscardStringContext attrs.name)).name
+        else
+          null;
+      randomSeedEnv = lib.optionalAttrs (seedName != null && !(env ? NIX_RANDOM_SEED)) {
+        NIX_RANDOM_SEED = builtins.substring 0 10 (builtins.hashString "sha256" seedName);
+      };
+
       env' =
-        if attrs ? meta.mainProgram then env // { NIX_MAIN_PROGRAM = attrs.meta.mainProgram; } else env;
+        (if attrs ? meta.mainProgram then env // { NIX_MAIN_PROGRAM = attrs.meta.mainProgram; } else env)
+        // randomSeedEnv;
 
       derivationArg = makeDerivationArgument (
         removeAttrs attrs argumentAttrsToRemove
