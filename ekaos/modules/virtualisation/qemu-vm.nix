@@ -12,13 +12,15 @@ with lib;
 
 let
   cfg = config.virtualisation;
+  grub = config.boot.loader.grub;
 
   # Build the disk image
   diskImage = import ../../lib/make-disk-image.nix {
     inherit config lib pkgs;
 
     format = "qcow2";
-    partitionTableType = "efi";
+    # BIOS: one MBR partition; GRUB's core image goes in the gap before it.
+    partitionTableType = if cfg.useEFIBoot then "efi" else "legacy";
     diskSize = toString cfg.diskSize;
     additionalSpace = "512M";
     installBootLoader = true;
@@ -34,8 +36,6 @@ let
 
     # Paths
     DISK_IMAGE="${diskImage}/ekaos.qcow2"
-    EFI_VARS_TEMPLATE="${diskImage}/efi-vars.fd"
-    OVMF_CODE="${pkgs.OVMF.firmware}"
 
     # Check if disk image exists
     if [ ! -f "$DISK_IMAGE" ]; then
@@ -43,13 +43,26 @@ let
       exit 1
     fi
 
+    # QEMU arguments
+    QEMU_OPTS=(
+      -name "${config.system.ekaos.label}"
+      -m ${toString cfg.memorySize}
+      -smp ${toString cfg.cores}
+      -machine type=q35,accel=kvm:tcg
+      -cpu max
+    )
+    OWN_STATE_DIR=
+  ''
+  + optionalString cfg.useEFIBoot ''
+    EFI_VARS_TEMPLATE="${diskImage}/efi-vars.fd"
+    OVMF_CODE="${pkgs.OVMF.firmware}"
+
     # Create a writable copy of EFI vars
     # (EFI vars must be writable, but files in /nix/store are read-only).
     # With EKAOS_VM_STATE_DIR set, the caller owns that directory and its
     # cleanup; otherwise a temporary directory is removed when QEMU exits.
     if [ -n "''${EKAOS_VM_STATE_DIR:-}" ]; then
       EFI_VARS_DIR="$EKAOS_VM_STATE_DIR"
-      OWN_STATE_DIR=
     else
       EFI_VARS_DIR=$(mktemp -d "''${TMPDIR:-/tmp}/ekaos-efi-vars.XXXXXX")
       OWN_STATE_DIR=1
@@ -66,20 +79,13 @@ let
       chmod u+w "$EFI_VARS"
     fi
 
-    # QEMU arguments
-    QEMU_OPTS=(
-      -name "${config.system.ekaos.label}"
-      -m ${toString cfg.memorySize}
-      -smp ${toString cfg.cores}
-      -machine type=q35,accel=kvm:tcg
-      -cpu max
-    )
-
     # UEFI firmware (pflash drives)
     QEMU_OPTS+=(
       -drive if=pflash,format=raw,unit=0,readonly=on,file="$OVMF_CODE"
       -drive if=pflash,format=raw,unit=1,file="$EFI_VARS"
     )
+  ''
+  + ''
 
     # Main disk (snapshot mode for read-only nix store files)
     QEMU_OPTS+=(
@@ -116,7 +122,7 @@ let
 
     echo "Starting ekaos VM..."
     echo "Disk: $DISK_IMAGE"
-    echo "EFI Vars: $EFI_VARS"
+    echo "Firmware: ${if cfg.useEFIBoot then "UEFI (EFI vars: $EFI_VARS)" else "BIOS"}"
     echo ""
 
     if [ -z "$OWN_STATE_DIR" ]; then
@@ -145,6 +151,17 @@ in
         type = types.int;
         default = 2048;
         description = "Memory size in MB for the VM.";
+      };
+
+      useEFIBoot = mkOption {
+        type = types.bool;
+        default = !(grub.enable && !grub.efiSupport);
+        defaultText = literalExpression "!(config.boot.loader.grub.enable && !config.boot.loader.grub.efiSupport)";
+        description = ''
+          Boot the VM through UEFI (OVMF) from a GPT disk with an ESP.
+          When false, it boots through BIOS (SeaBIOS) from an MBR disk,
+          which needs a BIOS boot loader such as GRUB on /dev/vda.
+        '';
       };
 
       cores = mkOption {
@@ -213,9 +230,16 @@ in
   };
 
   config = mkIf cfg.enable {
-    # The VM disk image is EFI and is built with installBootLoader = true,
-    # which needs a bootloader that provides system.build.installBootLoader.
-    boot.loader.systemd-boot.enable = mkDefault true;
+    # The VM disk image is built with installBootLoader = true, which needs
+    # a bootloader that provides system.build.installBootLoader.
+    boot.loader.systemd-boot.enable = mkDefault (!grub.enable);
+
+    assertions = [
+      {
+        assertion = cfg.useEFIBoot || grub.enable;
+        message = "virtualisation.useEFIBoot = false needs boot.loader.grub.enable.";
+      }
+    ];
 
     # The kernel builds virtio and ext4 as modules, so the root filesystem of
     # the disk image can only be mounted from an initrd. The image's root
