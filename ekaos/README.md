@@ -303,6 +303,7 @@ set, and it is socket-activated on `/nix/var/nix/daemon-socket/socket`.
 | `networking.dhcpcd.enable` | `services.dhcpcd.enable` |
 | `queued-build-hook.*` | `services.queued-build-hook.*` |
 | `services.openssh.settings.PasswordAuthentication` | `services.openssh.settings.passwordAuthentication` |
+| `networking.interfaces.<n>.ipv{4,6}.routes.*.options` (any ip-route attribute) | the same, limited to `metric`, `table`, `src`, `scope`, `protocol`, `mtu`, `advmss`, `initcwnd`, `initrwnd`, `quickack`, `fastopen_no_cookie`, `onlink` |
 
 ## Installation (Manual)
 
