@@ -47,18 +47,12 @@ final: prev: with final; {
   qemu_kvm = lib.lowPrio (qemu.override { hostCpuOnly = true; });
 
   # ekaosTest - Testing framework for ekaos systems
+  # EkaOS itself lives in ekapkgs; corepkgs keeps only a minimal module set
+  # and boot tests (ekaosTests) to check that its packages still boot.
   ekaosTest = (callPackage ./ekaos/lib/testing { }).runTest;
 
-  # ekaosTests - Test suite for ekaos systems (individual tests can be built)
+  # ekaosTests - Minimal boot tests (systemd, systemd-boot, GRUB)
   ekaosTests = callPackage ./ekaos/tests { };
-
-  # integrationTests - Unified entry point for all integration test frameworks
-  # Includes runitTests, ekaosTests, and future test frameworks
-  integrationTests = callPackage ./integration-tests { };
-
-  # mkDevShell - Development shell with service management
-  # Creates development environments with running services using ekaos modules
-  mkDevShell = (callPackage ./dev-shell { }).mkDevShell;
 
   nix-prefetch-git = callPackage ./pkgs/nix-prefetch-git { git = gitMinimal; };
 

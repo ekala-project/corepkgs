@@ -4,7 +4,7 @@
 
 - **New packages:** `<pkg>: init at <version>`
 - **Version updates:** `<pkg>: <old version> -> <new version>`
-- **ekaos modules:** `ekaos/<module>: init | <succinct message>`
+- **ekaos boot subset:** `ekaos/<module>: <succinct message>` — EkaOS lives in [ekapkgs](https://github.com/ekala-project/ekapkgs); corepkgs keeps only the minimal modules needed for boot tests (`ekaosTests`). Add new EkaOS modules to ekapkgs, not here.
 - **Do not** add AI attribution (e.g., `Co-Authored-By`) to commit messages
 - **One logical change per commit** — squash small linting fixes and trivial corrections into the commit they belong to rather than creating separate fixup commits
 - **Prefer `finalAttrs` over `rec`** for package expressions — use the `finalAttrs` pattern (e.g., `stdenv.mkDerivation (finalAttrs: { ... })`) instead of `rec { ... }`
@@ -25,7 +25,6 @@ Read the guide matching the package's build system or language.
 | Multi-version package in pkgs-many/ (mkManyVariants, variants.nix, ekapkgs-update keep/semver-strategy) | [mk-many-variants](.agents/skills/mk-many-variants/SKILL.md) |
 | Porting from nixpkgs (copy, strip maintainers/updateScript, TODO missing deps) | [porting](.agents/skills/porting/SKILL.md) |
 | Bash phases under structured attrs (array iteration, env attrset, substituteAll) | [structured-attrs](.agents/skills/structured-attrs/SKILL.md) |
-| ekaos service module (services.*, cross-platform interface, systemd/launchd/runit) | [services](services/AGENTS.md) |
 | Installing agent skills (installAgentSkills, installSkill, SKILL.md, dontInstallAgentSkills) | [pkgs/installAgentSkills](pkgs/installAgentSkills/setup-hook.sh) |
 
 ## Testing Packages

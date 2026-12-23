@@ -1,58 +1,26 @@
-# ekaos test suite
+# Minimal EkaOS boot tests kept in corepkgs.
+#
+# The full EkaOS test suite lives in ekapkgs; these only assert that the
+# boot paths (kernel, initrd, systemd, systemd-boot, GRUB) work with
+# corepkgs' packages.
 
 {
   pkgs ? import ../.. { },
 }:
 
 {
-  # A/B boot partition test
+  # Basic boot test (systemd-boot)
+  simple = pkgs.ekaosTest ./simple.nix;
+
+  # Boot process test
+  boot-process = pkgs.ekaosTest ./boot-process.nix;
+
+  # A/B boot partition test (systemd-boot)
   ab-boot = pkgs.ekaosTest ./ab-boot.nix;
 
   # GRUB on BIOS and UEFI
   grub = pkgs.ekaosTest ./grub.nix;
 
-  # Basic boot test
-  simple = pkgs.ekaosTest ./simple.nix;
-
-  # Service management test
-  service = pkgs.ekaosTest ./service.nix;
-
-  # SQLite service test
-  service-sqlite = pkgs.ekaosTest ./service-sqlite.nix;
-
-  # HTTP server service test
-  service-http = pkgs.ekaosTest ./service-http.nix;
-
-  # Boot process test
-  boot-process = pkgs.ekaosTest ./boot-process.nix;
-
-  # Login functionality test (Phase 1)
-  login = pkgs.ekaosTest ./login.nix;
-
-  # Network and SSH test (Phase 2)
-  network = pkgs.ekaosTest ./network.nix;
-
-  # Two nodes on the shared test network
-  multi-node = pkgs.ekaosTest ./multi-node.nix;
-
-  # Port contracts (services.<name>.settings.ports -> listening port)
-  port-contracts = pkgs.ekaosTest ./port-contracts.nix;
-
-  # Critical MVP packages test (nano, cronie, timesyncd)
-  critical-packages = pkgs.ekaosTest ./critical-packages.nix;
-
-  # User services (users.services.*) module tests
-  user-services = import ./user-services.nix { inherit pkgs; };
-
-  # Home module tests (home.users namespace, eval-home, backward compat)
-  home = import ./home.nix { inherit pkgs; };
-
-  # Facter hardware auto-detection tests (pure eval, no VM)
-  facter = import ./facter.nix { inherit pkgs; };
-
-  # Lightweight boot tests (no disk image, 9p nix store)
+  # Lightweight boot test (no disk image, 9p nix store)
   boot-to-multiuser = import ./boot-to-multiuser.nix { inherit pkgs; };
-
-  # Declarative unit enablement and unit directory reconciliation
-  unit-enablement = import ./unit-enablement.nix { inherit pkgs; };
 }
