@@ -12,9 +12,9 @@
   };
 
   v83 = {
-    version = "8.3.33";
+    version = "8.3.38";
     # PHP 8.3 (Latest stable, active support)
-    src-hash = "sha256-4pPtYgzsdGUbtKBxMXiSpHiqaED6si20XHLXfNQvlnY=";
+    src-hash = "sha256-xmrkpgRinESvmnAqYJYQU8vJicOxeWxdj1JaWo8OpBU=";
   };
 
   v84 = {
