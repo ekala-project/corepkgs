@@ -66,9 +66,6 @@ stdenv.mkDerivation (finalAttrs: {
       ]
   );
 
-  # `perlPackages.Test2Harness` is marked broken for Darwin
-  doCheck = !stdenv.hostPlatform.isDarwin;
-
   nativeCheckInputs = [
     perl.pkgs.Test2Harness
   ];
@@ -89,5 +86,11 @@ stdenv.mkDerivation (finalAttrs: {
 
   preConfigure = "export NIX_STATE_DIR=$TMPDIR";
 
-  passthru = { inherit perl; };
+  passthru = {
+    inherit perl;
+    # `perlPackages.Test2Harness` is marked broken for Darwin
+    tests = lib.optionalAttrs (!stdenv.hostPlatform.isDarwin) {
+      build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+    };
+  };
 })
