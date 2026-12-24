@@ -95,7 +95,7 @@
 
   passthru ? { },
 
-  doCheck ? true,
+  doCheck ? false,
 
   disabledTestPaths ? [ ],
 
@@ -250,9 +250,10 @@ let
 
         LANG = "${if python.stdenv.hostPlatform.isDarwin then "en_US" else "C"}.UTF-8";
 
-        # Python packages don't have a checkPhase, only an installCheckPhase
+        # Python packages don't have a checkPhase, only an installCheckPhase.
+        # Release builds never run the test suite.
         doCheck = false;
-        doInstallCheck = attrs.doCheck or true;
+        doInstallCheck = false;
         nativeInstallCheckInputs = nativeCheckInputs;
         installCheckInputs = checkInputs;
 

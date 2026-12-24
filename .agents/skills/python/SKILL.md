@@ -55,7 +55,15 @@ buildPythonPackage (finalAttrs: {
 ## Testing
 
 `passthru.tests.python` is auto-generated whenever a package has test inputs
-(`nativeCheckInputs` or `nativeTestOnlyCheckInputs`).
+(`nativeCheckInputs` or `nativeTestOnlyCheckInputs`). The release derivation
+never runs the suite.
+
+An explicit `doCheck` gates that test (it never enables in-build tests), and
+the test is omitted when cross-compiling:
+
+```nix
+doCheck = !stdenv.hostPlatform.isDarwin;  # no passthru.tests.python on darwin
+```
 
 ### With `testPaths` (preferred)
 
