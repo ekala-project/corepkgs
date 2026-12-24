@@ -14,6 +14,7 @@ let
     elem
     escapeShellArg
     last
+    optionalAttrs
     optionalString
     strings
     types
@@ -30,6 +31,7 @@ rec {
       : the [interpreter](https://en.wikipedia.org/wiki/Shebang_(Unix)) to use for the script.
     : `check` (String)
       : A command to check the script. For example, this could be a linting check.
+        It never runs in the release build; it runs in `passthru.tests.check`.
     : `makeWrapperArgs` (Optional, [ String ], Default: [])
       : Arguments forwarded to (`makeWrapper`)[#fun-makeWrapper].
 
@@ -102,6 +104,19 @@ rec {
       nameIsPath = types.path.check nameOrPath;
       name = last (builtins.split "/" nameOrPath);
       path = if nameIsPath then nameOrPath else "/bin/${name}";
+      # `check` (linting, syntax checks) never runs in the release build; it
+      # runs against the installed script in passthru.tests.check.
+      tests = optionalAttrs (check != "") {
+        check = pkgs.runCommandLocal "${name}-check" { } ''
+          script=${inner}${path}
+          wrapped="$(dirname "$script")/.$(basename "$script")-wrapped"
+          if [ -e "$wrapped" ]; then
+            script="$wrapped"
+          fi
+          ${check} "$script"
+          touch $out
+        '';
+      };
       # The inner derivation which creates the executable under $out/bin (never at $out directly)
       # This is required in order to support wrapping, as wrapped programs consist of
       # at least two files: the executable and the wrapper.
@@ -112,6 +127,7 @@ rec {
               inherit makeWrapperArgs;
               nativeBuildInputs = [ makeBinaryWrapper ];
               meta.mainProgram = name;
+              passthru = { inherit tests; };
             }
             // (
               if (types.str.check content) then
@@ -155,9 +171,6 @@ rec {
             else
               cat "$contentPath" >> $out
             fi
-            ${optionalString (check != "") ''
-              ${check} $out
-            ''}
             chmod +x $out
 
             # Relocate executable
@@ -177,7 +190,7 @@ rec {
     # This breaks the override pattern.
     # In case this turns out to be a problem, we can still add more magic
     else
-      pkgs.runCommandLocal name { } ''
+      pkgs.runCommandLocal name { passthru = { inherit tests; }; } ''
         ln -s ${inner}/bin/${name} $out
       '';
 
@@ -964,7 +977,7 @@ rec {
 
   /**
     makeLuaWriter takes lua and compatible luaPackages and produces lua script writer,
-    which validates the script with luacheck at build time. If any libraries are specified,
+    which validates the script with luacheck in `passthru.tests.check`. If any libraries are specified,
     lua.withPackages is used as interpreter, otherwise the "bare" lua is used.
   */
   makeLuaWriter =
@@ -1136,7 +1149,7 @@ rec {
 
   /**
     makePythonWriter takes python and compatible pythonPackages and produces python script writer,
-    which validates the script with flake8 at build time. If any libraries are specified,
+    which validates the script with flake8 in `passthru.tests.check`. If any libraries are specified,
     python.withPackages is used as interpreter, otherwise the "bare" python is used.
 
     # Inputs
