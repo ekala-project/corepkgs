@@ -42,13 +42,13 @@
   };
 
   v23 = {
-    version = "23.0.1";
-    build = "11";
+    version = "23.0.2";
+    build = "7";
     # OpenJDK 23
     src-hash = {
-      x86_64-linux = "sha256-JAAmfk6cD2rogKTXY69srxjGc3FL3uXev4OIsLXVKIY=";
-      aarch64-linux = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-      aarch64-darwin = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+      x86_64-linux = "sha256-hwrIwFxv5WPno4eKR9AjS4PAUOg2UdLEfouCLsdFEt0=";
+      aarch64-linux = "sha256-+0OuEgJAKEJVnLYiOIbsFmO5D/vsSEeau8uSySyQEus=";
+      aarch64-darwin = "sha256-dJmT51HwhceucTFABmqQgAB15K7t+sUKXtDFRXExxaA=";
     };
   };
 
