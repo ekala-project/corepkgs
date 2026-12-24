@@ -18,13 +18,13 @@
 }:
 
 let
-  version = "10.0.400";
-  runtimeVersion = "10.0.11";
+  version = "10.0.405";
+  runtimeVersion = "10.0.16";
 
   srcs = {
     x86_64-linux = fetchurl {
       url = "https://builds.dotnet.microsoft.com/dotnet/Sdk/${version}/dotnet-sdk-${version}-linux-x64.tar.gz";
-      hash = "sha512-EDOXfdg3FQ4IFM8MXVsXzrY5Jf2nuiFYtHJYpL18BIz4Lqw7wRZvMUb1MSSj9fugnbHeEmDSzpY5mGAwO0BLSA==";
+      hash = "sha512-BBlNl8CONxuakfoGF60j3GsijT98d2IBwBrxQz1Wn5Xz8wyIxmF8O7xw9U64tMQzOosCvbPsgPtoTc5U4qN9pQ==";
     };
   };
 
