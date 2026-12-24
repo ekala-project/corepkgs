@@ -1,11 +1,11 @@
 {
   v8 = {
-    version = "8u504";
+    version = "8u514";
     build = "b01";
     # OpenJDK 8 (legacy)
     src-hash = {
-      x86_64-linux = "sha256-nHDhAvUnrGdKwv6cfUe5oE4tGYQrpauOmzPzaLut+uo=";
-      aarch64-linux = "sha256-V7ftivnUhUK7Sf94lESAQLF76gpItBZ30R7K7GEpdo0=";
+      x86_64-linux = "sha256-J+2oVEgdIIBtkYswzdQXxr7U/RWILiTzWV3Irn+10JU=";
+      aarch64-linux = "sha256-QeMoT2MLqNNUPn9zla5DNAa+3/kmwjznCpc3OqiTD5I=";
     };
   };
 
