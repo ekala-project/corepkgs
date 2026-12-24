@@ -34,6 +34,13 @@
     };
     gitRelease = null;
   };
+  v23 = {
+    version = "23.1.8";
+    officialRelease = {
+      sha256 = "sha256-47AghTA4ztcJ5bqfiU6bB38KW9Ue8g9vAmFbnwaFONw=";
+    };
+    gitRelease = null;
+  };
   git = {
     version = "22.0.0-git";
     officialRelease = null;

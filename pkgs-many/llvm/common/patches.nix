@@ -20,9 +20,20 @@
       path = ../18;
     }
   ];
+  "lldb/gnu-install-dirs.patch" = [
+    {
+      after = "23";
+      path = ../23;
+    }
+  ];
   "llvm/gnu-install-dirs.patch" = [
     {
+      after = "23";
+      path = ../23;
+    }
+    {
       after = "22";
+      before = "23";
       path = ../22;
     }
     {
