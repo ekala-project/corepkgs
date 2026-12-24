@@ -366,7 +366,6 @@ stdenv.mkDerivation (finalAttrs: {
     '';
 
   # verify cffi modules
-  doInstallCheck = true;
   installCheckPhase =
     let
       modules = [
@@ -387,7 +386,11 @@ stdenv.mkDerivation (finalAttrs: {
       $out/bin/${executable} -c '${imports}'
     '';
 
-  inherit passthru;
+  passthru = passthru // {
+    tests = passthru.tests // {
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+    };
+  };
 
   meta = {
     homepage = "https://www.pypy.org/";
