@@ -65,7 +65,7 @@ let
 
 in
 with passthru;
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   inherit pname version;
 
   src = fetchurl {
@@ -141,8 +141,6 @@ stdenv.mkDerivation {
           $out/lib/${libPrefix}/_tkinter/*.so
     '';
 
-  doInstallCheck = true;
-
   # Check whether importing of (extension) modules functions
   installCheckPhase =
     let
@@ -169,7 +167,11 @@ stdenv.mkDerivation {
   donPatchElf = true;
   dontStrip = true;
 
-  inherit passthru;
+  passthru = passthru // {
+    tests = passthru.tests // {
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+    };
+  };
 
   meta = {
     homepage = "http://pypy.org/";
@@ -179,4 +181,4 @@ stdenv.mkDerivation {
     platforms = lib.attrNames downloadUrls;
   };
 
-}
+})
