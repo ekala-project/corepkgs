@@ -54,10 +54,9 @@ stdenv.mkDerivation (finalAttrs: {
 
   nativeBuildInputs = [
     groff
-    udevCheckHook
   ];
 
-  doInstallCheck = true;
+  nativeInstallCheckInputs = [ udevCheckHook ];
 
   postPatch = ''
     sed -e 's@/lib/udev@''${out}/lib/udev@' \
@@ -76,6 +75,9 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru = {
+    tests = {
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+    };
     updateScript = gitUpdater {
       url = "https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git";
       rev-prefix = "mdadm-";

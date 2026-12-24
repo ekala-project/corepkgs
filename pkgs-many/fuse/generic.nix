@@ -66,7 +66,6 @@ stdenv.mkDerivation (finalAttrs: {
         ninja
         pkg-config
       ]
-      ++ lib.optionals (!stdenv.hostPlatform.isMusl) [ udevCheckHook ] # inf rec on musl, so skip
     else
       [
         autoreconfHook
@@ -113,7 +112,9 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail '"su"' '"${lib.getBin shadow.su}/bin/su"'
   '';
 
-  doInstallCheck = true;
+  nativeInstallCheckInputs = lib.optionals (isFuse3 && !stdenv.hostPlatform.isMusl) [
+    udevCheckHook # inf rec on musl, so skip
+  ];
 
   # Drop `/etc/fuse.conf` because it is a no-op config and
   # would conflict with our fuse module.
@@ -125,6 +126,10 @@ stdenv.mkDerivation (finalAttrs: {
 
   # Don't pull in SUID `fusermount{,3}` binaries into development environment.
   propagatedBuildOutputs = [ "out" ];
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
 
   meta = {
     description = "Library that allows filesystems to be implemented in user space";

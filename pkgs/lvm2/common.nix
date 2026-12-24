@@ -47,7 +47,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit hash;
   };
 
-  nativeBuildInputs = [ pkg-config ] ++ lib.optionals udevSupport [ udevCheckHook ];
+  nativeBuildInputs = [ pkg-config ];
   buildInputs = [
     libaio
     bash
@@ -142,7 +142,7 @@ stdenv.mkDerivation (finalAttrs: {
     ./fix-manpage-reproducibility.patch
   ];
 
-  doInstallCheck = true;
+  nativeInstallCheckInputs = lib.optionals udevSupport [ udevCheckHook ];
 
   makeFlags =
     lib.optionals udevSupport [
@@ -219,6 +219,10 @@ stdenv.mkDerivation (finalAttrs: {
       name = "lvm2-fhs-env-test";
       targetPkgs = p: [ p.lvm2 ];
     };
+  }
+  # The install check only runs udevCheckHook, so there is nothing to check without udev.
+  // lib.optionalAttrs udevSupport {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
   };
 
   meta = {

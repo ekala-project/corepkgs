@@ -52,9 +52,6 @@ stdenv.mkDerivation (finalAttrs: {
     ++ lib.optional (lvm2 == null) "--disable-device-mapper"
     ++ lib.optional enableStatic "--enable-static";
 
-  # Tests were previously failing due to Hydra running builds as uid 0.
-  # That should hopefully be fixed now.
-  doCheck = !stdenv.hostPlatform.isMusl; # translation test
   nativeCheckInputs = [
     check
     dosfstools
@@ -69,6 +66,12 @@ stdenv.mkDerivation (finalAttrs: {
       package = finalAttrs.finalPackage;
       command = "parted --version";
     };
+  }
+  # Tests were previously failing due to Hydra running builds as uid 0.
+  # That should hopefully be fixed now.
+  // lib.optionalAttrs (!stdenv.hostPlatform.isMusl) {
+    # translation test
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {
