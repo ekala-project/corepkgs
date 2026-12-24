@@ -52,7 +52,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
 ## Auto-Generated Tests
 
-`buildRustPackage` automatically provides `passthru.tests.build` — a variant that re-runs with `doCheck = true`. User-supplied `passthru.tests` entries merge alongside it.
+`buildRustPackage` automatically provides `passthru.tests.build` — a variant that re-runs with `doCheck = true`. User-supplied `passthru.tests` entries merge alongside it. The release build never runs tests; an explicit `doCheck` gates `passthru.tests.build` instead (e.g. `doCheck = !stdenv.hostPlatform.isDarwin;`), and `doCheck = false;` drops it. It is omitted when `stdenv.isCross`.
 
 ## Native Dependencies
 

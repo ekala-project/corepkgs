@@ -167,12 +167,14 @@ lib.extendMkDerivation {
 
       configurePhase = args.configurePhase or ":";
 
-      doCheck = args.doCheck or false;
+      # Release builds never run the test suite; passthru.tests.build does.
+      # An explicit `doCheck` gates that test instead.
+      doCheck = false;
 
       passthru =
         let
           userPassthru = args.passthru or { };
-          autoTests = {
+          autoTests = lib.optionalAttrs (!stdenv.isCross && (args.doCheck or true)) {
             # Re-run the build with tests enabled
             build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
           };
