@@ -28,9 +28,9 @@
     gitRelease = null;
   };
   v22 = {
-    version = "22.1.4";
+    version = "22.1.8";
     officialRelease = {
-      sha256 = "sha256-7fo7XYmWAziRpwloM7HMBRAJh7X8aIEce+LilikXwug=";
+      sha256 = "sha256-SF7wFuh4kXZTytpdgX7vUZItKtRobnVICm+ixze4iG0=";
     };
     gitRelease = null;
   };
