@@ -247,23 +247,30 @@ stdenv.mkDerivation (finalAttrs: {
         {
           owner,
           repo,
-          rev,
+          rev ? null,
+          tag ? null,
           ...
         }@args:
+        assert lib.assertMsg (
+          (rev == null) != (tag == null)
+        ) "fetchFromGithubOrNvidia: pass exactly one of rev or tag";
         let
           args' = removeAttrs args [
             "owner"
             "repo"
             "rev"
+            "tag"
           ];
+          # settings.nix and persistenced.nix pass the release as `tag`
+          ref = if tag != null then tag else rev;
           baseUrl = "https://github.com/${owner}/${repo}";
         in
         fetchzip (
           args'
           // {
             urls = [
-              "${baseUrl}/archive/${rev}.tar.gz"
-              "https://download.nvidia.com/XFree86/${repo}/${repo}-${rev}.tar.bz2"
+              "${baseUrl}/archive/${ref}.tar.gz"
+              "https://download.nvidia.com/XFree86/${repo}/${repo}-${ref}.tar.bz2"
             ];
             # github and nvidia use different compression algorithms,
             #  use an invalid file extension to force detection.
