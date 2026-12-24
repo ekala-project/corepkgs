@@ -53,12 +53,12 @@
   };
 
   v25 = {
-    version = "25.0.1";
-    build = "8";
+    version = "25.0.5.1";
+    build = "2";
     # OpenJDK 25 LTS
     src-hash = {
-      x86_64-linux = "sha256-ja930arP/jjJiJaJvCJKE1V953VZ2aW7kZkeaimLqg0=";
-      aarch64-linux = "sha256-XIO30hIe1IL9BoMaHroWM9urgYq6at3d9I4HW5fm6bg=";
+      x86_64-linux = "sha256-dg+Rsiw+/JvRtk/5UFmCMb6CkozIB+MGkaDnoplaYsA=";
+      aarch64-linux = "sha256-w3h54NCO6xuqafy7d1jNRVt7HAzqseKhNsyxcTxTCYQ=";
     };
   };
 }
