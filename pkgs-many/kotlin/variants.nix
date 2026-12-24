@@ -8,4 +8,8 @@
     version = "2.4.21";
     src-hash = "sha256-fMFA522vQWoEJKVVf5mv18qJ69Rj6hEBJh4+AcM+dc0=";
   };
+  v2_5 = {
+    version = "2.5.0";
+    src-hash = "sha256-7tPgyZTXWI0n906AxWI6lxGABteO0sW7dWr5eQOBWic=";
+  };
 }
