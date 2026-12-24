@@ -70,7 +70,14 @@ stdenv.mkDerivation (
 
     sourceRoot = "${finalAttrs.src.name}/lldb";
 
-    patches = [ ./gnu-install-dirs.patch ];
+    patches = [
+      (
+        if lib.versionAtLeast release_version "23" then
+          getVersionFile "lldb/gnu-install-dirs.patch"
+        else
+          ./gnu-install-dirs.patch
+      )
+    ];
 
     nativeBuildInputs = [
       cmake

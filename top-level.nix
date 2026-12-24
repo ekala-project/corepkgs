@@ -1444,6 +1444,14 @@ final: prev: with final; {
       callPackage (import ./pkgs-many/llvm/scope.nix (import ./pkgs-many/llvm/variants.nix).v22) { }
     else
       prev.llvm.v22.pkgs;
+  llvmPackages_23 =
+    if
+      stdenv.buildPlatform != stdenv.targetPlatform
+      && (stdenv.buildPlatform.isDarwin || stdenv.targetPlatform.isDarwin)
+    then
+      callPackage (import ./pkgs-many/llvm/scope.nix (import ./pkgs-many/llvm/variants.nix).v23) { }
+    else
+      prev.llvm.v23.pkgs;
   llvmPackages_git =
     if
       stdenv.buildPlatform != stdenv.targetPlatform

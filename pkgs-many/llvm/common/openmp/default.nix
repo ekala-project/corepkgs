@@ -29,15 +29,28 @@ stdenv.mkDerivation (finalAttrs: {
 
   src =
     if monorepoSrc != null then
-      runCommand "openmp-src-${version}" { inherit (monorepoSrc) passthru; } ''
-        mkdir -p "$out"
-        cp -r ${monorepoSrc}/cmake "$out"
-        cp -r ${monorepoSrc}/openmp "$out"
-      ''
+      runCommand "openmp-src-${version}" { inherit (monorepoSrc) passthru; } (
+        ''
+          mkdir -p "$out"
+          cp -r ${monorepoSrc}/cmake "$out"
+          cp -r ${monorepoSrc}/openmp "$out"
+        ''
+        + lib.optionalString (lib.versionAtLeast release_version "23") ''
+          mkdir -p "$out/llvm"
+          cp -r ${monorepoSrc}/llvm/cmake "$out/llvm"
+          cp -r ${monorepoSrc}/llvm/utils "$out/llvm"
+          cp -r ${monorepoSrc}/third-party "$out"
+          cp -r ${monorepoSrc}/runtimes "$out"
+        ''
+      )
     else
       src;
 
-  sourceRoot = "${finalAttrs.src.name}/openmp";
+  # LLVM 23 removed OpenMP's standalone build
+  # https://openmp.llvm.org/Building.html
+  sourceRoot =
+    "${finalAttrs.src.name}/"
+    + (if lib.versionAtLeast release_version "23" then "runtimes" else "openmp");
 
   outputs = [
     "out"
@@ -74,12 +87,17 @@ stdenv.mkDerivation (finalAttrs: {
     CLANG_TOOL = "${clang-unwrapped}/bin/clang";
     OPT_TOOL = "${llvm}/bin/opt";
     LINK_TOOL = "${llvm}/bin/llvm-link";
+  }
+  // lib.optionalAttrs (lib.versionAtLeast release_version "23") {
+    LLVM_ENABLE_RUNTIMES = "openmp";
   };
 
   checkTarget = "check-openmp";
 
   preCheck = ''
-    patchShebangs ../tools/archer/tests/deflake.bash
+    patchShebangs ${
+      if lib.versionAtLeast release_version "23" then "../../openmp" else ".."
+    }/tools/archer/tests/deflake.bash
   '';
 
   passthru.ekapkgs-update.skip = true;
