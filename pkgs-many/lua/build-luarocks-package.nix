@@ -45,7 +45,11 @@
 
   # Skip wrapping of lua programs altogether
   dontWrapLuaPrograms ? false,
-  doCheck ? false,
+
+  # Release builds never run the test suite; passthru.tests.build does (when
+  # the package has check inputs). An explicit `doCheck` gates that test.
+  doCheck ? true,
+
   # Non-Lua / system (e.g. C library) dependencies. Is a list of deps, where
   # each dep is either a derivation, or an attribute set like
   # { name = "rockspec external_dependencies key"; dep = derivation; }
@@ -105,8 +109,9 @@ let
         ++ nativeBuildInputs
         ++ lib.optionals self.doCheck self.nativeCheckInputs;
 
+        doCheck = false;
+
         inherit
-          doCheck
           extraConfig
           rockspecFilename
           knownRockspec
@@ -230,7 +235,14 @@ let
         passthru = {
           inherit lua;
         }
-        // attrs.passthru or { };
+        // attrs.passthru or { }
+        // {
+          tests =
+            lib.optionalAttrs (!lua.stdenv.isCross && doCheck && nativeCheckInputs != [ ]) {
+              build = self.finalPackage.overrideAttrs { doCheck = true; };
+            }
+            // attrs.passthru.tests or { };
+        };
 
         meta = {
           platforms = lua.meta.platforms;
