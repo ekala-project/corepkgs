@@ -25,7 +25,13 @@
 
   v85 = {
     version = "8.5.14";
-    # PHP 8.5 (Latest)
+    # PHP 8.5 (Active support)
     src-hash = "sha256-GqK1fLZXRzd8t2xUwheAtvtbGQavQx+OKBLlqzQ14X4=";
+  };
+
+  v86 = {
+    version = "8.6.1";
+    # PHP 8.6 (Latest)
+    src-hash = "sha256-DxDhTmuocn25liPsY/cdtj9wV7tkVTttpbYzJnPLld0=";
   };
 }
