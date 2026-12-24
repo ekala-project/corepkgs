@@ -67,8 +67,6 @@ lib.fix (
       "CXXFLAGS=-std=c++11"
     ];
 
-    doCheck = true;
-
     checkInputs = [ atf' ];
     nativeCheckInputs = [ kyua' ];
 
@@ -79,6 +77,8 @@ lib.fix (
       make -j''${NIX_BUILD_CORES:-1} check
       runHook postCheck
     '';
+
+    passthru.tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
 
     meta = {
       description = "Lightweight C++ API for Lua";

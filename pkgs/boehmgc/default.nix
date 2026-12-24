@@ -83,10 +83,12 @@ stdenv.mkDerivation (finalAttrs: {
     export NIX_LDFLAGS="$NIX_LDFLAGS -T $TMP/openbsd.ldscript"
   '';
 
-  # `gctest` fails on aarch64-linux under qemu-user.
-  doCheck = !(stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isAarch64);
-
-  passthru.tests = nix.variants;
+  passthru.tests =
+    nix.variants
+    # `gctest` fails on aarch64-linux under qemu-user.
+    // lib.optionalAttrs (!(stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isAarch64)) {
+      build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+    };
 
   meta = {
     homepage = "https://hboehm.info/gc/";

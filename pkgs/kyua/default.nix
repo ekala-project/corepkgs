@@ -36,7 +36,7 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail 'CLI_LIBS = ' 'CLI_LIBS = libutils.a '
   ''
   # These tests fail on Darwin or are unreliable.
-  + lib.optionalString (finalAttrs.doInstallCheck && stdenv.hostPlatform.isDarwin) ''
+  + lib.optionalString ((finalAttrs.doInstallCheck or false) && stdenv.hostPlatform.isDarwin) ''
     sed -i utils/process/Makefile.am.inc -e '/executor_pid_test/d'
     substituteInPlace utils/process/Kyuafile \
       --replace-fail 'atf_test_program{name="executor_pid_test"}' ""
@@ -56,7 +56,7 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail 'atf_add_test_case premature_exit' ""
   ''
   # fchflags and UF_NOUNLINK are not supported on Linux. Other tests also fail.
-  + lib.optionalString (finalAttrs.doInstallCheck && stdenv.hostPlatform.isLinux) ''
+  + lib.optionalString ((finalAttrs.doInstallCheck or false) && stdenv.hostPlatform.isLinux) ''
     sed -i utils/process/Makefile.am.inc -e '/executor_pid_test/d'
     substituteInPlace utils/process/Kyuafile \
       --replace-fail 'atf_test_program{name="executor_pid_test"}' ""
@@ -92,14 +92,14 @@ stdenv.mkDerivation (finalAttrs: {
     "CXXFLAGS=-std=c++11"
   ];
 
-  doInstallCheck = true;
-
   installCheckInputs = [ atf' ];
   nativeInstallCheckInputs = [ sqlite ];
 
   installCheckPhase = ''
     HOME=$TMPDIR PATH=$out/bin:$PATH kyua test
   '';
+
+  passthru.tests.build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
 
   meta = {
     description = "Testing framework for infrastructure software";

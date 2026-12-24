@@ -48,9 +48,6 @@ stdenv.mkDerivation (finalAttrs: {
   # with Xcode, but we just work around it by silencing the warning.
   env.NIX_CFLAGS_COMPILE = lib.optionalString stdenv.cc.isClang "-Wno-c++17-attribute-extensions";
 
-  # Tests fail on 32-bit due to not enough precision
-  doCheck = stdenv.hostPlatform.is64bit;
-
   # locale_impermeability_test fails in the sandbox due to missing locale data
   checkPhase = ''
     ctest --force-new-ctest-process --exclude-regex locale_impermeability_test
@@ -58,6 +55,10 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru.tests = {
     inherit prometheus-cpp;
+  }
+  # Tests fail on 32-bit due to not enough precision
+  // lib.optionalAttrs stdenv.hostPlatform.is64bit {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {
