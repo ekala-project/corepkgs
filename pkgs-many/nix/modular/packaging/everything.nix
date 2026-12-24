@@ -112,7 +112,8 @@ let
       )
       {
         # Perl currently fails in static build
-        perl-bindings = nix-perl-bindings;
+        # Run the perl suite where it is supported; otherwise just build the bindings.
+        perl-bindings = nix-perl-bindings.tests.build or nix-perl-bindings;
       };
 
 in

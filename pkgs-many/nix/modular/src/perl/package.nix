@@ -31,9 +31,6 @@ perl.pkgs.toPerlModule (
       libsodium
     ];
 
-    # `perlPackages.Test2Harness` is marked broken for Darwin
-    doCheck = !stdenv.hostPlatform.isDarwin;
-
     nativeCheckInputs = [
       perlPackages.Test2Harness
     ];
@@ -59,5 +56,10 @@ perl.pkgs.toPerlModule (
     ];
 
     strictDeps = false;
+
+    # `perlPackages.Test2Harness` is marked broken for Darwin
+    passthru.tests = lib.optionalAttrs (!stdenv.hostPlatform.isDarwin) {
+      build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+    };
   })
 )

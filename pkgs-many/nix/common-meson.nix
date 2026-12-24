@@ -187,7 +187,7 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   mesonEntries = {
-    unit-tests = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
+    unit-tests = stdenv.buildPlatform.canExecute stdenv.hostPlatform && (finalAttrs.doCheck or false);
     bindings = false;
     "libstore:store-dir" = storeDir;
     "libstore:localstatedir" = stateDir;
@@ -199,8 +199,6 @@ stdenv.mkDerivation (finalAttrs: {
     "libstore:sandbox-shell" = "${busybox-sandbox-shell}/bin/busybox";
     # RISC-V support in progress https://github.com/seccomp/libseccomp/pull/50
   };
-
-  doCheck = true;
 
   # socket path becomes too long otherwise
   preInstallCheck =
@@ -228,20 +226,24 @@ stdenv.mkDerivation (finalAttrs: {
       }
     );
 
-    tests = import ./tests.nix {
-      inherit
-        runCommand
-        version
-        src
-        lib
-        stdenv
-        pkgs
-        pkgsi686Linux
-        pkgsStatic
-        self_attribute_name
-        ;
-      nix = finalAttrs.finalPackage;
-    };
+    tests =
+      import ./tests.nix {
+        inherit
+          runCommand
+          version
+          src
+          lib
+          stdenv
+          pkgs
+          pkgsi686Linux
+          pkgsStatic
+          self_attribute_name
+          ;
+        nix = finalAttrs.finalPackage;
+      }
+      // {
+        build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+      };
   };
 
   # point 'nix edit' and ofborg at the file that defines the attribute,
