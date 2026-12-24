@@ -85,23 +85,6 @@ stdenv.mkDerivation (finalAttrs: {
     tests = finalAttrs.finalPackage.doCheck;
   };
 
-  doCheck =
-    # Checks are broken on aarch64 darwin
-    # https://github.com/NixOS/nixpkgs/pull/118700#issuecomment-885892436
-    !stdenv.hostPlatform.isDarwin
-    &&
-      # Checks are broken when building statically on x86_64 linux with musl
-      # One of the test tries to build a shared library and this causes the linker:
-      # x86_64-unknown-linux-musl-ld: /nix/store/h9gcvnp90mpniyx2v0d0p3s06hkx1v2p-x86_64-unknown-linux-musl-gcc-13.3.0/lib/gcc/x86_64-unknown-linux-musl/13.3.0/crtbeginT.o: relocation R_X86_64_32 against hidden symbol `__TMC_END__' can not be used when making a shared object
-      # x86_64-unknown-linux-musl-ld: failed to set dynamic section sizes: bad value
-      !stdenv.hostPlatform.isStatic
-    &&
-
-      # we must explicitly disable this here so that mesonEntries receives
-      # `tests = false`; without it meson will attempt to run
-      # hostPlatform binaries during the configurePhase.
-      (with stdenv; buildPlatform.canExecute hostPlatform);
-
   passthru.tests = {
     version = testers.testVersion {
       package = finalAttrs.finalPackage;
@@ -110,7 +93,27 @@ stdenv.mkDerivation (finalAttrs: {
       echo '/dts-v1/; / { model = "test"; };' | ${finalAttrs.finalPackage}/bin/dtc -O dtb > /dev/null
       touch $out
     '';
-  };
+  }
+  //
+    lib.optionalAttrs
+      (
+        # Checks are broken on aarch64 darwin
+        # https://github.com/NixOS/nixpkgs/pull/118700#issuecomment-885892436
+        !stdenv.hostPlatform.isDarwin
+        &&
+          # Checks are broken when building statically on x86_64 linux with musl
+          # One of the test tries to build a shared library and this causes the linker:
+          # x86_64-unknown-linux-musl-ld: /nix/store/h9gcvnp90mpniyx2v0d0p3s06hkx1v2p-x86_64-unknown-linux-musl-gcc-13.3.0/lib/gcc/x86_64-unknown-linux-musl/13.3.0/crtbeginT.o: relocation R_X86_64_32 against hidden symbol `__TMC_END__' can not be used when making a shared object
+          # x86_64-unknown-linux-musl-ld: failed to set dynamic section sizes: bad value
+          !stdenv.hostPlatform.isStatic
+        &&
+          # mesonEntries.tests follows doCheck, and meson runs hostPlatform
+          # binaries during the configurePhase when tests are enabled.
+          (with stdenv; buildPlatform.canExecute hostPlatform)
+      )
+      {
+        build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+      };
 
   meta = {
     description = "Device Tree Compiler";

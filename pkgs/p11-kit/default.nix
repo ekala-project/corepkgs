@@ -71,8 +71,6 @@ stdenv.mkDerivation (finalAttrs: {
     systemd = false;
   };
 
-  doCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
-
   postPatch = ''
     # Install sample config files to $out/etc even though they will be loaded from /etc.
     substituteInPlace p11-kit/meson.build \
@@ -88,6 +86,9 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru.tests = {
     inherit gnutls;
+  }
+  // lib.optionalAttrs (stdenv.buildPlatform.canExecute stdenv.hostPlatform) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {

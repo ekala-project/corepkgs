@@ -77,15 +77,18 @@ stdenv.mkDerivation (finalAttrs: {
     dbus # for dbus-daemon
   ];
 
-  doCheck =
-    !stdenv.hostPlatform.isAarch32 && !stdenv.hostPlatform.isAarch64 && !stdenv.hostPlatform.isDarwin;
-
   postPatch = ''
     chmod +x tests/test-dconf.py tests/shellcheck.sh
     patchShebangs tests/test-dconf.py tests/shellcheck.sh
   '';
 
   passthru = {
+    tests =
+      lib.optionalAttrs
+        (!stdenv.hostPlatform.isAarch32 && !stdenv.hostPlatform.isAarch64 && !stdenv.hostPlatform.isDarwin)
+        {
+          build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+        };
     updateScript = gnome.updateScript {
       packageName = "dconf";
     };

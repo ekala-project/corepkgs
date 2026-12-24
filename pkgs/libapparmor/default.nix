@@ -81,8 +81,6 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.withFeature withPython "python")
   ];
 
-  doCheck = withPerl && withPython;
-
   checkInputs = [ dejagnu ];
 
   pythonImportsCheck = [
@@ -90,6 +88,9 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   passthru = {
+    tests = lib.optionalAttrs (withPerl && withPython) {
+      build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+    };
     updateScript = nix-update-script { };
     apparmorRulesFromClosure = callPackage ./apparmorRulesFromClosure.nix { };
   };

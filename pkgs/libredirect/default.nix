@@ -23,7 +23,7 @@ if stdenv.hostPlatform.isStatic then
     work on static builds where dynamic loader is not used.
   ''
 else
-  stdenv.mkDerivation {
+  stdenv.mkDerivation (finalAttrs: {
     pname = "libredirect";
     version = "0";
 
@@ -115,14 +115,16 @@ else
 
     '';
 
-    doInstallCheck = true;
-
     installCheckPhase = ''
       (
         source "$hook/nix-support/setup-hook"
         NIX_REDIRECTS="/foo/bar/test=${coreutils}/bin/true:/bar/baz=$(mktemp -d)" ./test
       )
     '';
+
+    passthru.tests = {
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+    };
 
     meta = {
       platforms = lib.platforms.unix;
@@ -134,4 +136,4 @@ else
         of path prefixes to be rewritten, e.g. "/src=/dst:/usr/=/nix/store/".
       '';
     };
-  }
+  })

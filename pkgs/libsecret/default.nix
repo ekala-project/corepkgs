@@ -131,7 +131,6 @@ stdenv.mkDerivation (finalAttrs: {
     bashcompdir = "share/bash-completion/completions";
   };
 
-  doCheck = stdenv.hostPlatform.isLinux && withIntrospection && python3Packages ? pygobject3;
   separateDebugInfo = true;
 
   postPatch = ''
@@ -205,7 +204,12 @@ stdenv.mkDerivation (finalAttrs: {
         withTpm2Tss = true;
         abrmdSupport = true;
       };
-    };
+    }
+    //
+      lib.optionalAttrs (stdenv.hostPlatform.isLinux && withIntrospection && python3Packages ? pygobject3)
+        {
+          build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+        };
   };
 
   meta = {

@@ -131,9 +131,6 @@ stdenv.mkDerivation (finalAttrs: {
     "statedir=$(TMPDIR)/var/lib/bluetooth"
   ];
 
-  doCheck = stdenv.hostPlatform.isx86_64;
-  doInstallCheck = true;
-
   # TODO: Move fix test machinery
   postInstall =
     # let
@@ -187,6 +184,10 @@ stdenv.mkDerivation (finalAttrs: {
         command = "bluetoothctl --version";
       };
       testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+      build = finalAttrs.finalPackage.overrideAttrs {
+        doCheck = stdenv.hostPlatform.isx86_64;
+        doInstallCheck = true;
+      };
     };
     updateScript = gitUpdater {
       url = "https://git.kernel.org/pub/scm/bluetooth/bluez.git";
