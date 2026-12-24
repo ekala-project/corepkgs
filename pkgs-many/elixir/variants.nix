@@ -23,7 +23,7 @@
     src-hash = "sha256-qPoIKe2rX7oTlN8YstuIRTK+MgaX4vW9jN94vZr0F7M=";
   };
   v1_20 = {
-    version = "1.20.4";
-    src-hash = "sha256-L4e+FwJYPsvu6CwK1NY1PelkY8+g+m51V+BfaNkNqGk=";
+    version = "1.20.5";
+    src-hash = "sha256-PZny4SlBiACBfg5aPOSBLDRTejLVDjdXgYnpDHnecGI=";
   };
 }
