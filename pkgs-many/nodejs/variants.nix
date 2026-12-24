@@ -332,6 +332,11 @@
     src-hash = "sha256-bM58WL8FhwDGQ5RJA9YKMl6MnO7eH1wsCItDXyraCRo=";
   };
 
+  v22_24 = {
+    version = "22.24.0";
+    src-hash = "sha256-lhJqZCInpg3CwrMNje13EUHanhJpA2GObOKmrG1FIQI=";
+  };
+
   # Node.js 24 LTS
   v24_0 = {
     version = "24.0.2";
