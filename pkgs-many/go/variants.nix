@@ -344,6 +344,24 @@
     bootstrapGo = buildPackages: buildPackages.go.v1_25;
   };
 
+  v1_26_9 = {
+    version = "1.26.9";
+    src-hash = "sha256-lzXX3Ntls10/pXfwQGRzfAO4nPGitx5uaf4vPG+f1Mo=";
+    bootstrap = ./bootstrap/bootstrap122.nix;
+    iana-patch = ./patches/1.25/iana-etc-1.25.patch;
+
+    bootstrapGo = buildPackages: buildPackages.go.v1_25;
+  };
+
+  v1_26_10 = {
+    version = "1.26.10";
+    src-hash = "sha256-/WPog7ovK/ypPBZGsx6+9j4rHk0rMXyXidl2po2B828=";
+    bootstrap = ./bootstrap/bootstrap122.nix;
+    iana-patch = ./patches/1.25/iana-etc-1.25.patch;
+
+    bootstrapGo = buildPackages: buildPackages.go.v1_25;
+  };
+
   # Go 1.27.x
   v1_27_0 = {
     version = "1.27.0";
@@ -362,20 +380,22 @@
 
     bootstrapGo = buildPackages: buildPackages.go.v1_26;
   };
-  v1_26_9 = {
-    version = "1.26.9";
-    src-hash = "sha256-lzXX3Ntls10/pXfwQGRzfAO4nPGitx5uaf4vPG+f1Mo=";
-  };
-  v1_26_10 = {
-    version = "1.26.10";
-    src-hash = "sha256-/WPog7ovK/ypPBZGsx6+9j4rHk0rMXyXidl2po2B828=";
-  };
+
   v1_27_2 = {
     version = "1.27.2";
     src-hash = "sha256-A0ldorpkiU1A9cSZLklFT6eLUGkGBP+Stq//UIG3bmI=";
+    bootstrap = ./bootstrap/bootstrap122.nix;
+    iana-patch = ./patches/1.25/iana-etc-1.25.patch;
+
+    bootstrapGo = buildPackages: buildPackages.go.v1_26;
   };
+
   v1_27_3 = {
     version = "1.27.3";
     src-hash = "sha256-bndJA1zzYPBrJXXRYup535/ajvZxiJ5cN1+OUHd/Jrs=";
+    bootstrap = ./bootstrap/bootstrap122.nix;
+    iana-patch = ./patches/1.25/iana-etc-1.25.patch;
+
+    bootstrapGo = buildPackages: buildPackages.go.v1_26;
   };
 }
