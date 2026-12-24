@@ -163,7 +163,6 @@ stdenv.mkDerivation (finalAttrs: {
     find $out -name "*.so" -exec patchelf {} --add-rpath $out/lib/R/lib \;
   '';
 
-  doCheck = true;
   # tests/reg-IO.R, reg-IO2.R, reg-tests-1a.R and reg-tests-1b.R all write and
   # unlink the same tests/test.dat, so running them in parallel races
   # ("cannot open file 'test.dat': No such file or directory").
@@ -174,6 +173,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru.tests.pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
   passthru.tests.testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+  passthru.tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
 
   passthru.tlDeps = ps: [
     ps.amsfonts

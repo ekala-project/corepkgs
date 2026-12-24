@@ -63,10 +63,11 @@ stdenv.mkDerivation (finalAttrs: {
 
   setupHook = ./setup-hook.sh;
 
-  doInstallCheck = true;
   installCheckPhase = ''
     echo "(exit)" | "$out/bin/scheme"
   '';
+
+  passthru.tests.build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
 
   meta = {
     description = "Powerful and incredibly fast R6RS Scheme compiler";

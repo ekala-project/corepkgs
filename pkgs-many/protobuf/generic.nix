@@ -155,16 +155,6 @@ stdenv.mkDerivation (finalAttrs: {
     ${if !finalAttrs.finalPackage.doCheck then "protobuf_BUILD_TESTS" else null} = "OFF";
   };
 
-  doCheck =
-    # Tests fail to build on 32-bit platforms; fixed in 22.x
-    # https://github.com/protocolbuffers/protobuf/issues/10418
-    # Also AnyTest.TestPackFromSerializationExceedsSizeLimit fails on 32-bit platforms
-    # https://github.com/protocolbuffers/protobuf/issues/8460
-    !stdenv.hostPlatform.is32bit
-    # Older protobuf versions (< 30) reference absl::if_constexpr in their test
-    # CMake config, which was removed in newer abseil-cpp releases
-    && packageAtLeast "30";
-
   nativeInstallCheckInputs = [
     versionCheckHook
   ];
@@ -180,7 +170,22 @@ stdenv.mkDerivation (finalAttrs: {
       pythonProtobuf = python3.pkgs.protobuf;
       inherit grpc;
       version = testers.testVersion { package = protobuf; };
-    };
+    }
+    //
+      lib.optionalAttrs
+        (
+          # Tests fail to build on 32-bit platforms; fixed in 22.x
+          # https://github.com/protocolbuffers/protobuf/issues/10418
+          # Also AnyTest.TestPackFromSerializationExceedsSizeLimit fails on 32-bit platforms
+          # https://github.com/protocolbuffers/protobuf/issues/8460
+          !stdenv.hostPlatform.is32bit
+          # Older protobuf versions (< 30) reference absl::if_constexpr in their test
+          # CMake config, which was removed in newer abseil-cpp releases
+          && packageAtLeast "30"
+        )
+        {
+          build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+        };
 
     inherit abseil-cpp;
   };

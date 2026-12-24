@@ -17,12 +17,6 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "mlir";
   inherit version;
 
-  doCheck =
-    (
-      !stdenv.hostPlatform.isx86_32 # TODO: why
-    )
-    && (!stdenv.hostPlatform.isMusl);
-
   # Blank llvm dir just so relative path works
   src = runCommand "${finalAttrs.pname}-src-${version}" { inherit (monorepoSrc) passthru; } ''
     mkdir -p "$out"
@@ -78,7 +72,18 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   requiredSystemFeatures = [ "big-parallel" ];
-  passthru.ekapkgs-update.skip = true;
+  passthru = {
+    ekapkgs-update.skip = true;
+    tests =
+      lib.optionalAttrs
+        (
+          !stdenv.hostPlatform.isx86_32 # TODO: why
+          && !stdenv.hostPlatform.isMusl
+        )
+        {
+          build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+        };
+  };
 
   meta = llvm_meta // {
     homepage = "https://mlir.llvm.org/";

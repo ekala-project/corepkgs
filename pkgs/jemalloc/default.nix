@@ -64,13 +64,15 @@ stdenv.mkDerivation (finalAttrs: {
 
   env.NIX_CFLAGS_COMPILE = lib.optionalString stdenv.hostPlatform.isDarwin "-Wno-error=array-bounds";
 
-  # Tries to link test binaries binaries dynamically and fails
-  doCheck = !stdenv.hostPlatform.isStatic;
-
-  doInstallCheck = true;
   installCheckPhase = ''
     ! grep missing_version_try_git_fetch_tags $out/include/jemalloc/jemalloc.h
   '';
+
+  passthru.tests.build = finalAttrs.finalPackage.overrideAttrs {
+    # Tries to link test binaries binaries dynamically and fails
+    doCheck = !stdenv.hostPlatform.isStatic;
+    doInstallCheck = true;
+  };
 
   # Parallel builds break reproducibility.
   enableParallelBuilding = false;
