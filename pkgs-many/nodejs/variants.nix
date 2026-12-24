@@ -509,4 +509,9 @@
     src-hash = "sha256-NrN79e5NCSudnf8tGpCxRE+LRT7d9v+Wyr3ruX0y9B0=";
   };
 
+  v26_9 = {
+    version = "26.9.0";
+    src-hash = "sha256-R7lw2IURtCnlh7dA+nMxdpCdKiAFopZi8BsFIF9YRos=";
+  };
+
 }
