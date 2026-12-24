@@ -34,7 +34,7 @@ Expose `libpcap.apple` when callers need to choose an implementation. Preserve `
 
 - **Never set `meta.maintainers` or `meta.teams`** — neither is a recognised `meta` key; setting one fails `check-meta`. Simply omit them.
 - **`__structuredAttrs = true` is the default** — never set it explicitly. If phases break, fix them instead of disabling. See [structured-attrs](../structured-attrs/SKILL.md).
-- **`doCheck = false` and `doInstallCheck = false` are defaults** — don't set them explicitly. Use `passthru.tests` for test coverage.
+- **Release builds never run tests.** `doCheck = false` and `doInstallCheck = false` are defaults — don't set them explicitly, and don't enable them on the release derivation. Put test coverage in `passthru.tests` (see Testing).
 
 ## Package Structure
 
@@ -90,18 +90,46 @@ platforms = lib.platforms.all;      # All platforms
 
 ### Defaults
 
-`doCheck = false;` and `doInstallCheck = false;` are the defaults across all build systems (`stdenv.mkDerivation`, `buildPythonPackage`, `buildRustPackage`, `buildGoModule`, `buildPerlPackage`). Don't set them explicitly.
+Release builds never run a test suite. `doCheck` and `doInstallCheck` default to `false` across all build systems; never set them to `false` explicitly, and never enable them on the release derivation (the only exception is `versionCheckHook`, see below).
 
-### Auto-Generated `passthru.tests.build`
+### Language Builders: Auto-Generated Tests
 
-`buildRustPackage` and `buildGoModule` automatically provide `passthru.tests.build` — a variant that re-runs the build with `doCheck = true`. User-supplied `passthru.tests` entries are merged alongside, not replaced.
+`buildRustPackage`, `buildGoModule` and `buildPerlPackage` provide `passthru.tests.build`; `buildLuarocksPackage` and `mkTclDerivation` provide it when the package defines check inputs or a check phase; `buildPythonPackage` provides `passthru.tests.python` (when it has check inputs). The builders force the release derivation's `doCheck` off, so for these builders an explicit `doCheck` **gates the auto-generated test** instead of enabling in-build tests:
 
-For `stdenv.mkDerivation` packages, add `passthru.tests` manually:
+```nix
+# rustup: run the suite in passthru.tests.build everywhere except macOS
+doCheck = !stdenv.hostPlatform.isDarwin;
+```
+
+`doCheck = false;` drops the auto-generated test entirely (suite known broken). Auto-generated tests are also omitted when cross-compiling (`stdenv.isCross`). User-supplied `passthru.tests` entries are merged alongside; a user-supplied `build` replaces the auto one.
+
+Script writers follow the same rule: a writer's `check` (flake8, luacheck, clj-kondo, …) runs in `passthru.tests.check`, and `writeShellApplication`'s shellcheck runs in `passthru.tests.shellcheck`. Only the dependency-free `bash -n` syntax check stays in the build.
+
+### `stdenv.mkDerivation`: Add `passthru.tests.build`
 
 ```nix
 passthru.tests = {
-  withChecks = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
 };
+```
+
+Mirror whatever the suite needs (`doInstallCheck = true;` for `installcheck` targets or a custom `installCheckPhase`). Keep `checkPhase`, `nativeCheckInputs`, `preCheck` etc. on the package — they are inert in the release build.
+
+When the suite only works on some platforms, gate the test rather than the release build. Use `stdenv.isCross` (`hostPlatform != buildPlatform`) instead of comparing platforms by hand:
+
+```nix
+passthru.tests = {
+  version = testers.testVersion { package = finalAttrs.finalPackage; };
+}
+// lib.optionalAttrs (!stdenv.isCross && !stdenv.hostPlatform.isMusl) {
+  build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+};
+```
+
+If configure flags or inputs exist only to build the tests, tie them to the check flag so release builds skip compiling them. `finalAttrs.doCheck` is only defined when set, so default it:
+
+```nix
+cmakeEntries.BUILD_TESTING = finalAttrs.doCheck or false;
 ```
 
 ### Python: `testPaths` (Preferred)
@@ -138,8 +166,8 @@ passthru.tests = {
 
 ### Acceptable In-Build Checks
 
-`doInstallCheck = true;` is acceptable for:
-- `versionCheckHook` — verifies the built binary runs and prints expected version
+Only these may run in the release build:
+- `versionCheckHook` (with `doInstallCheck = true;` and no custom `installCheckPhase`) — verifies the built binary runs and prints expected version
 - `pythonImportsCheck` — runs automatically in `buildPythonPackage`, no need to enable explicitly
 
 ## Dependencies
