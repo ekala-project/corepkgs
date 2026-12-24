@@ -26,4 +26,11 @@
     src-hash = "sha256-QxhpWe3IfVx6G+e30qJe//0izlgHx6+ZBn+G+ZZBv98=";
     llvm-major = "21";
   };
+
+  v0_17 = rec {
+    version = "0.17.1";
+    src-url = "https://ziglang.org/download/${version}/zig-${version}.tar.xz";
+    src-hash = "sha256-Hom/BmELdpqMd2dsbI1UsJOg22D0iR8vkQFIKQEvDiQ=";
+    llvm-major = "22";
+  };
 }
