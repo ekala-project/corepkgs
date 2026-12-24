@@ -443,6 +443,11 @@
     src-hash = "sha256-JzL8P1iN0zXNZ3nAaGT3zUJLsbX/mhdDBZpmxU+cpKE=";
   };
 
+  v24_21 = {
+    version = "24.21.0";
+    src-hash = "sha256-pvVN77b9fIT0HboT1h546bTglhcSz2HylxXAX1ztlPw=";
+  };
+
   # Node.js 26 (Current)
   v26_0 = {
     version = "26.0.0";
