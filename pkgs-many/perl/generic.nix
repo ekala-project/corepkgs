@@ -53,15 +53,6 @@ let
     ./patches/common/CVE-2026-15534-2.patch
   ]
 
-  # Both fixed upstream in 5.38.5 and 5.42.0.
-  ++ lib.optionals (lib.versions.majorMinor version == "5.40") [
-    (versionPatches + "/CVE-2024-56406.patch")
-    (versionPatches + "/CVE-2025-40909.patch")
-  ]
-
-  # Build fix for a C-only locale: https://github.com/Perl/perl5/pull/22569
-  ++ lib.optional (version == "5.40.0") (versionPatches + "/fix-build-with-only-C-locale.patch")
-
   # Build fix for Solaris on x86_64: https://github.com/Perl/perl5/issues/9669
   ++ lib.optional stdenv.hostPlatform.isSunOS ./patches/common/ld-shared.patch
 

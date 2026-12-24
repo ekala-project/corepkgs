@@ -5,8 +5,8 @@
   };
 
   v5_40 = {
-    version = "5.40.0";
-    sha256 = "sha256-x0A0jzVzljJ6l5XT6DI7r9D+ilx4NfwcuroMyN/nFh8=";
+    version = "5.40.5";
+    sha256 = "sha256-Cdkmri0bJ3w7zmIFTEHaR8mBOA1xnEHPmAtnlFzFge0=";
   };
 
   v5_42 = {
