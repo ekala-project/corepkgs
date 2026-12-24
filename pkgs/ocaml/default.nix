@@ -7,11 +7,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "ocaml";
-  version = "5.5.0";
+  version = "5.5.2";
 
   src = fetchurl {
     url = "http://caml.inria.fr/pub/distrib/ocaml-5.5/ocaml-${finalAttrs.version}.tar.xz";
-    sha256 = "sha256-/MauZl0exR1SUQ6qx4NKhqmAa/WiWLt8ynhzP8zwFbo=";
+    sha256 = "sha256-VQPhuq2LYl2jXx/nHUdVgBT6NiU65fGiLMOhj6sEHg0=";
   };
 
   postPatch = lib.optionalString stdenv.cc.isClang ''
