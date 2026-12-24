@@ -46,8 +46,8 @@
   };
 
   v5_4 = {
-    version = "5.4.7";
-    hash = "sha256-n79eKO+GxphY9tPTTszDLpEcGii0Eg/z6EqqcM+/HjA=";
+    version = "5.4.9";
+    hash = "sha256-IzW2xYKlJlT5RhK/ENL0ZygF0FMpqmVosdjNnlxvuOY=";
     compat = false;
     isLuaJIT = false;
     patches = [ ];
@@ -55,8 +55,8 @@
   };
 
   v5_4_compat = {
-    version = "5.4.7";
-    hash = "sha256-n79eKO+GxphY9tPTTszDLpEcGii0Eg/z6EqqcM+/HjA=";
+    version = "5.4.9";
+    hash = "sha256-IzW2xYKlJlT5RhK/ENL0ZygF0FMpqmVosdjNnlxvuOY=";
     compat = true;
     isLuaJIT = false;
     patches = [ ];
