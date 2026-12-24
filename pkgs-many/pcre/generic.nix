@@ -67,12 +67,14 @@ stdenv.mkDerivation (finalAttrs: {
     patchShebangs RunGrepTest
   '';
 
-  doCheck =
-    !(with stdenv.hostPlatform; isCygwin || isFreeBSD) && stdenv.hostPlatform == stdenv.buildPlatform;
+  passthru.tests = {
+    testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+  }
   # XXX: test failure on Cygwin
   # we are running out of stack on both freeBSDs on Hydra
-
-  passthru.tests.testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+  // lib.optionalAttrs (!(with stdenv.hostPlatform; isCygwin || isFreeBSD) && !stdenv.isCross) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   postFixup = ''
     moveToOutput bin/pcre-config "$dev"

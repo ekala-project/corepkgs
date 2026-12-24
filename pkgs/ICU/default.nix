@@ -200,7 +200,13 @@ let
 
     postFixup = ''moveToOutput lib/icu "$dev" '';
 
-    doCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
+    passthru = super.passthru // {
+      tests =
+        super.passthru.tests
+        // lib.optionalAttrs (stdenv.buildPlatform.canExecute stdenv.hostPlatform) {
+          build = self.finalPackage.overrideAttrs { doCheck = true; };
+        };
+    };
 
     nativeCheckInputs = [ python3 ];
 

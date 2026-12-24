@@ -52,15 +52,16 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optional (stdenv.hostPlatform != stdenv.buildPlatform) file;
   buildInputs = [ zlib ] ++ lib.optional stdenv.hostPlatform.isMinGW libgnurx;
 
-  # https://bugs.astron.com/view.php?id=382
-  doCheck = !stdenv.buildPlatform.isMusl;
-
   makeFlags = lib.optional stdenv.hostPlatform.isWindows "FILE_COMPILE=file";
 
   passthru.tests = {
     pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
     pkg-config-install = testers.pkg-config.testInstall finalAttrs.finalPackage { };
     testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+  }
+  # https://bugs.astron.com/view.php?id=382
+  // lib.optionalAttrs (!stdenv.buildPlatform.isMusl) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {

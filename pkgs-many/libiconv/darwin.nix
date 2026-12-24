@@ -74,12 +74,14 @@ mkAppleDerivation (finalAttrs: {
   nativeInstallCheckInputs = [ pkg-config ];
   installCheckInputs = [ atf ];
 
-  doInstallCheck = stdenv.buildPlatform.canExecute hostPlatform;
-
   # Can’t use `mesonCheckPhase` because it runs the wrong hooks for `installCheckPhase`.
   installCheckPhase = ''
     meson test --no-rebuild --print-errorlogs --timeout-multiplier=0
   '';
+
+  passthru.tests = lib.optionalAttrs (stdenv.buildPlatform.canExecute hostPlatform) {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
 
   meta = {
     description = "Iconv(3) implementation";

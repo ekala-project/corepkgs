@@ -17,7 +17,11 @@
   gawk,
   runCommand,
   testers,
+  glibcLocales ? null,
+  locale ? null,
+}:
 
+let
   /*
     Test suite broke on:
         stdenv.hostPlatform.isCygwin # XXX: `test-dup2' segfaults on Cygwin 6.1
@@ -25,12 +29,10 @@
      || stdenv.hostPlatform.isSunOS  # XXX: `_backsmalls1' fails, locale stuff?
      || stdenv.hostPlatform.isFreeBSD
   */
-  doCheck ? (interactive && stdenv.hostPlatform.isLinux),
-  glibcLocales ? null,
-  locale ? null,
-}:
+  testsSupported = interactive && stdenv.hostPlatform.isLinux;
+in
 
-assert (doCheck && stdenv.hostPlatform.isLinux) -> glibcLocales != null;
+assert testsSupported -> glibcLocales != null;
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "gawk";
@@ -64,8 +66,9 @@ stdenv.mkDerivation (finalAttrs: {
   ]
   ++ lib.optionals interactive [
     removeReferencesTo
-  ]
-  ++ lib.optionals (doCheck && stdenv.hostPlatform.isLinux) [
+  ];
+
+  nativeCheckInputs = lib.optionals stdenv.hostPlatform.isLinux [
     glibcLocales
   ];
 
@@ -86,8 +89,6 @@ stdenv.mkDerivation (finalAttrs: {
     "AR=${stdenv.cc.targetPrefix}ar"
   ];
 
-  inherit doCheck;
-
   passthru.tests = {
     version = testers.testVersion {
       package = gawk;
@@ -98,6 +99,9 @@ stdenv.mkDerivation (finalAttrs: {
       test "$result" = "world"
       touch $out
     '';
+  }
+  // lib.optionalAttrs testsSupported {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   postInstall =

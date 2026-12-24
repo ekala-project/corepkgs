@@ -108,9 +108,10 @@ stdenv.mkDerivation (finalAttrs: {
     buildPackages.groff
   ];
 
-  doCheck =
-    !stdenv.hostPlatform.isMusl # iconv binary
-  ;
+  passthru.tests = lib.optionalAttrs (!stdenv.hostPlatform.isMusl) {
+    # iconv binary
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     homepage = "http://man-db.nongnu.org";

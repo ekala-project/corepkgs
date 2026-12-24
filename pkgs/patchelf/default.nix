@@ -21,7 +21,9 @@ stdenv.mkDerivation (finalAttrs: {
   setupHook = [ ./setup-hook.sh ];
 
   # fails 8 out of 24 tests, problems when loading libc.so.6
-  doCheck = stdenv.name == "stdenv-linux";
+  passthru.tests = lib.optionalAttrs (stdenv.name == "stdenv-linux") {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     homepage = "https://github.com/NixOS/patchelf";

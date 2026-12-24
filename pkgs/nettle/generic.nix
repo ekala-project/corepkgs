@@ -10,7 +10,7 @@
   src,
 }:
 
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "nettle";
 
   inherit version src;
@@ -34,9 +34,13 @@ stdenv.mkDerivation {
     # for details.
     ++ lib.optional stdenv.hostPlatform.isSunOS "--with-include-path=${gmp.dev}/include";
 
-  doCheck = (stdenv.hostPlatform.system != "i686-cygwin" && !stdenv.hostPlatform.isDarwin);
-
   patches = lib.optional (stdenv.hostPlatform.system == "i686-cygwin") ./cygwin.patch;
+
+  passthru.tests =
+    lib.optionalAttrs (stdenv.hostPlatform.system != "i686-cygwin" && !stdenv.hostPlatform.isDarwin)
+      {
+        build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+      };
 
   meta = {
     description = "Cryptographic library";
@@ -67,4 +71,4 @@ stdenv.mkDerivation {
     platforms = lib.platforms.all;
     identifiers.cpeParts = lib.meta.cpeFullVersionWithVendor "nettle_project" version;
   };
-}
+})

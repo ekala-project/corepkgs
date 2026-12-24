@@ -59,18 +59,6 @@ stdenv.mkDerivation (finalAttrs: {
     make install-html
   '';
 
-  # Work around a known issue in Cygwin.  See
-  # http://thread.gmane.org/gmane.comp.sysutils.autoconf.bugs/6822 for
-  # details.
-  # There are many test failures on `i386-pc-solaris2.11'.
-  doCheck =
-    if packageOlder "2.71" then
-      false
-    else
-      ((!stdenv.hostPlatform.isCygwin) && (!stdenv.hostPlatform.isSunOS));
-
-  doInstallCheck = packageAtLeast "2.71";
-
   # Don't fixup "#! /bin/sh" in Autoconf, otherwise it will use the
   # "fixed" path in generated files!
   dontPatchShebangs = true;
@@ -104,6 +92,16 @@ stdenv.mkDerivation (finalAttrs: {
     ekapkgs-update.semver-strategy = "patch";
     autoreconfHook = callPackage ../../pkgs/autoreconfHook {
       autoconf = finalAttrs.finalPackage;
+    };
+    tests = lib.optionalAttrs (packageAtLeast "2.71") {
+      build = finalAttrs.finalPackage.overrideAttrs {
+        # Work around a known issue in Cygwin.  See
+        # http://thread.gmane.org/gmane.comp.sysutils.autoconf.bugs/6822 for
+        # details.
+        # There are many test failures on `i386-pc-solaris2.11'.
+        doCheck = (!stdenv.hostPlatform.isCygwin) && (!stdenv.hostPlatform.isSunOS);
+        doInstallCheck = true;
+      };
     };
   };
 })

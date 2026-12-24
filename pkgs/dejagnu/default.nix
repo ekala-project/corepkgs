@@ -30,8 +30,6 @@ stdenv.mkDerivation (finalAttrs: {
   '';
   configureScript = "../configure";
 
-  doCheck = !(with stdenv.hostPlatform; isDarwin && isAarch64);
-
   # Note: The test-suite *requires* /dev/pts among the `build-chroot-dirs' of
   # the build daemon when building in a chroot.  See
   # <https://www.mail-archive.com/nix-dev@cs.uu.nl/msg01056.html> for
@@ -52,6 +50,10 @@ stdenv.mkDerivation (finalAttrs: {
     #   https://sourceware.org/PR30052#c5
     ln -s ${expect}/bin/expect $out/bin/expect
   '';
+
+  passthru.tests = lib.optionalAttrs (!(with stdenv.hostPlatform; isDarwin && isAarch64)) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Framework for testing other programs";
