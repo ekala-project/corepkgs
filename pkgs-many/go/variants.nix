@@ -362,6 +362,15 @@
     bootstrapGo = buildPackages: buildPackages.go.v1_25;
   };
 
+  v1_26_11 = {
+    version = "1.26.11";
+    src-hash = "sha256-1EEBsP8n7SpMda1GwXucdDWSCeLrLKfJ32y0/baOGWk=";
+    bootstrap = ./bootstrap/bootstrap122.nix;
+    iana-patch = ./patches/1.25/iana-etc-1.25.patch;
+
+    bootstrapGo = buildPackages: buildPackages.go.v1_25;
+  };
+
   # Go 1.27.x
   v1_27_0 = {
     version = "1.27.0";
