@@ -5,6 +5,14 @@ rec {
     unwrapped = true;
     withAllTargets = true;
   };
+  v2_47 = {
+    variant = "v2_47";
+    implementation = "upstream";
+    unwrapped = false;
+    withAllTargets = false;
+    version = "2.47";
+    hash = "sha256-FUqyO2AHDo8nATwil38RKUJdZ9HorNbhMBDmF4EeTP8=";
+  };
   v2_46 = {
     variant = "v2_46";
     implementation = "upstream";

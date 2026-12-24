@@ -5,7 +5,10 @@
   ...
 }@variantArgs:
 let
-  withGold = platform: platform.isElf && !platform.isRiscV && !platform.isLoongArch64;
+  # gold was split out of the main tarball in 2.44; upstream shipped a separate
+  # binutils-with-gold tarball through 2.46 and stopped with 2.47.
+  hasGold = packageOlder "2.47";
+  withGold = platform: hasGold && platform.isElf && !platform.isRiscV && !platform.isLoongArch64;
 in
 
 {
@@ -83,7 +86,11 @@ stdenv.mkDerivation (finalAttrs: {
   inherit version;
 
   src = fetchurl {
-    url = "mirror://gnu/binutils/binutils-with-gold-${version}.tar.bz2";
+    url =
+      if hasGold then
+        "mirror://gnu/binutils/binutils-with-gold-${version}.tar.bz2"
+      else
+        "mirror://gnu/binutils/binutils-${version}.tar.xz";
     inherit hash;
   };
 
@@ -187,7 +194,7 @@ stdenv.mkDerivation (finalAttrs: {
 
       # Use symlinks instead of hard links to save space ("strip" in the
       # fixup phase strips each hard link separately).
-      for i in binutils/Makefile.in gas/Makefile.in ld/Makefile.in gold/Makefile.in; do
+      for i in binutils/Makefile.in gas/Makefile.in ld/Makefile.in${lib.optionalString hasGold " gold/Makefile.in"}; do
           sed -i "$i" -e 's|ln |ln -s |'
       done
 
