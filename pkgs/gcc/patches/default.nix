@@ -26,7 +26,6 @@
 }:
 
 let
-  atLeast15 = lib.versionAtLeast version "15";
   atLeast14 = lib.versionAtLeast version "14";
   is15 = majorVersion == "15";
   is14 = majorVersion == "14";
@@ -110,8 +109,6 @@ optionals noSysDirs (
 # c++tools: Don't check --enable-default-pie.
 # --enable-default-pie breaks bootstrap gcc otherwise, because libiberty.a is not found
 ++ optional (is14 || is15) ./c++tools-dont-check-enable-default-pie.patch
-# libsanitizer: Fix build with glibc 2.42 (struct termio removed)
-++ optional is14 ./14/libsanitizer-fix-with-glibc-2.42.patch
 
 ## 2. Patches relevant on specific platforms ####################################
 

@@ -4,7 +4,7 @@
     majorMinorVersion = "13";
   };
   v14 = {
-    version = "14.3.0";
+    version = "14.4.0";
     majorMinorVersion = "14";
   };
   v15 = {
