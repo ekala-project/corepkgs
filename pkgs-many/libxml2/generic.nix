@@ -134,7 +134,6 @@ stdenv'.mkDerivation (finalAttrs: {
     "pyexecdir=\"${placeholder "py"}/${python3.sitePackages}\""
   ];
 
-  doCheck = (stdenv.hostPlatform == stdenv.buildPlatform) && stdenv.hostPlatform.libc != "musl";
   preCheck = lib.optional stdenv.hostPlatform.isDarwin ''
     export DYLD_LIBRARY_PATH="$PWD/.libs:$DYLD_LIBRARY_PATH"
   '';
@@ -173,6 +172,9 @@ stdenv'.mkDerivation (finalAttrs: {
       };
       testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
       inherit libxslt fontconfig;
+    }
+    // lib.optionalAttrs (!stdenv.isCross && stdenv.hostPlatform.libc != "musl") {
+      build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
     };
   };
 

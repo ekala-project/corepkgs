@@ -41,7 +41,7 @@ let
   crossBuildTools = stdenv.hostPlatform != stdenv.buildPlatform;
 in
 
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "texinfo";
   extensions = lib.optionals isInteractive [ "interactive" ];
   inherit version;
@@ -125,8 +125,6 @@ stdenv.mkDerivation {
   nativeCheckInputs = [ procps ] ++ optionals stdenv.buildPlatform.isFreeBSD [ freebsd.locale ];
   checkInputs = optionals (lib.versionAtLeast version "7.2") [ glibcLocales ];
 
-  doCheck = isInteractive && !stdenv.hostPlatform.isDarwin && !stdenv.hostPlatform.isSunOS; # flaky
-
   postFixup = optionalString crossBuildTools ''
     for f in "$out"/bin/{pod2texi,texi2any}; do
       substituteInPlace "$f" \
@@ -134,7 +132,14 @@ stdenv.mkDerivation {
     done
   '';
 
-  passthru = mkVariantPassthru variantArgs;
+  passthru = mkVariantPassthru variantArgs // {
+    # flaky
+    tests =
+      lib.optionalAttrs (isInteractive && !stdenv.hostPlatform.isDarwin && !stdenv.hostPlatform.isSunOS)
+        {
+          build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+        };
+  };
 
   meta = {
     homepage = "https://www.gnu.org/software/texinfo/";
@@ -163,4 +168,4 @@ stdenv.mkDerivation {
     mainProgram = "texi2any";
     identifiers.cpeParts = lib.meta.cpeFullVersionWithVendor "gnu" version;
   };
-}
+})

@@ -89,7 +89,6 @@ stdenv.mkDerivation (finalAttrs: {
       "$bin/bin/jq"
   '';
 
-  doInstallCheck = true;
   installCheckTarget = "check";
 
   preInstallCheck = ''
@@ -103,9 +102,12 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru = {
     inherit onigurumaSupport;
-    tests.version = testers.testVersion {
-      package = lib.getBin finalAttrs.finalPackage;
-      command = "jq --version";
+    tests = {
+      version = testers.testVersion {
+        package = lib.getBin finalAttrs.finalPackage;
+        command = "jq --version";
+      };
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
     };
 
     updateScript = nix-update-script {

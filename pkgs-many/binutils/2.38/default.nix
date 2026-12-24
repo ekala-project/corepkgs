@@ -50,7 +50,7 @@ let
   targetPrefix = lib.optionalString (targetPlatform != hostPlatform) "${targetPlatform.config}-";
 in
 
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = targetPrefix + "binutils";
   inherit version;
 
@@ -237,16 +237,16 @@ stdenv.mkDerivation {
     else
       null;
 
-  # INFO: Otherwise it fails with:
-  # `./sanity.sh: line 36: $out/bin/size: not found`
-  doInstallCheck = (buildPlatform == hostPlatform) && (hostPlatform == targetPlatform);
-
   passthru = {
     inherit targetPrefix;
     hasGold = enableGold;
     isGNU = true;
-    # tests.build = <self>.overrideAttrs { doCheck = true; };
-    # Tests disabled: Fails
+    # INFO: Otherwise it fails with:
+    # `./sanity.sh: line 36: $out/bin/size: not found`
+    tests = lib.optionalAttrs (!stdenv.isCross && (hostPlatform == targetPlatform)) {
+      # doCheck = true is not enabled: the check suite fails
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+    };
   };
 
   meta = {
@@ -264,4 +264,4 @@ stdenv.mkDerivation {
     # collision due to the ld/as wrappers/symlinks in the latter.
     priority = 10;
   };
-}
+})

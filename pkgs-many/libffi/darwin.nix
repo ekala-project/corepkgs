@@ -10,6 +10,7 @@
   testers,
   texinfo,
 
+  # Gates passthru.tests.build; the release build never runs the test suite.
   # test suite depends on dejagnu which cannot be used during bootstrapping
   # dejagnu also requires tcl which can't be built statically at the moment
   doCheck ? !(stdenv.hostPlatform.isStatic),
@@ -92,8 +93,6 @@ mkAppleDerivation (finalAttrs: {
 
   dontStrip = stdenv.hostPlatform != stdenv.buildPlatform; # Don't run the native `strip' when cross-compiling.
 
-  inherit doCheck;
-
   nativeCheckInputs = [ dejagnu ];
 
   passthru = {
@@ -127,6 +126,9 @@ mkAppleDerivation (finalAttrs: {
             dyld_info -fixups "$trampolineDylib" | grep -v "chained fixups, seg_count exceeds number of segments"
             touch "$out"
           '';
+    }
+    // lib.optionalAttrs doCheck {
+      build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
     };
   };
 

@@ -29,7 +29,6 @@ stdenv.mkDerivation (finalAttrs: {
     "ac_cv_func_strnlen_working=yes"
   ];
 
-  doCheck = stdenv.hostPlatform.libc != "musl"; # not cross;
   nativeCheckInputs = [ ed ];
 
   passthru.tests = {
@@ -48,6 +47,10 @@ stdenv.mkDerivation (finalAttrs: {
       test "$(cat file.txt)" = "world"
       touch $out
     '';
+  }
+  # not cross;
+  // lib.optionalAttrs (stdenv.hostPlatform.libc != "musl") {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {

@@ -124,23 +124,30 @@ stdenv.mkDerivation (finalAttrs: {
   ]
   ++ lib.optional (stdenv.targetPlatform.useLLVM or false) "--disable-demangler";
 
-  doCheck =
-    # Backtrace unwinding tests rely on glibc-internal symbol names.
-    # Musl provides slightly different forms and fails.
-    # Let's disable tests there until musl support is fully upstreamed.
-    !stdenv.hostPlatform.isMusl
-    # Test suite tries using `uname` to determine whether certain tests
-    # can be executed, so we need to match build and host platform exactly.
-    && (stdenv.hostPlatform == stdenv.buildPlatform);
-  doInstallCheck = !stdenv.hostPlatform.isMusl && (stdenv.hostPlatform == stdenv.buildPlatform);
-
   passthru = {
     tests = {
       version = testers.testVersion {
         package = elfutils;
         command = "eu-readelf --version";
       };
-    };
+    }
+    //
+      lib.optionalAttrs
+        (
+          # Backtrace unwinding tests rely on glibc-internal symbol names.
+          # Musl provides slightly different forms and fails.
+          # Let's disable tests there until musl support is fully upstreamed.
+          !stdenv.hostPlatform.isMusl
+          # Test suite tries using `uname` to determine whether certain tests
+          # can be executed, so we need to match build and host platform exactly.
+          && !stdenv.isCross
+        )
+        {
+          build = finalAttrs.finalPackage.overrideAttrs {
+            doCheck = true;
+            doInstallCheck = true;
+          };
+        };
     updateScript = gitUpdater {
       url = "https://sourceware.org/git/elfutils.git";
       rev-prefix = "elfutils-";

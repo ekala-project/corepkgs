@@ -37,8 +37,6 @@ stdenv.mkDerivation (finalAttrs: {
     done
   '';
 
-  doCheck = lib.versionAtLeast version "0.3.4";
-
   preCheck = ''
     patchShebangs tests
     chmod +x scripts/*
@@ -47,6 +45,10 @@ stdenv.mkDerivation (finalAttrs: {
     find tests -type f -name 'run-test' \
       -exec sed -i '{}' -e 's|/bin/echo|echo|g' \;
   '';
+
+  passthru.tests = lib.optionalAttrs (lib.versionAtLeast version "0.3.4") {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Tools to manipulate patch files";

@@ -313,10 +313,6 @@ stdenv.mkDerivation (finalAttrs: {
     else
       null;
 
-  # INFO: Otherwise it fails with:
-  # `./sanity.sh: line 36: $out/bin/size: not found`
-  doInstallCheck = (buildPlatform == hostPlatform) && (hostPlatform == targetPlatform);
-
   # For the same reason we don't split "lib" output we undo the $target/
   # prefix for installed headers and libraries we link:
   #   $out/$host/$target/lib/*     to $out/lib/
@@ -343,10 +339,12 @@ stdenv.mkDerivation (finalAttrs: {
     inherit targetPrefix;
     hasGold = enableGold;
     isGNU = true;
-    # tests = {
-    #   build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
-    # };
-    # Tests disabled: Fails
+    # INFO: Otherwise it fails with:
+    # `./sanity.sh: line 36: $out/bin/size: not found`
+    tests = lib.optionalAttrs (!stdenv.isCross && (hostPlatform == targetPlatform)) {
+      # doCheck = true is not enabled: the check suite fails
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+    };
 
     # The plugin API is not a function of any targets. Expose it separately,
     # currently only used by LLVM for enabling BFD to do LTO with LLVM bitcode.

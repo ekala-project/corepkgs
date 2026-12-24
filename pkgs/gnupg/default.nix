@@ -186,7 +186,10 @@ stdenv.mkDerivation (finalAttrs: {
     # A test would be skipped without SSH
     openssh
   ];
-  doCheck = !enableMinimal;
+
+  passthru.tests = lib.optionalAttrs (!enableMinimal) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     homepage = "https://gnupg.org";

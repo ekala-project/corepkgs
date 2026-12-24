@@ -13,7 +13,6 @@
   enableStatic ? static,
   # these need to be ran on the host, thus disable when cross-compiling
   buildContrib ? stdenv.hostPlatform == stdenv.buildPlatform,
-  doCheck ? stdenv.hostPlatform == stdenv.buildPlatform,
   nix-update-script,
 
   # for passthru.tests
@@ -76,13 +75,12 @@ stdenv.mkDerivation (finalAttrs: {
     ZSTD_BUILD_CONTRIB = buildContrib;
     ZSTD_PROGRAMS_LINK_SHARED = !static;
     ZSTD_LEGACY_SUPPORT = legacySupport;
-    ZSTD_BUILD_TESTS = doCheck;
+    ZSTD_BUILD_TESTS = finalAttrs.doCheck or false;
   };
 
   cmakeDir = "../build/cmake";
 
   nativeCheckInputs = [ file ];
-  inherit doCheck;
   checkPhase = ''
     # Patch shebangs for playTests
     patchShebangs ../programs/zstdgrep
@@ -133,7 +131,11 @@ stdenv.mkDerivation (finalAttrs: {
       pkg-config = testers.hasPkgConfigModules { package = finalAttrs.finalPackage; };
       testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
     }
-    // lib.optionalAttrs (arrow-cpp != null) { inherit arrow-cpp; };
+    // lib.optionalAttrs (arrow-cpp != null) { inherit arrow-cpp; }
+    # tests need to be ran on the host, thus disable when cross-compiling
+    // lib.optionalAttrs (!stdenv.isCross) {
+      build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+    };
   };
 
   meta = {

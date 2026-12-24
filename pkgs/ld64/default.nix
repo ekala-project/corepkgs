@@ -128,8 +128,6 @@ stdenv.mkDerivation (finalAttrs: {
     libllvm_path = llvmPath;
   };
 
-  doInstallCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
-
   # ld64 has a test suite, but many of the tests fail (even with ld from Xcode). Instead
   # of running the test suite, rebuild ld64 using itself to link itself as a check.
   # LTO is enabled only to confirm that it is set up and working properly in nixpkgs.
@@ -165,6 +163,10 @@ stdenv.mkDerivation (finalAttrs: {
     ln -s ld.1 "$out/share/man/man1/ld64.1"
     moveToOutput lib/libprunetrie.a "$dev"
   '';
+
+  passthru.tests = lib.optionalAttrs (stdenv.buildPlatform.canExecute stdenv.hostPlatform) {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
 
   meta = {
     description = "Classic linker for Darwin";
