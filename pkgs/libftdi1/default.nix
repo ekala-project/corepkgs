@@ -17,7 +17,7 @@
   graphviz,
 }:
 
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "libftdi";
   version = "1.5-unstable-2023-12-21";
 
@@ -37,8 +37,6 @@ stdenv.mkDerivation {
 
   strictDeps = true;
 
-  doInstallCheck = true;
-
   nativeBuildInputs = [
     cmake
     cmake.configurePhaseHook
@@ -54,7 +52,7 @@ stdenv.mkDerivation {
 
   cmakeEntries = {
     FTDIPP = cppSupport;
-    BUILD_TESTS = cppSupport;
+    BUILD_TESTS = cppSupport && (finalAttrs.doCheck or false);
     LINK_PYTHON_LIBRARY = pythonSupport;
     PYTHON_BINDINGS = pythonSupport;
     DOCUMENTATION = docSupport;
@@ -87,6 +85,10 @@ stdenv.mkDerivation {
     substituteInPlace $out/lib/pkgconfig/libftdipp1.pc --replace-fail "libdir=$out/$out/lib" "libdir=$out/lib"
   '';
 
+  passthru.tests = lib.optionalAttrs (cppSupport && !stdenv.isCross) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
+
   meta = {
     description = "Library to talk to FTDI chips using libusb";
     homepage = "https://www.intra2net.com/en/developer/libftdi/";
@@ -96,4 +98,4 @@ stdenv.mkDerivation {
     ];
     platforms = lib.platforms.all;
   };
-}
+})

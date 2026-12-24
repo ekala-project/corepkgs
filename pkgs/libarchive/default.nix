@@ -116,9 +116,6 @@ stdenv.mkDerivation (finalAttrs: {
     echo "#include <windows.h>" >> config.h
   '';
 
-  # https://github.com/libarchive/libarchive/issues/1475
-  doCheck = !stdenv.hostPlatform.isMusl;
-
   preCheck = ''
     # Need an UTF-8 locale for test_I test.
     export LANG=en_US.UTF-8
@@ -149,7 +146,11 @@ stdenv.mkDerivation (finalAttrs: {
   passthru.tests = {
     inherit cmake nix;
   }
-  // lib.optionalAttrs (samba != null) { inherit samba; };
+  // lib.optionalAttrs (samba != null) { inherit samba; }
+  # https://github.com/libarchive/libarchive/issues/1475
+  // lib.optionalAttrs (!stdenv.hostPlatform.isMusl) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   # bsdtar is detected as "cannot" because its exec is internal to
   # calls it makes into libarchive itself. If binlore gains support

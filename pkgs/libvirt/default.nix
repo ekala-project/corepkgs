@@ -267,7 +267,7 @@ stdenv.mkDerivation (finalAttrs: {
       capng = isLinux;
       curl = true;
       docs = true;
-      expensive_tests = true;
+      expensive_tests = finalAttrs.doCheck or false;
       firewalld = isLinux;
       firewalld_zone = isLinux;
       fuse = isLinux;
@@ -287,7 +287,7 @@ stdenv.mkDerivation (finalAttrs: {
       readline = true;
       secdriver_apparmor = isLinux;
       ssh_proxy = isLinux;
-      tests = true;
+      tests = finalAttrs.doCheck or false;
       udev = isLinux;
       json_c = true;
       libvirtd = true;
@@ -327,8 +327,6 @@ stdenv.mkDerivation (finalAttrs: {
       (storage "zfs" false)
     ];
 
-  doCheck = true;
-
   postInstall = ''
     substituteInPlace $out/bin/virt-xml-validate \
       --replace xmllint ${libxml2}/bin/xmllint
@@ -356,6 +354,10 @@ stdenv.mkDerivation (finalAttrs: {
     wrapProgram $out/sbin/libvirtd \
       --prefix PATH : /run/libvirt/nix-emulators:${binPath}
   '';
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Toolkit to interact with the virtualization capabilities of recent versions of Linux and other OSes";

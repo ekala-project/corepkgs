@@ -48,8 +48,6 @@ stdenv.mkDerivation (finalAttrs: {
     "man"
   ];
 
-  doInstallCheck = true;
-
   cmakeEntries = {
     UDEV_RULES_DIR = "${placeholder "out"}/etc/udev/rules.d";
     CMAKE_INSTALL_LIBDIR = "lib";
@@ -63,6 +61,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru.tests = {
     inherit openssh;
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
   };
 
   meta = {

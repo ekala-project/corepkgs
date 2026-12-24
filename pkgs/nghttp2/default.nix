@@ -85,7 +85,6 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   # Unit tests require CUnit and setting TZDIR environment variable
-  doCheck = enableTests;
   nativeCheckInputs = lib.optionals enableTests (
     lib.optional (cunit != null) cunit
     ++ [
@@ -115,6 +114,9 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru.tests = {
     inherit curl libsoup_3;
+  }
+  // lib.optionalAttrs enableTests {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {

@@ -150,7 +150,10 @@ stdenv.mkDerivation (finalAttrs: {
   # https://github.com/NixOS/nixpkgs/issues/224569
   enableParallelInstalling = false;
 
-  doInstallCheck = true;
+  # installcheck-local runs the testsuite; it needs the installed backends.
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
 
   meta = {
     description = "SANE (Scanner Access Now Easy) backends";

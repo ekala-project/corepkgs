@@ -24,7 +24,6 @@ stdenv.mkDerivation (finalAttrs: {
     glibc.static
   ];
 
-  doInstallCheck = true;
   installCheckPhase = ''
     readelf -d $out/bin/catatonit | grep 'There is no dynamic section in this file.'
   '';
@@ -35,6 +34,7 @@ stdenv.mkDerivation (finalAttrs: {
       ${finalAttrs.finalPackage}/bin/catatonit --help 2>&1 || true
       touch $out
     '';
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
   };
 
   meta = {

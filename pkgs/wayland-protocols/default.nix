@@ -20,17 +20,6 @@ stdenv.mkDerivation (finalAttrs: {
     "include"
   ];
 
-  doCheck =
-    stdenv.hostPlatform == stdenv.buildPlatform
-    &&
-      # https://gitlab.freedesktop.org/wayland/wayland-protocols/-/issues/48
-      stdenv.hostPlatform.linker == "bfd"
-    &&
-      # Even with bfd linker, the above issue occurs on platforms with stricter linker requirements
-      # https://gitlab.freedesktop.org/wayland/wayland-protocols/-/issues/48#note_1453201
-      !(stdenv.hostPlatform.isPower64 && stdenv.hostPlatform.isBigEndian)
-    && lib.meta.availableOn stdenv.hostPlatform wayland;
-
   src = fetchurl {
     url = "https://gitlab.freedesktop.org/wayland/${finalAttrs.pname}/-/releases/${finalAttrs.version}/downloads/${finalAttrs.pname}-${finalAttrs.version}.tar.xz";
     hash = "sha256-RGDCDPz2i5lKXuIG7RX8Ga0xLxbJYHUYboOw4/SqSKU=";
@@ -76,7 +65,26 @@ stdenv.mkDerivation (finalAttrs: {
     url = "https://gitlab.freedesktop.org/wayland/wayland-protocols.git";
   };
   passthru.version = finalAttrs.version;
-  passthru.tests.pkg-config = testers.hasPkgConfigModules {
-    package = finalAttrs.finalPackage;
-  };
+  passthru.tests = {
+    pkg-config = testers.hasPkgConfigModules {
+      package = finalAttrs.finalPackage;
+    };
+  }
+  //
+    lib.optionalAttrs
+      (
+        !stdenv.isCross
+        &&
+          # https://gitlab.freedesktop.org/wayland/wayland-protocols/-/issues/48
+          stdenv.hostPlatform.linker == "bfd"
+        &&
+          # Even with bfd linker, the above issue occurs on platforms with stricter linker requirements
+          # https://gitlab.freedesktop.org/wayland/wayland-protocols/-/issues/48#note_1453201
+          !(stdenv.hostPlatform.isPower64 && stdenv.hostPlatform.isBigEndian)
+        && lib.meta.availableOn stdenv.hostPlatform wayland
+      )
+      {
+        # mesonEntries.tests and postPatch follow doCheck.
+        build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+      };
 })

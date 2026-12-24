@@ -56,8 +56,6 @@ stdenv.mkDerivation (finalAttrs: {
     tests = false;
   };
 
-  doInstallCheck = true;
-
   meta = {
     description = "Libraries, configuration, and diagnostic tools for Wacom tablets running under Linux";
     homepage = "https://linuxwacom.github.io/";

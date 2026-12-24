@@ -28,9 +28,13 @@ stdenv.mkDerivation (finalAttrs: {
     flex
   ];
 
-  # On darwin the tests depend on the installed libraries because of install_name.
-  doInstallCheck = true;
+  # On darwin the tests depend on the installed libraries because of install_name,
+  # so the suite runs as an install check.
   installCheckTarget = "check";
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
 
   meta = {
     inherit (finalAttrs.src.meta) homepage;

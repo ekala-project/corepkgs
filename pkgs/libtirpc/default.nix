@@ -40,7 +40,9 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p $out/etc
   '';
 
-  doCheck = true;
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     homepage = "https://sourceforge.net/projects/libtirpc/";
