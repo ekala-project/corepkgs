@@ -54,10 +54,9 @@ stdenv.mkDerivation (finalAttrs: {
     cp pic/libiberty.a $out/lib/libiberty_pic.a
   '';
 
-  doCheck = true;
-
   passthru = {
     isGNU = true;
+    tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = gcc_meta // {
