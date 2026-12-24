@@ -13,14 +13,14 @@
   };
 
   v2_9 = {
-    version = "2.9.6";
-    src-hash = "sha256-4X7IfQk9NJizhZKqH2EuDnSfk8axkKFyiZEv1FOfWTM=";
-    cargo-hash = "sha256-EKRC+wqIos9O0GHaxjmb/ghyzV6oCi1qwhO2tjszWR4=";
-    librusty-v8-version = "150.4.0";
+    version = "2.9.10";
+    src-hash = "sha256-F392u4Ijv3pQxXYYc2jFufMOeV7gubERjzc+MrzkIHU=";
+    cargo-hash = "sha256-qJtK4HYh7w/ffhKnz4feRPunKWG+5psotPBM9v8u7/4=";
+    librusty-v8-version = "158.0.0";
     librusty-v8-hashes = {
-      x86_64-linux = "sha256-9IdiyhDR8fxgWkQcWuQw7Izh6egPFNePvELLh4wwtHY=";
-      aarch64-linux = "sha256-U54oOBWjlqV5bzKFi0LlF7hY66rqqtBdAykO6MhkpSc=";
-      aarch64-darwin = "sha256-Wu/9jVoMG3msHXCvg9WxkJllX9nGRaeU3EPxAfd5g4w=";
+      x86_64-linux = "sha256-uJ7ZOuMcS6ZrNmC3Nt8qJ/jpOC3O7HASbxW2tV9Wvwc=";
+      aarch64-linux = "sha256-6urYAdpzhE7b9Yqg2o/5u4K+TCe0/IofQ0IHDgxO5dA=";
+      aarch64-darwin = "sha256-ID6IESfaFOko9P/23lQzv9bJNRmCjunIInhoNvY7w1g=";
     };
     build-features = [ "v8" ];
   };

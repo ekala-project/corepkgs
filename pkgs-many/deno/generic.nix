@@ -40,7 +40,9 @@ let
   librusty_v8 = fetchLibrustyV8.fetchLibrustyV8 {
     version = librusty-v8-version;
     shas = librusty-v8-hashes;
-    simdutf = builtins.elem "v8" build-features;
+    # rusty_v8 >= 158 always builds simdutf in and no longer publishes a
+    # separate simdutf_release archive.
+    simdutf = builtins.elem "v8" build-features && lib.versionOlder librusty-v8-version "158";
   };
   canExecute = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
   checkSupported =
