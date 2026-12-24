@@ -267,8 +267,14 @@ lib.extendMkDerivation {
 
       meta ? { },
 
-      # Default to true for test-only derivations (dontBuild + dontInstall with
-      # check inputs), matching the convention used by manual tests.nix files.
+      # The release derivation never runs the test suite; that happens in the
+      # auto-generated `passthru.tests.python`. Setting `doCheck` explicitly
+      # gates that test instead, e.g. `doCheck = !stdenv.hostPlatform.isDarwin;`
+      # keeps it off platforms where the suite is known to fail.
+      #
+      # Test-only derivations (dontBuild + dontInstall, e.g. a manual
+      # tests.nix) are the exception: they exist to run checks, so `doCheck`
+      # defaults to true for them when they have check inputs.
       doCheck ? (attrs.dontBuild or false) && (attrs.dontInstall or false) && nativeCheckInputs != [ ],
 
       ...
@@ -303,8 +309,15 @@ lib.extendMkDerivation {
 
       withTestSrcOutput = testPaths != [ ];
 
-      # Auto-generate passthru.tests.python when there are any check inputs.
-      withAutoTests = testPaths != [ ] || nativeCheckInputs != [ ] || nativeTestOnlyCheckInputs != [ ];
+      isTestOnly = (attrs.dontBuild or false) && (attrs.dontInstall or false);
+
+      # Auto-generate passthru.tests.python when there are any check inputs,
+      # unless cross-compiling or an explicit `doCheck` turns it off for this
+      # platform.
+      withAutoTests =
+        !stdenv.isCross
+        && (attrs.doCheck or true)
+        && (testPaths != [ ] || nativeCheckInputs != [ ] || nativeTestOnlyCheckInputs != [ ]);
 
       validatePythonMatches =
         let
@@ -470,9 +483,11 @@ lib.extendMkDerivation {
 
       LANG = "${if python.stdenv.hostPlatform.isDarwin then "en_US" else "C"}.UTF-8";
 
-      # Python packages don't have a checkPhase, only an installCheckPhase
+      # Python packages don't have a checkPhase, only an installCheckPhase.
+      # Only test-only derivations run it; everything else is tested through
+      # passthru.tests.python.
       doCheck = false;
-      doInstallCheck = doCheck;
+      doInstallCheck = isTestOnly && doCheck;
       nativeInstallCheckInputs = nativeCheckInputs ++ attrs.nativeInstallCheckInputs or [ ];
       installCheckInputs = checkInputs ++ attrs.installCheckInputs or [ ];
 
