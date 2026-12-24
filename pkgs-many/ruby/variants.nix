@@ -87,6 +87,12 @@ in
     cargoHash = cargoHash_3_3;
   };
 
+  v3_3_13 = {
+    version = rubyVersion "3" "3" "13" "";
+    hash = "sha256-TK5y6XG9HNsgyofSmRERgkF8UnbBYt6OrQqwUxQmzWE=";
+    cargoHash = cargoHash_3_3;
+  };
+
   # Ruby 3.4.x
   v3_4_0 = {
     version = rubyVersion "3" "4" "0" "";
