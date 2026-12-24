@@ -261,4 +261,30 @@
       x86_64-unknown-freebsd = "64b4de8f44117ec23a15bb1760d4e50d6cb26dbe4d99d61d3315a268e8da8718";
     };
   };
+
+  v1_101 = {
+    version = "1.101.0";
+    rustcVersion = "1.101.0";
+    rustcSha256 = "sha256-g9pKW/4vTnmC4Dz3uoAwBqbn0oihx7bYqY68sutaDt8=";
+    selectRustPackage = pkgs: pkgs.rust.v1_101;
+    bootstrapVersion = "1.101.0";
+    bootstrapHashes = {
+      i686-unknown-linux-gnu = "7dcf69753647872a5f50cf081f95d6b7c4881824bab8a35d4cf78f892977406b";
+      x86_64-unknown-linux-gnu = "1b475e3379079ae73240afe6dac0bef2c2319a8d999cd5a8f7eea708b59168fd";
+      x86_64-unknown-linux-musl = "f3889f6e1df55553e80811b6fafbc46f0d6ef60be637aca0ba787b63199353d4";
+      arm-unknown-linux-gnueabihf = "abd804cb80fa6a0f60e21c92ab13dce29cfb75259e85734ceddbe4627ec45a7d";
+      armv7-unknown-linux-gnueabihf = "17a8890beaf1168b48b8c64d6957d93723cfe7ed434a6f80649bc8842efa0be4";
+      aarch64-unknown-linux-gnu = "d0f91aacd377d8f16d4b8eb6bb22e82bba763ac55764bcce113c94c10704e4f7";
+      aarch64-unknown-linux-musl = "22533e9584814eb24338a04460ed158b228492e0c805e6b2a5103ca444341353";
+      aarch64-apple-darwin = "14542a187258f8635fb61a0b37efed2df5b02026fe1fa09f35be7e2187c694b4";
+      powerpc64-unknown-linux-gnu = "59e7f537be1d76fd6e159969490dcef8b8f4c3e290d11ed9438b23c2375e8679";
+      powerpc64le-unknown-linux-gnu = "2e3436acb6933d9c0118f4a481da21f5dc16d36c9f470e9ea589ee8497357247";
+      powerpc64le-unknown-linux-musl = "3d9e944b00aa51061c7b57c39b08c23fc1dd993e1c5371e4a3d0ed8706a8cbe9";
+      riscv64gc-unknown-linux-gnu = "9099d93e2fb6d7f75e5291da1fce517642a3758f4031006e680d0f99566843e7";
+      s390x-unknown-linux-gnu = "0afa10c091a5435b088313ae4c228862d46971121a4e6c9b3018c011871144ad";
+      loongarch64-unknown-linux-gnu = "74b77efbf6a48fa0f27eabb1dca6d8bebe20b019bd8ac7bc6863cbec69cd6c92";
+      loongarch64-unknown-linux-musl = "198a336b7ddf7c3d5fbc56be350886f926e18bc0e4212785f74658f7eecb3045";
+      x86_64-unknown-freebsd = "9bae5c0ca18e5d5c8e830e17baa646d0d3fefd6a4773a53096d526a29ee5a50d";
+    };
+  };
 }
