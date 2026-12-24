@@ -10,13 +10,13 @@
   };
 
   v11 = {
-    version = "11.0.25";
-    build = "9";
+    version = "11.0.33.1";
+    build = "1";
     # OpenJDK 11 LTS
     src-hash = {
-      x86_64-linux = "sha256-GRuqLgUmJ2FAIhcUAKkX0o8Jh9xU2kiq8HsG9VK7mIQ=";
-      aarch64-linux = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-      aarch64-darwin = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+      x86_64-linux = "sha256-MRm23RdUPo5h/QGG+TJUFL8mAScL8e34oxS5pRxfuJ0=";
+      aarch64-linux = "sha256-J1uOn0yIktbL4aIAnjkSTUb4oilEybVyLIHt0yeUdpI=";
+      aarch64-darwin = "sha256-jnegtfkrJhqB1Kkey1Q/aDQl1v/ZfiVOOfhC6zKv8ZA=";
     };
   };
 
