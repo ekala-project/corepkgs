@@ -10,4 +10,10 @@
     src-url = "https://github.com/crystal-lang/crystal/releases/download/${version}/crystal-${version}-1-linux-x86_64.tar.gz";
     src-hash = "sha256-CLV3nfjPKAxKeZWZhiu+TUIQO6CCqnNClWJxPIqfO0M=";
   };
+
+  v1_22 = rec {
+    version = "1.22.3";
+    src-url = "https://github.com/crystal-lang/crystal/releases/download/${version}/crystal-${version}-1-linux-x86_64.tar.gz";
+    src-hash = "sha256-pNr8xjjLRYHHfXERgPERap9BtCDAcbf8Yc3DU4FUarU=";
+  };
 }
