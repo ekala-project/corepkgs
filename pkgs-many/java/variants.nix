@@ -61,4 +61,14 @@
       aarch64-linux = "sha256-w3h54NCO6xuqafy7d1jNRVt7HAzqseKhNsyxcTxTCYQ=";
     };
   };
+
+  v27 = {
+    version = "27.0.1.1";
+    build = "4";
+    # OpenJDK 27
+    src-hash = {
+      x86_64-linux = "sha256-AF5X7oYJeKz+7/G+KzD3cGZP4rlB6bgDxhx2mSCG0Qc=";
+      aarch64-linux = "sha256-/GmGgVFl/JUG62oBrOAJQvXJHJkxAjVasBzqPi3pc20=";
+    };
+  };
 }
