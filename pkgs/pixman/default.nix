@@ -62,14 +62,15 @@ stdenv.mkDerivation (finalAttrs: {
     export OMP_NUM_THREADS=$((NIX_BUILD_CORES > 184 ? 184 : NIX_BUILD_CORES))
   '';
 
-  doCheck = !stdenv.hostPlatform.isDarwin;
-
   passthru = {
     tests = {
       pkg-config = testers.hasPkgConfigModules {
         package = finalAttrs.finalPackage;
       };
       testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+    }
+    // lib.optionalAttrs (!stdenv.hostPlatform.isDarwin) {
+      build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
     };
   };
 

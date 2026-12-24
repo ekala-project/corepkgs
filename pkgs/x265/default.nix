@@ -77,7 +77,7 @@ stdenv.mkDerivation (finalAttrs: {
     HIGH_BIT_DEPTH = false;
     ENABLE_HDR10_PLUS = true;
     ENABLE_CLI = cliSupport;
-    ENABLE_TESTS = unittestsSupport;
+    ENABLE_TESTS = finalAttrs.doCheck or false;
   }
   // lib.optionalAttrs stdenv.hostPlatform.isPower {
     ENABLE_ALTIVEC = false;
@@ -119,8 +119,6 @@ stdenv.mkDerivation (finalAttrs: {
     ln -s ../build-12bits/libx265.a ./libx265-12.a
   '';
 
-  doCheck = unittestsSupport;
-
   checkPhase = ''
 
     ./test/TestBench
@@ -133,6 +131,12 @@ stdenv.mkDerivation (finalAttrs: {
   + lib.optionalString stdenv.hostPlatform.isMinGW ''
     ln -s $out/bin/*.dll $out/lib
   '';
+
+  # unittestsSupport only gates whether tests.build is offered; the release
+  # build never compiles or runs the TestBench (ENABLE_TESTS follows doCheck).
+  passthru.tests = lib.optionalAttrs unittestsSupport {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Library for encoding H.265/HEVC video streams";

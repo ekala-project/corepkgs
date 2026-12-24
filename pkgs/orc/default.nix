@@ -40,13 +40,19 @@ stdenv.mkDerivation (finalAttrs: {
     pkg-config
   ];
 
-  doCheck =
-    !(
-      stdenv.hostPlatform.isLinux
-      && stdenv.hostPlatform.isAarch64
-      && stdenv.cc.isGNU
-      && lib.versionAtLeast stdenv.cc.version "12"
-    );
+  passthru.tests =
+    lib.optionalAttrs
+      (
+        !(
+          stdenv.hostPlatform.isLinux
+          && stdenv.hostPlatform.isAarch64
+          && stdenv.cc.isGNU
+          && lib.versionAtLeast stdenv.cc.version "12"
+        )
+      )
+      {
+        build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+      };
 
   meta = {
     description = "Oil Runtime Compiler";

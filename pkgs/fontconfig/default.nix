@@ -93,7 +93,6 @@ stdenv.mkDerivation (finalAttrs: {
   nativeInstallCheckInputs = [
     versionCheckHook
   ];
-  doInstallCheck = true;
   versionCheckProgram = "${placeholder "bin"}/bin/fc-list";
   versionCheckProgramArg = "--version";
 
@@ -108,6 +107,7 @@ stdenv.mkDerivation (finalAttrs: {
   passthru = {
     tests = {
       unittests = runUnitTests finalAttrs.finalPackage;
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
       pkg-config = testers.hasPkgConfigModules {
         package = finalAttrs.finalPackage;
       };

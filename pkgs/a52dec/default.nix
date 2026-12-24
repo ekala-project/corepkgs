@@ -27,7 +27,9 @@ stdenv.mkDerivation (finalAttrs: {
 
   makeFlags = [ "AR=${stdenv.cc.targetPrefix}ar" ];
 
-  doCheck = !stdenv.hostPlatform.isi686;
+  passthru.tests = lib.optionalAttrs (!stdenv.hostPlatform.isi686) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "ATSC A/52 stream decoder";

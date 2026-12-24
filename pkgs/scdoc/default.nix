@@ -25,7 +25,9 @@ stdenv.mkDerivation (finalAttrs: {
     "PREFIX=${placeholder "out"}"
   ];
 
-  doCheck = true;
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Simple man page generator written in C99 for POSIX systems";

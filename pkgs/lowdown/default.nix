@@ -79,7 +79,6 @@ stdenv.mkDerivation (finalAttrs: {
     "install_static"
   ];
 
-  doInstallCheck = !stdenv.hostPlatform.isDarwin || !enableDarwinSandbox;
   installCheckPhase = ''
 
     echo '# TEST' > test.md
@@ -87,12 +86,18 @@ stdenv.mkDerivation (finalAttrs: {
 
   '';
 
-  doCheck = !stdenv.hostPlatform.isDarwin || !enableDarwinSandbox;
   checkTarget = "regress";
 
   passthru.tests = {
     # most important consumers in nixpkgs
     inherit nix lowdown-unsandboxed;
+  }
+  # The Darwin sandbox calls fail inside Nix builds (see preConfigure).
+  // lib.optionalAttrs (!stdenv.hostPlatform.isDarwin || !enableDarwinSandbox) {
+    build = finalAttrs.finalPackage.overrideAttrs {
+      doCheck = true;
+      doInstallCheck = true;
+    };
   };
 
   meta = {

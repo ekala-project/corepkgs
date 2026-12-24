@@ -202,8 +202,7 @@ stdenv.mkDerivation (finalAttrs: {
     ln -s "$fonts/share/fonts" "$out/share/ghostscript/fonts"
   '';
 
-  # validate dynamic linkage
-  doInstallCheck = true;
+  # validate dynamic linkage (run via passthru.tests.build)
   installCheckPhase = ''
 
     $out/bin/gs --version
@@ -225,6 +224,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
     test-corpus-render = callPackage ./test-corpus-render.nix { };
     inherit
       graphicsmagick
