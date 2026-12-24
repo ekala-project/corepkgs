@@ -10,4 +10,9 @@
     # Scala 3 (Latest, Dotty)
     src-hash = "sha256-I8Jpq/aelCJyAZzvNq5/QbfdD0Mk5mPuzTDxVdkIxKU=";
   };
+
+  v3_10 = {
+    version = "3.10.1";
+    src-hash = "sha256-Ar/7fLgAE4/Hj1SkL6gC/qxQkY0iAvWNTNeBq/bpU8k=";
+  };
 }
