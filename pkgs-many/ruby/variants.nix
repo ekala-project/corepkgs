@@ -238,4 +238,10 @@ in
     hash = "sha256-CWjirEy9bx/YXTCSrtZs08LYukpeJJPW5sbLDEMYl9I=";
     cargoHash = cargoHash_4_0;
   };
+
+  v4_0_9 = {
+    version = rubyVersion "4" "0" "9" "";
+    hash = "sha256-w1NQaC/wULeXAtV63kUW5zNgY/UQFV0Z+y+1s/OQlRE=";
+    cargoHash = cargoHash_4_0;
+  };
 }
