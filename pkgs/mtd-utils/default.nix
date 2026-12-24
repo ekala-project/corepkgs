@@ -43,13 +43,11 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   configureFlags = [
-    (lib.enableFeature finalAttrs.doCheck "unit-tests")
-    (lib.enableFeature finalAttrs.doCheck "tests")
+    (lib.enableFeature (finalAttrs.doCheck or false) "unit-tests")
+    (lib.enableFeature (finalAttrs.doCheck or false) "tests")
   ];
 
   makeFlags = [ "AR:=$(AR)" ];
-
-  doCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
 
   outputs = [
     "out"
@@ -61,6 +59,10 @@ stdenv.mkDerivation (finalAttrs: {
     mv *.a $dev/lib/
     mv include $dev/
   '';
+
+  passthru.tests = lib.optionalAttrs (stdenv.buildPlatform.canExecute stdenv.hostPlatform) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Tools for MTD filesystems";

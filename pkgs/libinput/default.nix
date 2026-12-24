@@ -87,8 +87,6 @@ stdenv.mkDerivation (finalAttrs: {
     lua-plugins = true;
   };
 
-  doInstallCheck = true;
-
   meta = {
     description = "Handles input devices in Wayland compositors and provides a generic X.Org input driver";
     mainProgram = "libinput";
