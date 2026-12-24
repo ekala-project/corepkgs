@@ -24,9 +24,9 @@
     sourceVersion = {
       major = "7";
       minor = "3";
-      patch = "20";
+      patch = "23";
     };
-    src-hash = "sha256-d4bdp2AAPi6nQJwQN+UCAMV47EJ84CRaxM11hxCyBvs=";
+    src-hash = "sha256-8VycQeA/P37MJSKMbGdCe4kY8h7y1pQhWZSx+t4g9ps=";
     pythonVersion = "3.11";
   };
 }
