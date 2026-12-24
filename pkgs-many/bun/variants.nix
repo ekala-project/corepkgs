@@ -16,4 +16,13 @@
       "x86_64-linux" = "sha256-lFWbO1KJlaSUUvnyQEzsdPLv19BuCgAKjNIUsCw2Zus=";
     };
   };
+
+  v1_5 = {
+    version = "1.5.0";
+    hashes = {
+      "aarch64-darwin" = "sha256-8ZTCyXwYzzseVbW+hrzG8x2PthThltomaYbfRAJ+bmc=";
+      "aarch64-linux" = "sha256-JPAjC8twdHz0iSAZeiK6TgV9Z2NjgaOnZLanf3Bi8Vk=";
+      "x86_64-linux" = "sha256-qIJw1DASw90L9B8Zd691OFHDg7F5yImuHbqCLENTO44=";
+    };
+  };
 }
