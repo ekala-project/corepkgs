@@ -534,4 +534,9 @@
     src-hash = "sha256-p/YgT/Y7aizSdNSJAyhau4btU6mQcOUy1ML9eHRX2eY=";
   };
 
+  v26_14 = {
+    version = "26.14.0";
+    src-hash = "sha256-QZhvLAzKJnMPGGGGW08u9RsVq8FoZfVkyiD4cBCq1iI=";
+  };
+
 }
