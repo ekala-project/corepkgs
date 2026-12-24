@@ -1,9 +1,9 @@
 {
   # Julia 1.10 LTS
   v1_10 = rec {
-    version = "1.10.12";
+    version = "1.10.14";
     src-url = "https://github.com/JuliaLang/julia/releases/download/v${version}/julia-${version}-full.tar.gz";
-    src-hash = "sha256-KIFenIPyMWflO9SnnAhea5VHrigIrLI0FatcVYqFzuw=";
+    src-hash = "sha256-dwFSM8jHZ7qhaeKjJJOadofG5BjVlokQKskjzyRJopk=";
   };
 
   # Julia 1.12 (current stable)
