@@ -14,7 +14,10 @@
   ],
   src ? null,
 
-  doCheck ? false, # TODO(corepkgs): enable in passthru
+  # Release builds never run the test suite; passthru.tests.build does.
+  # An explicit `doCheck` gates that test instead, e.g.
+  # `doCheck = !stdenv.hostPlatform.isDarwin;`.
+  doCheck ? true,
   checkTarget ? "test",
 
   # Prevent CPAN downloads.
@@ -56,6 +59,7 @@
     };
 
     package = stdenv.mkDerivation (
+      finalAttrs:
       attrs
       // {
         name = "perl${perl.version}-${attrs.pname}-${attrs.version}";
@@ -72,10 +76,19 @@
         inherit
           outputs
           src
-          doCheck
           checkTarget
           postPatch
           ;
+
+        doCheck = false;
+
+        passthru = attrs.passthru or { } // {
+          tests =
+            lib.optionalAttrs (!stdenv.isCross && doCheck) {
+              build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+            }
+            // attrs.passthru.tests or { };
+        };
 
         env = {
           inherit
