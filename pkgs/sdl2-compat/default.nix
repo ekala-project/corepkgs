@@ -60,8 +60,6 @@ stdenv.mkDerivation (finalAttrs: {
   # skip timing-based tests as those are flaky
   env.SDL_TESTS_QUICK = 1;
 
-  doCheck = true;
-
   patches = [
     ./find-headers.patch
   ];
@@ -75,6 +73,7 @@ stdenv.mkDerivation (finalAttrs: {
   passthru = {
     tests.pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
     tests.testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+    tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
 
     updateScript = nix-update-script {
       extraArgs = [

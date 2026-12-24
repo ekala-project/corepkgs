@@ -114,11 +114,10 @@ stdenv.mkDerivation (finalAttrs: {
     setCMakeEntry TESTDATADIR "$TMPDIR/testdata"
   '';
 
-  doCheck = true;
-
   passthru = {
     inherit testData;
     tests.testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+    tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {

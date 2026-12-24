@@ -997,8 +997,6 @@ stdenv.mkDerivation (
       ];
     };
 
-    doCheck = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
-
     # Test binaries need the library path set to find the just-built (not yet installed) shared objects.
     checkPhase =
       let
@@ -1052,8 +1050,13 @@ stdenv.mkDerivation (
       '';
 
     passthru = mkVariantPassthru variantArgs // {
-      tests.pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
-      tests.testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+      tests = {
+        pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
+        testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+      }
+      // lib.optionalAttrs (stdenv.buildPlatform.canExecute stdenv.hostPlatform) {
+        build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+      };
     };
 
     meta = {

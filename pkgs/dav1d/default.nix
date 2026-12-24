@@ -42,7 +42,9 @@ stdenv.mkDerivation (finalAttrs: {
     enable_examples = false;
   };
 
-  doCheck = true;
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Cross-platform AV1 decoder focused on speed and correctness";

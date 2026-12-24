@@ -60,11 +60,13 @@ stdenv.mkDerivation (finalAttrs: {
     introspection = withIntrospection;
   };
 
-  doCheck = true;
-
   postPatch = ''
     patchShebangs tests/gen-installed-test.py
   '';
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Thin layer of graphic data types";

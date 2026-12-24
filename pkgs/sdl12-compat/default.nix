@@ -61,8 +61,6 @@ stdenv.mkDerivation (finalAttrs: {
       SDL12TESTS = finalAttrs.finalPackage.doCheck;
     };
 
-  # Darwin fails with "Critical error: required built-in appearance SystemAppearance not found"
-  doCheck = !stdenv.hostPlatform.isDarwin;
   checkPhase = ''
     ./test/testver
   '';
@@ -80,8 +78,14 @@ stdenv.mkDerivation (finalAttrs: {
   ];
   setupHook = ./setup-hook.sh;
 
-  passthru.tests.pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
-  passthru.tests.testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+  passthru.tests = {
+    pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
+    testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+  }
+  # Darwin fails with "Critical error: required built-in appearance SystemAppearance not found"
+  // lib.optionalAttrs (!stdenv.hostPlatform.isDarwin) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     homepage = "https://www.libsdl.org/";

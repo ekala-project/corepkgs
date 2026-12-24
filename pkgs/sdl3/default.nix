@@ -69,7 +69,6 @@ stdenv.mkDerivation (finalAttrs: {
     "lib"
     "dev"
     "out"
-    "installedTests"
   ];
 
   src = fetchFromGitHub {
@@ -182,8 +181,7 @@ stdenv.mkDerivation (finalAttrs: {
     SDL_WAYLAND_LIBDECOR = libdecorSupport;
     SDL_X11 = x11Support;
 
-    SDL_TESTS = true;
-    SDL_INSTALL_TESTS = true;
+    SDL_TESTS = finalAttrs.doCheck or false;
     SDL_DEPS_SHARED = false;
 
     # Only ppc64le baseline guarantees AltiVec
@@ -195,19 +193,13 @@ stdenv.mkDerivation (finalAttrs: {
       && !(x11Support || waylandSupport);
   };
 
-  doCheck = true;
-
-  postInstall = ''
-    moveToOutput "share/installed-tests" "$installedTests"
-    moveToOutput "libexec/installed-tests" "$installedTests"
-  '';
-
   passthru = {
     tests.pkg-config = testers.hasPkgConfigModules {
       package = finalAttrs.finalPackage;
       versionCheck = true;
     };
     tests.testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+    tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
 
     updateScript = nix-update-script {
       extraArgs = [

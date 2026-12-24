@@ -48,7 +48,9 @@ stdenv.mkDerivation (finalAttrs: {
     docs = false;
   };
 
-  doCheck = !stdenv.hostPlatform.isi686 && !stdenv.hostPlatform.isAarch32;
+  passthru.tests = lib.optionalAttrs (!stdenv.hostPlatform.isi686 && !stdenv.hostPlatform.isAarch32) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Open, royalty-free, highly versatile audio codec";

@@ -81,13 +81,13 @@ stdenv.mkDerivation (finalAttrs: {
     ${if stdenv.hostPlatform.isRiscV then "FLOATTEST" else null} = "fp-contract";
   };
 
-  doInstallCheck = true;
   installCheckTarget = "test";
 
   passthru = {
     updateScript = nix-update-script { };
     dev_private = throw "not supported anymore";
     tests = {
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
       inherit
         gd
         imagemagick
