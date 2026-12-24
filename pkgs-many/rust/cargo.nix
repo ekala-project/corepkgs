@@ -22,7 +22,7 @@ rustPlatform.buildRustPackage.override
   {
     cargo-auditable = cargo-auditable.bootstrap;
   }
-  {
+  (finalAttrs: {
     pname = "cargo";
     inherit (rustc.unwrapped) version src;
 
@@ -34,9 +34,12 @@ rustPlatform.buildRustPackage.override
 
     passthru = {
       rustc = rustc;
-      inherit (rustc.unwrapped) tests;
-      # tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
-      # Tests disabled: 4 tests fail
+      tests =
+        rustc.unwrapped.tests or { }
+        # Only the install check: `doCheck` is left off because 4 tests fail.
+        // lib.optionalAttrs (!stdenv.hostPlatform.isStatic && stdenv.hostPlatform.isElf) {
+          build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+        };
     };
 
     # changes hash of vendor directory otherwise
@@ -101,7 +104,6 @@ rustPlatform.buildRustPackage.override
       cargo test
     '';
 
-    doInstallCheck = !stdenv.hostPlatform.isStatic && stdenv.hostPlatform.isElf;
     installCheckPhase = ''
       ${stdenv.cc.targetPrefix}readelf -a $out/bin/.cargo-wrapped | grep -F 'Shared library: [libcurl.so'
     '';
@@ -125,4 +127,4 @@ rustPlatform.buildRustPackage.override
       # https://github.com/alexcrichton/nghttp2-rs/issues/2
       broken = stdenv.hostPlatform.isx86 && stdenv.buildPlatform != stdenv.hostPlatform;
     };
-  }
+  })

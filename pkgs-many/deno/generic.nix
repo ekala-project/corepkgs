@@ -43,8 +43,11 @@ let
     simdutf = builtins.elem "v8" build-features;
   };
   canExecute = stdenv.buildPlatform.canExecute stdenv.hostPlatform;
+  checkSupported =
+    stdenv.hostPlatform.isDarwin
+    || (stdenv.hostPlatform.isLinux && (stdenv.hostPlatform.isAarch64 || stdenv.hostPlatform.isx86_64));
 in
-rustPlatform.buildRustPackage {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "deno";
   inherit version;
 
@@ -119,9 +122,7 @@ rustPlatform.buildRustPackage {
   # rustc needs a larger stack for heavy optimization passes
   env.RUST_MIN_STACK = "67108864";
 
-  doCheck =
-    stdenv.hostPlatform.isDarwin
-    || (stdenv.hostPlatform.isLinux && (stdenv.hostPlatform.isAarch64 || stdenv.hostPlatform.isx86_64));
+  doCheck = checkSupported;
 
   preCheck =
     let
@@ -223,7 +224,6 @@ rustPlatform.buildRustPackage {
       --zsh <($out/bin/deno completions zsh)
   '';
 
-  doInstallCheck = canExecute;
   installCheckPhase = lib.optionalString canExecute ''
     $out/bin/deno --help
     $out/bin/deno --version | grep "deno ${version}"
@@ -232,7 +232,14 @@ rustPlatform.buildRustPackage {
   passthru = {
     ekapkgs-update.semver-strategy = "patch";
     updateScript = ./update/update.ts;
-    tests = callPackage ./tests { };
+    tests =
+      callPackage ./tests { }
+      // lib.optionalAttrs canExecute {
+        build = finalAttrs.finalPackage.overrideAttrs {
+          doCheck = checkSupported;
+          doInstallCheck = true;
+        };
+      };
     inherit librusty_v8;
   };
 
@@ -249,4 +256,4 @@ rustPlatform.buildRustPackage {
     ];
     identifiers.cpeParts = lib.meta.cpeFullVersionWithVendor "deno" version;
   };
-}
+})
