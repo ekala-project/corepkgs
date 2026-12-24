@@ -46,10 +46,6 @@ stdenv.mkDerivation (finalAttrs: {
     ${if !stdenv.hostPlatform.isStatic then "BUILD_SHARED_LIBS" else null} = true;
   };
 
-  # Tests are restricted while pkgsStatic.cmocka is broken. Tracked at:
-  # https://github.com/NixOS/nixpkgs/issues/213623
-  doCheck = !stdenv.hostPlatform.isStatic && stdenv.hostPlatform == stdenv.buildPlatform;
-
   nativeCheckInputs = [ cmocka ];
 
   passthru.tests = {
@@ -61,6 +57,11 @@ stdenv.mkDerivation (finalAttrs: {
         withCryptsetup = true;
       }
     );
+  }
+  # Tests are restricted while pkgsStatic.cmocka is broken. Tracked at:
+  # https://github.com/NixOS/nixpkgs/issues/213623
+  // lib.optionalAttrs (!stdenv.hostPlatform.isStatic && !stdenv.isCross) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {

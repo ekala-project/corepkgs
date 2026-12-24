@@ -36,10 +36,9 @@ stdenv.mkDerivation (finalAttrs: {
     BUILD_SHARED_LIBS = true;
   };
 
-  doCheck = true;
-
   passthru.tests = {
     inherit nix;
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {
