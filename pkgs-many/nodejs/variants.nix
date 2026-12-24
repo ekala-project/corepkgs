@@ -480,8 +480,8 @@
   };
 
   v26_8 = {
-    version = "26.8.1";
-    src-hash = "sha256-0WmIMqGhDwUM3aBEo+PWp0gkaBHi57yJupqL1pPcRfI=";
+    version = "26.8.2";
+    src-hash = "sha256-NrN79e5NCSudnf8tGpCxRE+LRT7d9v+Wyr3ruX0y9B0=";
   };
 
 }
