@@ -12,6 +12,9 @@ let
       src,
       sourceRoot ? null,
       buildOffline ? false,
+      # Whether the test suite is expected to pass. The dependency fetch
+      # resolves test-scoped artifacts when true; the release build always
+      # skips tests and passthru.tests.build runs them.
       doCheck ? true,
       prePatch ? null,
       patches ? [ ],
@@ -121,9 +124,12 @@ let
       );
     in
     stdenv.mkDerivation (
+      finalAttrs:
       removeAttrs args [ "mvnFetchExtraArgs" ]
       // {
         inherit fetchedMavenDeps;
+
+        doCheck = false;
 
         nativeBuildInputs = args.nativeBuildInputs or [ ] ++ [
           maven
@@ -137,9 +143,21 @@ let
 
           mvnDeps=$(cp -dpR ${fetchedMavenDeps}/.m2 ./ && chmod +w -R .m2 && pwd)
           runHook afterDepsSetup
-          mvn package -o -nsu "-Dmaven.repo.local=$mvnDeps/.m2" ${mvnSkipTests} ${mvnParameters}
+          mvnTestFlags=()
+          if [[ -z "''${doCheck-}" ]]; then
+            mvnTestFlags+=(-DskipTests)
+          fi
+          mvn package -o -nsu "-Dmaven.repo.local=$mvnDeps/.m2" "''${mvnTestFlags[@]}" ${mvnParameters}
 
         '';
+
+        passthru = args.passthru or { } // {
+          tests =
+            lib.optionalAttrs (!stdenv.isCross && doCheck) {
+              build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+            }
+            // args.passthru.tests or { };
+        };
 
         meta = args.meta or { } // {
           platforms = args.meta.platforms or maven.meta.platforms;
