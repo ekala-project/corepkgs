@@ -208,10 +208,9 @@ stdenv.mkDerivation (finalAttrs: {
     install -c -m 644 gthr-default.h "$dev/include"
   '';
 
-  doCheck = true;
-
   passthru = {
     isGNU = true;
+    tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = gcc_meta // {

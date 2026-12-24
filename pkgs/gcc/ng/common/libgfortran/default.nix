@@ -172,10 +172,9 @@ stdenv.mkDerivation (finalAttrs: {
 
   makeFlags = [ "MULTIBUILDTOP:=../" ];
 
-  doCheck = true;
-
   passthru = {
     isGNU = true;
+    tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = gcc_meta // {

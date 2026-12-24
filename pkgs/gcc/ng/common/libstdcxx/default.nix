@@ -112,10 +112,9 @@ stdenv.mkDerivation (finalAttrs: {
     moveToOutput lib/libstdc++.modules.json "$dev"
   '';
 
-  doCheck = true;
-
   passthru = {
     isGNU = true;
+    tests.build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = gcc_meta // {
