@@ -376,7 +376,9 @@ lib.extendMkDerivation {
           + ""
         );
 
-      doCheck = args.doCheck or false;
+      # Release builds never run the test suite; passthru.tests.build does.
+      # An explicit `doCheck` gates that test instead.
+      doCheck = false;
       checkPhase =
         args.checkPhase or ''
           # We do not set trimpath for tests, in case they reference test assets
@@ -402,7 +404,7 @@ lib.extendMkDerivation {
 
       passthru =
         let
-          autoTests = {
+          autoTests = lib.optionalAttrs (!stdenv.isCross && (args.doCheck or true)) {
             # Re-run the build with tests enabled; allow Go references since
             # test binaries may embed the Go compiler path
             build = finalAttrs.finalPackage.overrideAttrs {
