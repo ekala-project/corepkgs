@@ -10,7 +10,7 @@
   libseccomp,
 }:
 
-llvmPackages.stdenv.mkDerivation {
+llvmPackages.stdenv.mkDerivation (finalAttrs: {
   pname = "scx_cscheds";
   inherit (scx.rustscheds) version src;
 
@@ -40,10 +40,10 @@ llvmPackages.stdenv.mkDerivation {
     "zerocallusedregs"
   ];
 
-  doCheck = true;
-
   passthru = {
-    inherit (scx.rustscheds.passthru) tests;
+    tests = scx.rustscheds.passthru.tests // {
+      build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+    };
   };
 
   meta = scx.rustscheds.meta // {
@@ -59,4 +59,4 @@ llvmPackages.stdenv.mkDerivation {
     '';
     homepage = "https://github.com/sched-ext/scx/tree/main/scheds/c";
   };
-}
+})

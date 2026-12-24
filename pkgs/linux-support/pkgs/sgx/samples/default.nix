@@ -13,7 +13,7 @@ let
   isSimulation = sgxMode == "SIM";
   buildSample =
     name:
-    stdenv.mkDerivation {
+    stdenv.mkDerivation (finalAttrs: {
       pname = name;
       version = sgxMode;
 
@@ -55,8 +55,6 @@ let
       # Breaks the signature of the enclaves
       dontFixup = true;
 
-      # We don't have access to real SGX hardware during the build
-      doInstallCheck = isSimulation;
       installCheckPhase = ''
 
         pushd /
@@ -64,7 +62,12 @@ let
         popd
 
       '';
-    };
+
+      # We don't have access to real SGX hardware during the build
+      passthru.tests = lib.optionalAttrs isSimulation {
+        build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+      };
+    });
 in
 {
   cxx11SGXDemo = buildSample "Cxx11SGXDemo";

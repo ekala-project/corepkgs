@@ -16,7 +16,7 @@ in
 # This is a separate derivation, not just an additional output of
 # usbrelay, because otherwise, we have a cyclic dependency between
 # usbrelay (default.nix) and the python module (python.nix).
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "usbrelayd";
 
   inherit (usbrelay) src version;
@@ -29,14 +29,13 @@ stdenv.mkDerivation {
 
   nativeBuildInputs = [
     installShellFiles
-    udevCheckHook
   ];
 
   buildInputs = [ python ];
 
   dontBuild = true;
 
-  doInstallCheck = true;
+  nativeInstallCheckInputs = [ udevCheckHook ];
 
   installPhase = ''
     install -m 644 -D usbrelayd $out/bin/usbrelayd
@@ -46,6 +45,10 @@ stdenv.mkDerivation {
     installManPage usbrelayd.8
   '';
 
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
+
   meta = {
     description = "USB Relay MQTT service";
     inherit (usbrelay.meta)
@@ -54,4 +57,4 @@ stdenv.mkDerivation {
       platforms
       ;
   };
-}
+})

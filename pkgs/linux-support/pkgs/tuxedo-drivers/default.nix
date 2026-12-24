@@ -36,7 +36,6 @@ stdenv.mkDerivation (finalAttrs: {
   buildInputs = [ pahole ];
   nativeBuildInputs = [
     kmod
-    udevCheckHook
   ]
   ++ kernel.moduleBuildDependencies;
 
@@ -46,10 +45,15 @@ stdenv.mkDerivation (finalAttrs: {
     "INSTALL_MOD_PATH=${placeholder "out"}"
   ];
 
-  doInstallCheck = true;
+  nativeInstallCheckInputs = [ udevCheckHook ];
 
-  passthru.updateScript = gitUpdater {
-    rev-prefix = "v";
+  passthru = {
+    tests = {
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+    };
+    updateScript = gitUpdater {
+      rev-prefix = "v";
+    };
   };
 
   meta = {

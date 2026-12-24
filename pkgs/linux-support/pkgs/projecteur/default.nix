@@ -32,7 +32,6 @@ stdenv.mkDerivation (finalAttrs: {
     cmake
     pkg-config
     wrapQtAppsHook
-    udevCheckHook
   ];
 
   cmakeEntries = {
@@ -41,9 +40,15 @@ stdenv.mkDerivation (finalAttrs: {
     CMAKE_INSTALL_UDEVRULESDIR = "${placeholder "out"}/lib/udev/rules.d";
   };
 
-  doInstallCheck = true;
-  nativeInstallCheckInputs = [ versionCheckHook ];
+  nativeInstallCheckInputs = [
+    udevCheckHook
+    versionCheckHook
+  ];
   versionCheckProgramArg = "--version";
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
 
   meta = {
     description = "Linux/X11 application for the Logitech Spotlight device (and similar devices)";

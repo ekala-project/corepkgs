@@ -36,14 +36,10 @@ let
     src = ./rfkill-hook.sh;
   };
 in
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   name = "rfkill-udev";
 
-  nativeBuildInputs = [
-    udevCheckHook
-  ];
-
-  doInstallCheck = true;
+  nativeInstallCheckInputs = [ udevCheckHook ];
 
   dontUnpack = true;
   dontBuild = true;
@@ -58,6 +54,10 @@ stdenv.mkDerivation {
     cp ${rfkillHook} "$out/bin/rfkill-hook.sh"
   '';
 
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
+
   meta = {
     homepage = "http://wireless.kernel.org/en/users/Documentation/rfkill";
     description = "Rules+hook for udev to catch rfkill state changes";
@@ -65,4 +65,4 @@ stdenv.mkDerivation {
     platforms = lib.platforms.linux;
     license = lib.licenses.mit;
   };
-}
+})
