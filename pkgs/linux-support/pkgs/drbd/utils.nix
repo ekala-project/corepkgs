@@ -38,7 +38,6 @@ stdenv.mkDerivation (finalAttrs: {
     docbook_xsl
     asciidoctor
     keyutils
-    udevCheckHook
     gettext
   ];
 
@@ -108,7 +107,11 @@ stdenv.mkDerivation (finalAttrs: {
     export PATH=${systemd}/sbin:$PATH
   '';
 
-  doInstallCheck = true;
+  nativeInstallCheckInputs = [ udevCheckHook ];
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
 
   meta = {
     homepage = "https://linbit.com/drbd/";

@@ -834,9 +834,7 @@ stdenv.mkDerivation (finalAttrs: {
       mv $out/lib/sysusers.d $out/example
     '';
 
-  doInstallCheck = true;
-
-  # check udev rules exposed by systemd
+  # check udev rules exposed by systemd (run by passthru.tests.build)
   # can't use `udevCheckHook` here as that would introduce infinite recursion
   installCheckPhase = ''
 
@@ -914,6 +912,8 @@ stdenv.mkDerivation (finalAttrs: {
 
     tests = {
       unittests = runUnitTests finalAttrs.finalPackage;
+
+      build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
 
       cross =
         let

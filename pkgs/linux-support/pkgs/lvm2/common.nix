@@ -32,7 +32,7 @@
 # configure: error: --enable-dmeventd requires --enable-cmdlib to be used as well
 assert enableDmeventd -> enableCmdlib;
 
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname =
     "lvm2"
     + lib.optionalString enableDmeventd "-with-dmeventd"
@@ -47,7 +47,7 @@ stdenv.mkDerivation {
     inherit hash;
   };
 
-  nativeBuildInputs = [ pkg-config ] ++ lib.optionals udevSupport [ udevCheckHook ];
+  nativeBuildInputs = [ pkg-config ];
   buildInputs = [
     libaio
     bash
@@ -142,7 +142,7 @@ stdenv.mkDerivation {
     ./fix-manpage-reproducibility.patch
   ];
 
-  doInstallCheck = true;
+  nativeInstallCheckInputs = lib.optionals udevSupport [ udevCheckHook ];
 
   makeFlags =
     lib.optionals udevSupport [
@@ -219,6 +219,10 @@ stdenv.mkDerivation {
       name = "lvm2-fhs-env-test";
       targetPkgs = p: [ p.lvm2 ];
     };
+  }
+  # The install check only runs udevCheckHook, so there is nothing to check without udev.
+  // lib.optionalAttrs udevSupport {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
   };
 
   meta = {
@@ -231,4 +235,4 @@ stdenv.mkDerivation {
       lgpl21
     ];
   };
-}
+})

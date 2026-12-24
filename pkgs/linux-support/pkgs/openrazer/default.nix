@@ -33,7 +33,7 @@ stdenv.mkDerivation (finalAttrs: {
     export sourceRoot=$(pwd)/${finalAttrs.src.name}
   '';
 
-  nativeBuildInputs = kernel.moduleBuildDependencies ++ [ udevCheckHook ];
+  nativeBuildInputs = kernel.moduleBuildDependencies;
 
   makeFlags = kernelModuleMakeFlags ++ [
     "-C"
@@ -64,7 +64,11 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail plugdev openrazer
   '';
 
-  doInstallCheck = true;
+  nativeInstallCheckInputs = [ udevCheckHook ];
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
 
   meta = {
     description = "Kernel drivers for Razer keyboards, mice, headsets and accessories";

@@ -72,7 +72,6 @@ stdenv.mkDerivation (finalAttrs: {
     scons
     pkg-config
     which
-    udevCheckHook
   ]
   ++ lib.optionals withMixer [
     python
@@ -115,7 +114,12 @@ stdenv.mkDerivation (finalAttrs: {
   NIX_LDFLAGS = lib.optionalString (!stdenv.hostPlatform.isGnu) "-largp";
 
   dontWrapQtApps = true;
-  doInstallCheck = true;
+
+  nativeInstallCheckInputs = [ udevCheckHook ];
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+  };
 
   preFixup = lib.optionalString withMixer ''
     wrapQtApp "$bin/bin/ffado-mixer"

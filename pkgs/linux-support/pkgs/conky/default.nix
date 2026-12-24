@@ -184,11 +184,13 @@ stdenv.mkDerivation (finalAttrs: {
     CMAKE_INSTALL_DATAROOTDIR = "${placeholder "out"}/share";
   };
 
-  doCheck = true;
-
   nativeInstallCheckInputs = [ versionCheckHook ];
   versionCheckProgramArg = "--version";
   doInstallCheck = true;
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     homepage = "https://conky.cc";

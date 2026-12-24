@@ -99,7 +99,7 @@ let
       stdenv' = if kernel == null then stdenv else kernel.stdenv;
     in
 
-    stdenv'.mkDerivation {
+    stdenv'.mkDerivation (finalAttrs: {
       name = "zfs-${configFile}-${version}${optionalString buildKernel "-${kernel.version}"}";
       pname = "zfs";
       inherit version;
@@ -182,7 +182,6 @@ let
       ++ optionals buildKernel (kernel.moduleBuildDependencies ++ [ perl ])
       ++ optionals buildUser [
         pkg-config
-        udevCheckHook
       ];
       buildInputs =
         optionals buildUser [
@@ -232,7 +231,7 @@ let
         ++ map (f: "KERNEL_${f}") kernelModuleMakeFlags
       );
 
-      doInstallCheck = true;
+      nativeInstallCheckInputs = optionals buildUser [ udevCheckHook ];
 
       installFlags = [
         "sysconfdir=\${out}/etc"
@@ -313,7 +312,9 @@ let
           }
         ) innerArgs;
 
-        inherit tests;
+        tests = tests // {
+          build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+        };
       }
       // lib.optionalAttrs (kernelModuleAttribute != "zfs_unstable") {
         updateScript = nix-update-script {
@@ -360,6 +361,6 @@ let
         mainProgram = "zfs";
         broken = buildKernel && !((kernelIsCompatible kernel) || enableUnsupportedExperimentalKernel);
       };
-    };
+    });
 in
 genericBuild
