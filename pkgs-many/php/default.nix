@@ -5,6 +5,7 @@ mkManyVariants {
   aliases = {
     # Common aliases for PHP versions
     php = "v85"; # Latest stable
+    php86 = "v86";
     php85 = "v85";
     php84 = "v84";
     php83 = "v83";
