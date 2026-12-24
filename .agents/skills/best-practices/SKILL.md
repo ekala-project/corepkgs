@@ -105,7 +105,7 @@ When using `buildGoModule`:
 
 ### Testing
 
-- Prefer `passthru.tests` over in-build `doCheck = true`
+- Never run tests in the release build (`doCheck = true` / `doInstallCheck = true`, except `versionCheckHook`); use `passthru.tests.build`, gated with `stdenv.isCross` or platform checks where needed
 - Python packages: prefer `testPaths` over manual test phase
 
 ## Output Format
