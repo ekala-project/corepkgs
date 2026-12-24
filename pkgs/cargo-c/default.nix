@@ -40,13 +40,19 @@ rustPlatform.buildRustPackage (finalAttrs: {
     libiconv
   ];
 
-  # Ensure that we are avoiding build of the curl vendored in curl-sys
-  doInstallCheck = stdenv.hostPlatform.libc == "glibc";
   installCheckPhase = ''
 
     ldd "$out/bin/cargo-cbuild" | grep libcurl.so
 
   '';
+
+  # Ensure that we are avoiding build of the curl vendored in curl-sys
+  passthru.tests = lib.optionalAttrs (stdenv.hostPlatform.libc == "glibc") {
+    build = finalAttrs.finalPackage.overrideAttrs {
+      doCheck = true;
+      doInstallCheck = true;
+    };
+  };
 
   meta = {
     description = "Cargo subcommand to build and install C-ABI compatible dynamic and static libraries";

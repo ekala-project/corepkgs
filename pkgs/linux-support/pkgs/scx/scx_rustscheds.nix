@@ -58,7 +58,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "zerocallusedregs"
   ];
 
-  doCheck = true;
   checkFlags = [
     "--skip=compat::tests::test_ksym_exists"
     "--skip=compat::tests::test_read_enum"
