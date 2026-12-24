@@ -10,8 +10,8 @@
   findutils,
   makeWrapper,
   coreutils,
-  gnused,
-  gnugrep,
+  sed,
+  grep,
   gawk,
   mixBuildDirHook,
 }:
@@ -180,8 +180,8 @@ lib.extendMkDerivation {
             --prefix PATH : ${
               lib.makeBinPath [
                 coreutils
-                gnused
-                gnugrep
+                sed
+                grep
                 gawk
               ]
             }
