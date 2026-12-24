@@ -31,6 +31,7 @@ let
       name,
       gawkextlib,
       extraBuildInputs ? [ ],
+      # Gates passthru.tests.build; release builds never run the test suite.
       doCheck ? true,
       patches ? [ ],
       extraPostPatch ? "",
@@ -40,7 +41,7 @@ let
     let
       is_extension = gawkextlib != null;
     in
-    stdenv.mkDerivation {
+    stdenv.mkDerivation (finalAttrs: {
       pname = "gawkextlib-${name}";
       version = "unstable-2022-10-20";
 
@@ -75,8 +76,11 @@ let
 
       inherit env;
 
-      inherit doCheck;
       nativeCheckInputs = [ more ];
+
+      passthru.tests = lib.optionalAttrs (!stdenv.isCross && doCheck) {
+        build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+      };
 
       meta = {
         homepage = "https://sourceforge.net/projects/gawkextlib/";
@@ -94,7 +98,7 @@ let
         platforms = lib.platforms.unix;
       }
       // lib.optionalAttrs (broken != null) { inherit broken; };
-    }
+    })
   );
   gawkextlib = buildExtension {
     gawkextlib = null;
