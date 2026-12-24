@@ -19,8 +19,8 @@
     erlangVariant = "v28";
   };
   v1_19 = {
-    version = "1.19.6";
-    src-hash = "sha256-nCfADrnohmbOejxXbBshYIdaVtsQ6ApJokqFaMhk0HE=";
+    version = "1.19.7";
+    src-hash = "sha256-qPoIKe2rX7oTlN8YstuIRTK+MgaX4vW9jN94vZr0F7M=";
   };
   v1_20 = {
     version = "1.20.4";
