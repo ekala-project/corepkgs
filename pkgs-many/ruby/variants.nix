@@ -166,6 +166,12 @@ in
     cargoHash = cargoHash_3_4;
   };
 
+  v3_4_11 = {
+    version = rubyVersion "3" "4" "11" "";
+    hash = "sha256-XCK+RFJDErPUM9aHObzFMGM7HaXvi6CvoKN2gNoX094=";
+    cargoHash = cargoHash_3_4;
+  };
+
   # Ruby 4.0.x
   v4_0_0 = {
     version = rubyVersion "4" "0" "0" "";
