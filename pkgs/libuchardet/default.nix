@@ -36,7 +36,10 @@ stdenv.mkDerivation (finalAttrs: {
     cmake.configurePhaseHook
   ];
 
-  doCheck = !stdenv.hostPlatform.isi686; # tests fail on i686
+  # tests fail on i686
+  passthru.tests = lib.optionalAttrs (!stdenv.hostPlatform.isi686) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Mozilla's Universal Charset Detector C/C++ API";

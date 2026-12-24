@@ -16,7 +16,6 @@ stdenv.mkDerivation (finalAttrs: {
     sha256 = "sha256-pEuBQVQSszuL7dIPZYSAyrr3tf6BTc/NWMBoFESCYkw=";
   };
 
-  doCheck = true;
   nativeCheckInputs = [ perl ];
   checkTarget = "all";
   preCheck = "cd tests";
@@ -24,6 +23,10 @@ stdenv.mkDerivation (finalAttrs: {
   installPhase = ''
     install -Dm644 ${finalAttrs.src}/include/*.h -t $out/include
   '';
+
+  passthru.tests = {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
+  };
 
   meta = {
     description = "Hash table for C structures";

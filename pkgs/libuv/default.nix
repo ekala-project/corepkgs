@@ -169,10 +169,6 @@ stdenv.mkDerivation (finalAttrs: {
   # https://github.com/NixOS/nixpkgs/issues/219466
   separateDebugInfo = !stdenv.hostPlatform.isStatic;
 
-  doCheck =
-    # routinely hangs on powerpc64le
-    !stdenv.hostPlatform.isPower64;
-
   # Some of the tests use localhost networking.
   __darwinAllowLocalNetworking = true;
 
@@ -195,6 +191,10 @@ stdenv.mkDerivation (finalAttrs: {
     pkg-config = testers.testMetaPkgConfig finalAttrs.finalPackage;
     pkg-config-install = testers.pkg-config.testInstall finalAttrs.finalPackage { };
     testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
+  }
+  # routinely hangs on powerpc64le
+  // lib.optionalAttrs (!stdenv.hostPlatform.isPower64) {
+    build = finalAttrs.finalPackage.overrideAttrs { doCheck = true; };
   };
 
   meta = {
