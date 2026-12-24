@@ -25,6 +25,8 @@
 
   meta ? { },
   passthru ? { },
+  # Release builds never run the test suite; passthru.tests.build does (when
+  # the package defines a check). An explicit `doCheck` gates that test.
   doCheck ? true,
   ...
 }@attrs:
@@ -39,8 +41,12 @@ let
     "--exec-prefix=${placeholder "out"}"
   ];
 
+  hasTests =
+    attrs ? checkPhase || attrs ? installCheckPhase || checkInputs != [ ] || nativeCheckInputs != [ ];
+
   self = (
     stdenv.mkDerivation (
+      finalAttrs:
       (removeAttrs attrs [
         "addTclConfigureFlags"
         "checkPhase"
@@ -59,8 +65,17 @@ let
 
         TCLSH = "${getBin tcl}/bin/tclsh";
 
-        # Run tests after install, at which point we've done all TCLLIBPATH setup
-        doInstallCheck = attrs.doCheck or (attrs.doInstallCheck or false);
+        # Tests run after install, at which point we've done all TCLLIBPATH
+        # setup. Only passthru.tests.build enables them.
+        doInstallCheck = false;
+
+        passthru = passthru // {
+          tests =
+            lib.optionalAttrs (!stdenv.isCross && doCheck && hasTests) {
+              build = finalAttrs.finalPackage.overrideAttrs { doInstallCheck = true; };
+            }
+            // passthru.tests or { };
+        };
         installCheckInputs = checkInputs ++ (attrs.installCheckInputs or [ ]);
         nativeInstallCheckInputs = nativeCheckInputs ++ (attrs.nativeInstallCheckInputs or [ ]);
 
@@ -82,4 +97,4 @@ let
   );
 
 in
-lib.extendDerivation true passthru self
+lib.extendDerivation true (removeAttrs passthru [ "tests" ]) self
