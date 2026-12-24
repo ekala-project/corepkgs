@@ -21,13 +21,13 @@
   };
 
   v17 = {
-    version = "17.0.13";
-    build = "11";
+    version = "17.0.21.1";
+    build = "2";
     # OpenJDK 17 LTS
     src-hash = {
-      x86_64-linux = "sha256-hoKJL8ApZZMLkCLAZvoWTdb0WO9KXcJiAWqigzOzD0k=";
-      aarch64-linux = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-      aarch64-darwin = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+      x86_64-linux = "sha256-CwrF6rbbarrsaMmRO83bMTIeXaQRxFBz1SDZwSXm97Q=";
+      aarch64-linux = "sha256-HYCPS1WOneY9i6Pq0h/8i53iBIlO/zwZ1SwUgKoXzFg=";
+      aarch64-darwin = "sha256-KojMsESo+wCVe+kyRdpjV8EbVXF1EVCdFHy8xdk7IQk=";
     };
   };
 
