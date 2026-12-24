@@ -1,8 +1,8 @@
 {
   v81 = {
-    version = "8.1.31";
+    version = "8.1.34";
     # PHP 8.1 (Security fixes until Nov 2025)
-    src-hash = "sha256-xPJE1GulHHL30T1PZs5qnpqNa2acUb414Bdluljnr8o=";
+    src-hash = "sha256-/6ngmC6C7q6oSPV2h7Ql7Rc6onj+VjABMQriY421wlE=";
   };
 
   v82 = {
