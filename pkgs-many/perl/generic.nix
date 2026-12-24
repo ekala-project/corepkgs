@@ -53,8 +53,8 @@ let
     ./patches/common/CVE-2026-15534-2.patch
   ]
 
-  # Both fixed upstream in 5.42.0.
-  ++ lib.optionals (lib.versionOlder version "5.42.0") [
+  # Both fixed upstream in 5.38.5 and 5.42.0.
+  ++ lib.optionals (lib.versions.majorMinor version == "5.40") [
     (versionPatches + "/CVE-2024-56406.patch")
     (versionPatches + "/CVE-2025-40909.patch")
   ]
