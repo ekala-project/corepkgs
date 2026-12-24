@@ -99,7 +99,7 @@
   capstoneSupport ? !minimal,
   capstone ? null,
   valgrindSupport ? false,
-  valgrind-light ? null,
+  valgrind ? null,
   pluginsSupport ? !stdenv.hostPlatform.isStatic,
   enableDocs ? !minimal || toolsOnly,
   enableTools ? !minimal || toolsOnly,
@@ -251,7 +251,7 @@ stdenv.mkDerivation (finalAttrs: {
   ++ lib.optionals fuseSupport [ fuse ]
   ++ lib.optionals canokeySupport [ canokey-qemu ]
   ++ lib.optionals capstoneSupport [ capstone ]
-  ++ lib.optionals valgrindSupport [ valgrind-light ];
+  ++ lib.optionals valgrindSupport [ valgrind.light ];
 
   dontUseMesonConfigure = true; # meson's configurePhase isn't compatible with qemu build
   dontAddStaticConfigureFlags = true;
