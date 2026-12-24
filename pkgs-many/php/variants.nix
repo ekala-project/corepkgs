@@ -18,9 +18,9 @@
   };
 
   v84 = {
-    version = "8.4.24";
+    version = "8.4.29";
     # PHP 8.4 (Active support)
-    src-hash = "sha256-4Se+CahQb0Mnxc+nimFLANIQcUSE7CFc4AEbSgPABzE=";
+    src-hash = "sha256-+bVhqZkK/69I0L7Ddqa4wVwzJNsOrBeLKpCjG9KF20c=";
   };
 
   v85 = {
