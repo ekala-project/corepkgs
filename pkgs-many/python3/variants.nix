@@ -30,9 +30,9 @@
   };
 
   v3_16 = {
-    version = "3.16.0a1";
-    suffix = "a1";
-    src-hash = "sha256-3KqQKUNrcj4zQSxoyhfwEwvnMFjkejp8BJy4zfYDTuk=";
+    version = "3.16.0a3";
+    suffix = "a3";
+    src-hash = "sha256-ME+E+Y76227ldmuuZI1k3/F3nlNY3okti4cgFVBmqME=";
   };
 
   minimal = {

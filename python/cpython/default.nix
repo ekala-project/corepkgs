@@ -359,12 +359,12 @@ stdenv.mkDerivation (finalAttrs: {
   ++ optionals (pythonAtLeast "3.13" && pythonOlder "3.14") [
     ./3.13/virtualenv-permissions.patch
   ]
-  ++ optionals (mimetypesSupport && (pythonOlder "3.11" || pythonAtLeast "3.16")) [
+  ++ optionals (mimetypesSupport && pythonOlder "3.11") [
     # Make the mimetypes module refer to the right file
     ./mimetypes.patch
   ]
-  ++ optionals (mimetypesSupport && pythonAtLeast "3.11" && pythonOlder "3.16") [
-    # 3.11.18+, 3.12.16+, 3.13.18+, 3.14.9+ and 3.15 wrap knownfiles in a sys.platform conditional
+  ++ optionals (mimetypesSupport && pythonAtLeast "3.11") [
+    # 3.11.18+, 3.12.16+, 3.13.18+, 3.14.9+ and 3.15+ wrap knownfiles in a sys.platform conditional
     ./3.15/mimetypes.patch
   ]
   ++ optionals (pythonAtLeast "3.9" && pythonOlder "3.11" && stdenv.hostPlatform.isDarwin) [
