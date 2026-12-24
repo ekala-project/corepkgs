@@ -1,7 +1,7 @@
 {
   v26 = {
-    version = "26.2.5.16";
-    hash = "sha256-3WxURI1o/CqN0KK+voUMk6al2mtsrqoniBJpDxKpxPo=";
+    version = "26.2.5.21";
+    hash = "sha256-z3MTcB6FZwIQW5GxM/gCe1UDonZXnDuyV2kLWuMcL2g=";
   };
   v27 = {
     version = "27.3.4.21";
