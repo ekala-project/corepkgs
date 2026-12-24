@@ -1,7 +1,7 @@
 {
   v2_2 = {
-    version = "2.2.10";
+    version = "2.2.16";
     # Nim 2.2 (Latest stable)
-    src-hash = "sha256-eVe37QBCBrzxC8xPO0dEFTh45i8kMVUqmo6dP0Do1dU=";
+    src-hash = "sha256-A3+uE1QxlGKA1PsdlO1p7+GvVNd0ef0imWebqn8XLBU=";
   };
 }
