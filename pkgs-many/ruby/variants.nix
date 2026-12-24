@@ -232,4 +232,10 @@ in
     hash = "sha256-kRrOIPkNBoyg5N2m0OTw+B5S5S8t1PQATHIeJTQS6C0=";
     cargoHash = cargoHash_4_0;
   };
+
+  v4_0_8 = {
+    version = rubyVersion "4" "0" "8" "";
+    hash = "sha256-CWjirEy9bx/YXTCSrtZs08LYukpeJJPW5sbLDEMYl9I=";
+    cargoHash = cargoHash_4_0;
+  };
 }
