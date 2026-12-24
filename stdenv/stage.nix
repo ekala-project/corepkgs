@@ -89,7 +89,9 @@ let
       inherit lib;
       inherit (self) config;
       inherit (self) runtimeShell stdenv stdenvNoCC;
-      inherit (self.pkgsBuildHost) jq shellcheck-minimal lndir;
+      inherit (self.pkgsBuildHost) jq lndir;
+      # Not packaged yet; writeShellApplication skips its shellcheck test without it.
+      shellcheck-minimal = self.pkgsBuildHost.shellcheck-minimal or null;
     };
 
   stdenvBootstrapAndPlatforms =

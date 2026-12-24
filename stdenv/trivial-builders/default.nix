@@ -274,8 +274,9 @@ rec {
       */
       passthru ? { },
       /*
-         The `checkPhase` to run. Defaults to `shellcheck` on supported
-         platforms and `bash -n`.
+         The `checkPhase` to run. Defaults to `bash -n`. `shellcheck` never
+         runs in the release build; it runs in `passthru.tests.shellcheck` on
+         supported platforms.
 
          The script path will be given as `$target` in the `checkPhase`.
 
@@ -326,60 +327,68 @@ rec {
       */
       inheritPath ? true,
     }:
-    writeTextFile {
-      inherit
-        name
-        meta
-        passthru
-        derivationArgs
-        ;
-      executable = true;
-      destination = "/bin/${name}";
-      allowSubstitutes = true;
-      preferLocalBuild = false;
-      text = ''
-        #!${runtimeShell}
-        ${lib.concatMapStringsSep "\n" (option: "set -o ${option}") bashOptions}
-      ''
-      + lib.optionalString (runtimeEnv != null) (
-        lib.concatMapAttrsStringSep "" (name: value: ''
-          ${lib.toShellVar name value}
-          export ${name}
-        '') runtimeEnv
-      )
-      + lib.optionalString (runtimeInputs != [ ]) ''
+    let
+      excludeFlags = lib.optionals (excludeShellChecks != [ ]) [
+        "--exclude"
+        (lib.concatStringsSep "," excludeShellChecks)
+      ];
+      script = writeTextFile {
+        inherit
+          name
+          meta
+          derivationArgs
+          ;
+        passthru = passthru // {
+          tests =
+            # GHC (=> shellcheck) isn't supported on some platforms (such as risc-v)
+            # but we still want to use writeShellApplication on those platforms
+            lib.optionalAttrs
+              (checkPhase == null && shellcheck-minimal != null && shellcheck-minimal.compiler.bootstrapAvailable)
+              {
+                # use shellcheck which does not include docs
+                # pandoc takes long to build and documentation isn't needed for just running the cli
+                shellcheck = runCommandLocal "${name}-shellcheck" { } ''
+                  ${lib.getExe shellcheck-minimal} ${
+                    lib.escapeShellArgs (excludeFlags ++ extraShellCheckFlags)
+                  } ${script}/bin/${name}
+                  touch $out
+                '';
+              }
+            // passthru.tests or { };
+        };
+        executable = true;
+        destination = "/bin/${name}";
+        allowSubstitutes = true;
+        preferLocalBuild = false;
+        text = ''
+          #!${runtimeShell}
+          ${lib.concatMapStringsSep "\n" (option: "set -o ${option}") bashOptions}
+        ''
+        + lib.optionalString (runtimeEnv != null) (
+          lib.concatMapAttrsStringSep "" (name: value: ''
+            ${lib.toShellVar name value}
+            export ${name}
+          '') runtimeEnv
+        )
+        + lib.optionalString (runtimeInputs != [ ]) ''
 
-        export PATH="${lib.makeBinPath runtimeInputs}${lib.optionalString inheritPath ":$PATH"}"
-      ''
-      + ''
+          export PATH="${lib.makeBinPath runtimeInputs}${lib.optionalString inheritPath ":$PATH"}"
+        ''
+        + ''
 
-        ${text}
-      '';
+          ${text}
+        '';
 
-      checkPhase =
-        let
-          excludeFlags = lib.optionals (excludeShellChecks != [ ]) [
-            "--exclude"
-            (lib.concatStringsSep "," excludeShellChecks)
-          ];
-          # GHC (=> shellcheck) isn't supported on some platforms (such as risc-v)
-          # but we still want to use writeShellApplication on those platforms
-          shellcheckCommand = lib.optionalString shellcheck-minimal.compiler.bootstrapAvailable ''
-            # use shellcheck which does not include docs
-            # pandoc takes long to build and documentation isn't needed for just running the cli
-            ${lib.getExe shellcheck-minimal} ${
-              lib.escapeShellArgs (excludeFlags ++ extraShellCheckFlags)
-            } "$target"
-          '';
-        in
-        if checkPhase == null then
-          ''
-            ${stdenv.shellDryRun} "$target"
-            ${shellcheckCommand}
-          ''
-        else
-          checkPhase;
-    };
+        checkPhase =
+          if checkPhase == null then
+            ''
+              ${stdenv.shellDryRun} "$target"
+            ''
+          else
+            checkPhase;
+      };
+    in
+    script;
 
   # Create a C binary
   # TODO: add to writers? pkgs/build-support/writers
