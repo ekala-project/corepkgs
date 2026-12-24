@@ -145,13 +145,17 @@ stdenv.mkDerivation (finalAttrs: {
   patches = [
     ./dont_fetch_vendored_deps.patch
 
-    (replaceVars ./tk_tcl_paths.patch {
-      inherit tk tcl;
-      tk_dev = tk.dev;
-      tcl_dev = tcl;
-      tk_libprefix = tk.libPrefix;
-      tcl_libprefix = tcl.libPrefix;
-    })
+    # 7.3.23 changed the win32 and homebrew tcl/tk paths around the hunk
+    (replaceVars
+      (if lib.versionAtLeast version "7.3.23" then ./tk_tcl_paths_7_3_23.patch else ./tk_tcl_paths.patch)
+      {
+        inherit tk tcl;
+        tk_dev = tk.dev;
+        tcl_dev = tcl;
+        tk_libprefix = tk.libPrefix;
+        tcl_libprefix = tcl.libPrefix;
+      }
+    )
 
     # Python ctypes.util uses three different strategies to find a library (on Linux):
     # 1. /sbin/ldconfig

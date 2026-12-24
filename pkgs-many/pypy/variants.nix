@@ -3,9 +3,9 @@
     sourceVersion = {
       major = "7";
       minor = "3";
-      patch = "19";
+      patch = "23";
     };
-    src-hash = "sha256-hwPNywH5+Clm3UO2pgGPFAOZ21HrtDwSXB+aIV57sAM=";
+    src-hash = "sha256-eqjq9BTSX5Fv5CY2VAR1nFaqKK6mGQ5llnxKRfZNyJk=";
     pythonVersion = "2.7";
     usePrebuiltBootstrap = true;
   };
