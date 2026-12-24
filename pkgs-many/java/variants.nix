@@ -32,12 +32,12 @@
   };
 
   v21 = {
-    version = "21.0.12";
-    build = "8";
+    version = "21.0.13.1";
+    build = "2";
     # OpenJDK 21 LTS (Latest LTS)
     src-hash = {
-      x86_64-linux = "sha256-5ERv8GonYVVpdZfMDxsV2gBP8IP0lko1Jx7O5WcXc3A=";
-      aarch64-linux = "sha256-66OOhxsC1AeJe/4BfqNTUt/BQg720hEkJbDGcyXKUJ0=";
+      x86_64-linux = "sha256-u4qT+a5uemk7K3Iehdvv8mrhp3RHmFqNevzdnHz2Ii4=";
+      aarch64-linux = "sha256-jHKBamswiELV7R8T5YJracVn2keE9yONfoAO+nH+VLE=";
     };
   };
 
