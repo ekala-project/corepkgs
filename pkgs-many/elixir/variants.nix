@@ -21,9 +21,13 @@
   v1_19 = {
     version = "1.19.7";
     src-hash = "sha256-qPoIKe2rX7oTlN8YstuIRTK+MgaX4vW9jN94vZr0F7M=";
+    minimumOTPVersion = "27";
+    erlangVariant = "v28";
   };
   v1_20 = {
     version = "1.20.5";
     src-hash = "sha256-PZny4SlBiACBfg5aPOSBLDRTejLVDjdXgYnpDHnecGI=";
+    minimumOTPVersion = "27";
+    erlangVariant = "v28";
   };
 }
