@@ -8,6 +8,9 @@ regular@{
 
 {
   scopeFunction = scope: {
+    # libgit2 2.x changes APIs used by libfetchers (git_indexer_new, git_odb_backend_pack, status list)
+    libgit2 = pkgs.libgit2.v1_9;
+
     boehmgc = regular.boehmgc.override {
       enableLargeConfig = true;
 
