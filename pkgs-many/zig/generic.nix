@@ -83,7 +83,7 @@ stdenv.mkDerivation (finalAttrs: {
     fetchDeps = callPackage ./fetcher.nix { zig = finalAttrs.finalPackage; };
     buildZigPackage = callPackage ./build-zig-package.nix { zig = finalAttrs.finalPackage; };
     tests = {
-      minizign = callPackage ./test-minizign.nix { zig = finalAttrs.finalPackage; };
+      minizign = callPackage ./test-minizign.nix { };
     };
   };
 
