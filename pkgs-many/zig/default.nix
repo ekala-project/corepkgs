@@ -3,7 +3,7 @@
 mkManyVariants {
   variants = ./variants.nix;
   aliases = { };
-  defaultSelector = (p: p.v0_16);
+  defaultSelector = (p: p.v0_17);
   genericBuilder = ./generic.nix;
   inherit callPackage;
 }
