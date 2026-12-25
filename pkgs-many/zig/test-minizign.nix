@@ -4,7 +4,9 @@
   zig,
 }:
 
-zig.buildZigPackage (finalAttrs: {
+# minizign 0.1.13 declares minimum_zig_version = "0.16.0" and does not build
+# with the zig 0.17 build API, so pin it to the zig release it targets.
+zig.v0_16.buildZigPackage (finalAttrs: {
   pname = "minizign";
   version = "0.1.13";
 
