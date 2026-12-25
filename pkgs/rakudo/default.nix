@@ -33,6 +33,10 @@ stdenv.mkDerivation (finalAttrs: {
     "--with-nqp=${lib.getExe nqp}"
   ];
 
+  # Compiling blib/CORE.c.setting.moarvm intermittently segfaults when
+  # built alongside other make jobs.
+  enableParallelBuilding = false;
+
   meta = {
     description = "Raku implementation on top of Moar virtual machine";
     homepage = "https://rakudo.org";
