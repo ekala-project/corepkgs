@@ -25,6 +25,9 @@ stdenv.mkDerivation (finalAttrs: {
 
   configureFlags = [ "--enable-mcpplib" ];
 
+  # The repo carries Debian packaging tags (`debian/2.7.2-5.3`); only track plain release tags
+  passthru.ekapkgs-update.version-regex = "^([0-9]+(?:\\.[0-9]+)+)$";
+
   meta = {
     homepage = "https://github.com/museoa/mcpp";
     description = "Matsui's C preprocessor";
