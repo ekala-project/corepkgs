@@ -12,7 +12,7 @@ mkManyVariants {
     php82 = "v82";
     php81 = "v81";
   };
-  defaultSelector = (p: p.v85); # Default to PHP 8.5
+  defaultSelector = (p: p.v86); # Default to PHP 8.6
   genericBuilder = ./generic.nix;
   inherit callPackage;
 }
