@@ -76,7 +76,8 @@ stdenv.mkDerivation (finalAttrs: {
     file
     libarchive
     xz
-    lua
+    # CMake 3.31 FindLua rejects Lua 5.5 (not in its known-version list).
+    lua.v5_4
     sqlite
     openssl
     readline
