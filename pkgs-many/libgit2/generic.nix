@@ -1,4 +1,11 @@
 {
+  version,
+  src-hash,
+  mkVariantPassthru,
+  ...
+}@variantArgs:
+
+{
   lib,
   stdenv,
   fetchFromGitHub,
@@ -23,7 +30,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "libgit2";
-  version = "2.0.0";
+  inherit version;
   # also check the following packages for updates: python3Packages.pygit2 and libgit2-glib
 
   outputs = [
@@ -36,7 +43,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "libgit2";
     repo = "libgit2";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-LnQBAxITKT6aJsRVVaO1e1MOrKoTuOkFcl605bcCWoc=";
+    hash = src-hash;
   };
 
   cmakeEntries = {
@@ -87,16 +94,20 @@ stdenv.mkDerivation (finalAttrs: {
     )
   '';
 
-  passthru.tests = {
-    unittests = runUnitTests finalAttrs.finalPackage;
-  }
-  // lib.mapAttrs (_: v: v.override { libgit2 = finalAttrs.finalPackage; }) (
-    lib.optionalAttrs (libgit2-glib != null) { inherit libgit2-glib; }
-    // {
-      inherit (python3Packages) pygit2;
+  passthru = mkVariantPassthru variantArgs // {
+    ekapkgs-update.semver-strategy = "patch";
+
+    tests = {
+      unittests = runUnitTests finalAttrs.finalPackage;
     }
-    // lib.optionalAttrs (gitstatus != null) { inherit (gitstatus) romkatv_libgit2; }
-  );
+    // lib.mapAttrs (_: v: v.override { libgit2 = finalAttrs.finalPackage; }) (
+      lib.optionalAttrs (libgit2-glib != null) { inherit libgit2-glib; }
+      // {
+        inherit (python3Packages) pygit2;
+      }
+      // lib.optionalAttrs (gitstatus != null) { inherit (gitstatus) romkatv_libgit2; }
+    );
+  };
 
   meta = {
     description = "Linkable library implementation of Git that you can use in your application";
