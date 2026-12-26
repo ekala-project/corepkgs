@@ -271,12 +271,30 @@ lib.extendMkDerivation {
             }
           ''
           + lib.optionalString (ekacache != null) ''
-            # Share Go's build cache through ecd. cgo builds are left out: Go
-            # keys a cgo compile on CGO_*FLAGS and the C compiler's version
-            # line, not on the NIX_* flags cc-wrapper adds.
-            if [[ ''${CGO_ENABLED:-1} == 0 && -z ''${GOCACHEPROG:-} ]]; then
-              ekacacheSock=''${EKACACHE_SOCK-${ekacache.socket}}
-              if [[ -n $ekacacheSock && -e $ekacacheSock ]]; then
+            # Share Go's build cache through ecd. Go keys a cgo package on
+            # CGO_*FLAGS and the C compiler's version line, not on headers from
+            # pkg-config or the NIX_* flags cc-wrapper adds. An ec that keys
+            # native outputs on that C environment too (passthru.keysCgoOutputs)
+            # makes cgo builds safe to share, except for C inputs elsewhere in
+            # the source tree, which neither Go nor ec keys on.
+            # cgo-cache-check.sh refuses those; `dontCacheCgo = true` opts out.
+            ekacacheSock=''${EKACACHE_SOCK-${ekacache.socket}}
+            if [[ -z ''${GOCACHEPROG:-} && -n $ekacacheSock && -e $ekacacheSock ]]; then
+              ekacacheShare=
+              if [[ ''${CGO_ENABLED:-1} == 0 ]]; then
+                ekacacheShare=1
+            ${lib.optionalString (ekacache.keysCgoOutputs or false) ''
+              elif [[ -z ''${dontCacheCgo:-} ]]; then
+                source ${./cgo-cache-check.sh}
+                if ekacacheWhy=$(goCgoCacheSafe); then
+                  ekacacheShare=1
+                  echo "buildGoModule: cgo build shares Go's cache through ekacache"
+                else
+                  echo "buildGoModule: cgo build does not share Go's cache: $ekacacheWhy"
+                fi
+            ''}
+              fi
+              if [[ -n $ekacacheShare ]]; then
                 export GOCACHEPROG=${ekacache}/libexec/ekacache/gocacheprog
                 # Run the tests instead of replaying cached `go test` results.
                 export GOFLAGS="$GOFLAGS -count=1"
