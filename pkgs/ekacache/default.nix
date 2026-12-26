@@ -30,13 +30,13 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ekacache";
-  version = "0.2.0-unstable-2026-12-18";
+  version = "0.2.0-unstable-2026-12-25";
 
   src = fetchFromGitHub {
     owner = "ekala-project";
     repo = "ekacache";
-    rev = "9cdde51f02ed79b4c1145125c90c1a73c956e5b1";
-    hash = "sha256-iK/i+UI8kRAVuFYmp08iS2VpfDk6lOj/QAE6vQELueM=";
+    rev = "efc3ae43643117e345dcd3a5008800797c20f40a";
+    hash = "sha256-qa9gVW7gAv3QIjQdP4kS2lnKIjkmFaVIByUA4wSQT58=";
   };
 
   cargoHash = "sha256-yVSR0fyxKnkjqlweNGXXAbsHLQXY8jym8WtRwl2F1W4=";
@@ -74,6 +74,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     # ec talks to ecd over this socket; it is the in-sandbox path builds see
     # once the host maps /nix/var/nix/ekacache into the sandbox.
     socket = "${dirOf builtins.storeDir}/var/nix/ekacache/socket";
+    # ec gocacheprog keys cgo outputs on the C environment (ekacache Q-GO-9),
+    # so buildGoModule may share cgo builds whose C inputs it can account for.
+    keysCgoOutputs = true;
     tests = callPackage ./tests.nix { ekacache = finalAttrs.finalPackage; };
   };
 
