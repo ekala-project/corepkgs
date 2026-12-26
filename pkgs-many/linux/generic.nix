@@ -87,6 +87,8 @@ kernel.overrideAttrs (oldAttrs: {
     // specialtyKernels
     // {
       pkgs = kernelPackages;
+      # Also exposed as a set, so CI can enumerate them (ci/packages.nix).
+      inherit specialtyKernels;
       inherit variantArgs;
       makeInitrd = callPackage ./makeInitrd;
       makeModulesClosure = callPackage ./makeModulesClosure;
