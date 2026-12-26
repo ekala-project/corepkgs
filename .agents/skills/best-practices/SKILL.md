@@ -75,6 +75,7 @@ When using `buildGoModule`:
 - Use `finalAttrs` pattern — flag `rec {` as "prefer finalAttrs"
 - Do **not** set `__structuredAttrs = true` — it is the default
 - Do **not** set `doCheck = false` or `doInstallCheck = false` — they are defaults
+- Do **not** call `runHook pre<Phase>` / `runHook post<Phase>` for standard phases (`preBuild`, `postInstall`, `preCheck`, ...) — stdenv runs them automatically, so manual calls run the hooks twice. Custom hook names are fine.
 - Do **not** set `meta.maintainers` or `meta.teams`
 - Avoid `placeholder` if possible — prefer shell output references for better content-addressed derivation support. E.g. `"PREFIX=${placeholder "out"}"` → `"PREFIX=$(out)"`
 
