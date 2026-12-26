@@ -1,10 +1,13 @@
 # Enumerates every package in the repository: each top-level attribute, plus
 # every variant of each `pkgs-many` package, plus every derivation reachable
 # through attribute sets marked with `recurseIntoAttrs` (i.e. those that set
-# `recurseForDerivations = true`).
+# `recurseForDerivations = true`), plus the specialty linux kernels
+# (`linux.zen`, `linux.hardened`, ...) and the default kernel's module set
+# (`linux.pkgs`).
 #
 # `targets` also includes every package in each variant's own package set
-# (`lua.v5_1.pkgs`, `python3.v3_12.pkgs`, ...); `buildable` does not.
+# (`lua.v5_1.pkgs`, `python3.v3_12.pkgs`, ...) and in each specialty kernel's
+# module set (`linux.zen.pkgs`, ...); `buildable` does not.
 #
 # Variants live one level down (`cmake.v4`), so enumerating attribute names
 # alone reaches only the default one. Their names come from the `variants`
@@ -193,8 +196,9 @@ let
   ) manyVariantNames;
 
   # Packages in variant package sets that are known to fail evaluation, keyed
-  # by `<package>` (every variant) or `<package>.<variant>`. Each entry is a
-  # real bug: drop it in the PR that fixes it.
+  # by `<package>` (every variant) or `<package>.<variant>`. The `linux` entries
+  # also apply to `linux.pkgs` and to every specialty kernel's module set. Each
+  # entry is a real bug: drop it in the PR that fixes it.
   brokenVariantPackages = {
     linux = [
       # Missing dependencies, not packaged in corepkgs.
@@ -214,6 +218,19 @@ let
     ];
   };
 
+  # Collect the package set `package` carries as `package.pkgs`, if any, minus
+  # the packages in `broken`. `package` arrives unforced, so a lookup that
+  # throws is caught here too.
+  packageSetPairs =
+    prefix: package: broken:
+    let
+      set = builtins.tryEval (package.pkgs or null);
+    in
+    if set.success && builtins.isAttrs set.value then
+      collectRecursive "${prefix}.pkgs" (builtins.removeAttrs set.value broken)
+    else
+      [ ];
+
   # Many variants carry their own package set (`python3.v3_12.pkgs`,
   # `lua.v5_1.pkgs`, `perl.v5_40.pkgs`, ...). Only the default variant's set is
   # reachable from the top level, and not as a set marked `recurseIntoAttrs`, so
@@ -226,22 +243,33 @@ let
     in
     lib.concatMap (
       vname:
-      let
-        set = builtins.tryEval (variants.${vname}.pkgs or null);
-        broken = brokenVariantPackages.${name} or [ ] ++ brokenVariantPackages."${name}.${vname}" or [ ];
-      in
-      if set.success && builtins.isAttrs set.value then
-        collectRecursive "${name}.${vname}.pkgs" (builtins.removeAttrs set.value broken)
-      else
-        [ ]
+      packageSetPairs "${name}.${vname}" variants.${vname} (
+        brokenVariantPackages.${name} or [ ] ++ brokenVariantPackages."${name}.${vname}" or [ ]
+      )
     ) (builtins.attrNames variants)
   ) manyVariantNames;
 
-  allPairs = topLevel ++ variantPairs;
+  # `linux` is itself a derivation, the default kernel, so `topLevel` stops
+  # there and never reaches what it carries: the specialty kernels
+  # (`linux.zen`, `linux.hardened`, `linux.rt_6_12`, `linux.rpi4`, ...) and the
+  # module set built against the default kernel (`linux.pkgs`).
+  #
+  # Both are built, like the mainline kernels (`linux.v6_12`) and the package
+  # sets exposed at the top level (`python313Packages`). Each specialty kernel
+  # also carries its own module set, which is evaluated but not built, like the
+  # variant package sets.
+  brokenLinuxPackages = brokenVariantPackages.linux;
+  linuxKernelPairs = collectRecursive "linux" pkgs.linux.specialtyKernels;
+  linuxPkgsPairs = packageSetPairs "linux" pkgs.linux brokenLinuxPackages;
+  linuxKernelSetPairs = lib.concatMap (
+    pair: packageSetPairs pair.name pair.value brokenLinuxPackages
+  ) linuxKernelPairs;
+
+  allPairs = topLevel ++ variantPairs ++ linuxKernelPairs ++ linuxPkgsPairs;
 
   # Variant package sets are evaluated but not built: building every package
   # against every interpreter and kernel would multiply the CI build load.
-  targets = map (pair: pair.value) (allPairs ++ variantSetPairs);
+  targets = map (pair: pair.value) (allPairs ++ variantSetPairs ++ linuxKernelSetPairs);
 in
 {
   inherit probe targets;
