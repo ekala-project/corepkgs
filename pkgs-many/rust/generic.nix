@@ -17,6 +17,10 @@
   selectRustPackage,
   rustcPatches ? [ ],
   enableRustcDev ? true,
+  # Major version of the LLVM rustc links against. It must be one that this
+  # rustc release supports (see the comment at the top of this file), not
+  # whatever the default `llvm` currently is.
+  llvmMajor ? "22",
   mkVariantPassthru,
   packageAtLeast,
   packageOlder,
@@ -36,16 +40,18 @@
   pkgsHostTarget,
   pkgsTargetTarget,
   makeRustPlatform,
-  llvmPackages,
   llvm,
   wrapCCWith,
   overrideCC,
 }@args:
 
 let
+  llvmPackagesFor = pkgSet: pkgSet."llvmPackages_${llvmMajor}";
+  llvmPackages = llvmPackagesFor pkgsHostTarget;
+
   llvmSharedFor =
     pkgSet:
-    pkgSet.llvmPackages.libllvm.override (
+    (llvmPackagesFor pkgSet).libllvm.override (
       {
         enableSharedLibraries = true;
       }
@@ -53,7 +59,7 @@ let
         # Force LLVM to compile using clang + LLVM libs when targeting pkgsLLVM
         stdenv = pkgSet.stdenv.override {
           allowedRequisites = null;
-          cc = pkgSet.pkgsBuildHost.llvmPackages.clangUseLLVM;
+          cc = (llvmPackagesFor pkgSet.pkgsBuildHost).clangUseLLVM;
         };
       }
     );
