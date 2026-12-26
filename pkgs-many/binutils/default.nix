@@ -5,7 +5,7 @@
   stdenvNoCC,
   noSysDirs,
   wrap ? true,
-  variant ? if stdenvNoCC.targetPlatform.isDarwin then "darwin" else "v2_46",
+  variant ? if stdenvNoCC.targetPlatform.isDarwin then "darwin" else "v2_47",
 }:
 mkManyVariants {
   variants = ./variants.nix;
