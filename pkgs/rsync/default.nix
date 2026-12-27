@@ -1,7 +1,9 @@
 {
   lib,
   stdenv,
-  fetchpatch,
+  python3,
+  bashNonInteractive,
+  libidn,
   fetchurl,
   updateAutotoolsGnuConfigScriptsHook,
   perl,
@@ -23,30 +25,27 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "rsync";
-  version = "3.4.1";
+  version = "3.5.2";
 
   src = fetchurl {
     # signed with key 9FEF 112D CE19 A0DC 7E88  2CB8 1BB2 4997 A853 5F6F
     url = "mirror://samba/rsync/src/rsync-${finalAttrs.version}.tar.gz";
-    hash = "sha256-KSS8s6Hti1UfwQH3QLnw/gogKxFQJ2R89phQ1l/YjFI=";
+    hash = "sha256-oQ1ZGCUlHgcPdMmN89qtGV3vTtgbSi3hYWkCauoz9sg=";
   };
 
-  patches = [
-    # See: <https://github.com/RsyncProject/rsync/pull/790>
-    ./fix-tests-in-darwin-sandbox.patch
-    # fix compilation with gcc15
-    (fetchpatch {
-      url = "https://github.com/RsyncProject/rsync/commit/a4b926dcdce96b0f2cc0dc7744e95747b233500a.patch";
-      hash = "sha256-UiEQJ+p2gtIDYNJqnxx4qKgItKIZzCpkHnvsgoxBmSE=";
-    })
-  ];
+  preBuild = ''
+    patchShebangs ./runtests.py ./support/rrsync
+  '';
 
   nativeBuildInputs = [
     updateAutotoolsGnuConfigScriptsHook
     perl
+    python3
   ];
 
   buildInputs = [
+    bashNonInteractive
+    libidn.v2
     libiconv
     zlib
     popt
