@@ -19,14 +19,14 @@ let
     }:
     stdenv.mkDerivation (finalAttrs: {
       inherit pname;
-      version = "3.50.4";
+      version = "3.54.0";
 
       # nixpkgs-update: no auto update
       src =
         assert finalAttrs.version == sqlite.version;
         fetchurl {
-          url = "https://sqlite.org/2025/sqlite-src-${archiveVersion finalAttrs.version}.zip";
-          hash = "sha256-t7TcBg82BTkC+2WzRLu+1ZLmSyKRomrAb+d+7Al4UOk=";
+          url = "https://sqlite.org/2026/sqlite-src-${archiveVersion finalAttrs.version}.zip";
+          hash = "sha256-iEdlmCHgxRFr0UqUZEyCupMrLZoFrIGvLjSvgUqtfFg=";
         };
 
       nativeBuildInputs = [ unzip ];

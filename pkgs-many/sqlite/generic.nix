@@ -39,11 +39,11 @@ stdenv.mkDerivation (finalAttrs: {
   # nixpkgs-update: no auto update
   # NB! Make sure to update ./tools.nix src (in the same directory).
   src = fetchurl {
-    url = "https://sqlite.org/2025/sqlite-autoconf-${archiveVersion finalAttrs.version}.tar.gz";
+    url = "https://sqlite.org/2026/sqlite-autoconf-${archiveVersion finalAttrs.version}.tar.gz";
     hash = src-hash;
   };
   docsrc = fetchurl {
-    url = "https://sqlite.org/2025/sqlite-doc-${archiveVersion finalAttrs.version}.zip";
+    url = "https://sqlite.org/2026/sqlite-doc-${archiveVersion finalAttrs.version}.zip";
     hash = docs-hash;
   };
 

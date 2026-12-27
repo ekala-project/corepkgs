@@ -1,8 +1,8 @@
 {
   default = {
-    version = "3.50.4";
-    src-hash = "sha256-o9tYehuS7l3awvZrPttBsm+chnJ1eC1Gw6CIl31qWxg=";
-    docs-hash = "sha256-+KA89GFQAxDHp4XJ1vhhIayUZWAZgs3Kxt4MWYfb/C8=";
+    version = "3.54.0";
+    src-hash = "sha256-E07AgC3aV5WBbiXSWHLSCzEss5c0OMSbMLxAt3Beqe0=";
+    docs-hash = "sha256-oXlaxb9JHz57W07OBBDuO04EgPaod7wnzSEnxZH+J74=";
     interactive = false;
   };
 
