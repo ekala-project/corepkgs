@@ -68,6 +68,9 @@ buildPythonPackage (finalAttrs: {
 
       __darwinAllowLocalNetworking = true;
 
+      # Tests install build requirements from PyPI
+      disabledTestMarks = [ "network" ];
+
       disabledTests = [
         # Tests often fail with StopIteration
         "test_isolat"

@@ -10,6 +10,7 @@
   fetchurl,
   python3,
   python312,
+  python314,
   which,
   icu,
   libuv,
@@ -28,7 +29,14 @@ let
   majorVersion = lib.versions.major version;
   minorVersion = lib.versions.majorMinor version;
   # Node.js versions before 22.3 require Python 3.12 or older.
-  python = if (lib.versionAtLeast version "22.3") then python3 else python312;
+  # Node.js 22.x configure rejects Python 3.15.
+  python =
+    if lib.versionOlder version "22.3" then
+      python312
+    else if lib.versionOlder version "23" then
+      python314
+    else
+      python3;
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "nodejs";

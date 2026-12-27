@@ -101,7 +101,7 @@ buildPythonPackage (finalAttrs: {
   # when testing reduce optimisation level to reduce build time by 20%
   env.MYPYC_OPT_LEVEL = 1;
 
-  # mypyc's lib-rt uses _PyObject_GetAttrId, deprecated in Python 3.15
+  # mypyc's lib-rt uses CPython internal _PyObject_GetAttrId, deprecated in Python 3.15
   env.NIX_CFLAGS_COMPILE = "-Wno-error=deprecated-declarations";
 
   pythonImportsCheck = [
