@@ -21,7 +21,7 @@ stdenv.mkDerivation {
 
     mkdir -p $out/lib/firmware/vsc
     cp --no-preserve=mode --recursive ./firmware/* $out/lib/firmware/vsc/
-    install -D ./LICENSE $out/share/doc
+    install -Dm644 ./LICENSE -t $out/share/doc/ivsc-firmware
 
     mkdir -p $out/lib/firmware/vsc/soc_a1_prod
     # According to Intel's documentation for prod platform the a1_prod postfix is needed

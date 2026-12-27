@@ -56,23 +56,19 @@ let
       dontConfigure = true;
 
       buildPhase = ''
-        runHook preBuild
         export BUN_INSTALL_CACHE_DIR=$(mktemp -d)
         bun install \
           --frozen-lockfile \
           --ignore-scripts \
           --no-progress \
           ${lib.concatStringsSep " \\\n      " bunInstallFlags}
-        runHook postBuild
       '';
 
       installPhase = ''
-        runHook preInstall
         mkdir -p $out
         cp -r node_modules $out/node_modules
         cp package.json $out/
         [ -f bun.lock ] && cp bun.lock $out/ || true
-        runHook postInstall
       '';
 
       dontFixup = true;
@@ -103,11 +99,9 @@ bunStdenv.mkDerivation (
             "cp -r ${node_modules}/node_modules .";
       in
       ''
-        runHook preBuild
         ${copyCmd}
         chmod -R u+w .
         ${lib.optionalString (bunBuildCommand != null) bunBuildCommand}
-        runHook postBuild
       '';
 
     passthru = passthru // {

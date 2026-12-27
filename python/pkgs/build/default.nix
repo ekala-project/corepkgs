@@ -83,6 +83,10 @@ buildPythonPackage (finalAttrs: {
         # Tests require network access to run pip install
         "test_verbose_output"
         "test_requirement_installation"
+        "test_pythonpath_does_not_interfere_with_outer_pip"
+        "test_main_sdist_input_end_to_end"
+        "test_logging_output"
+        "test_verbose_logging_output"
       ]
       ++ lib.optionals stdenv.hostPlatform.isDarwin [
         # Expects Apple's Python and its quirks

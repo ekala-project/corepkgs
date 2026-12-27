@@ -1216,6 +1216,8 @@ final: prev: with final; {
 
   docutils = with python3Packages; toPythonApplication docutils;
 
+  remarshal = with python3Packages; toPythonApplication remarshal;
+
   opensshPackages = lib.dontRecurseIntoAttrs (callPackage ./pkgs/openssh { });
   openssh = opensshPackages.openssh.override {
     etcDir = "/etc/ssh";
