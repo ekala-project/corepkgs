@@ -17,8 +17,6 @@ stdenv.mkDerivation {
   dontConfigure = true;
   dontBuild = true;
 
-  inherit (rsync) patches;
-
   postPatch = ''
     substituteInPlace support/rrsync --replace /usr/bin/rsync ${rsync}/bin/rsync
   '';
