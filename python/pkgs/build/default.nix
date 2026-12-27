@@ -21,14 +21,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "build";
-  version = "1.3.0";
+  version = "1.6.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "pypa";
     repo = "build";
     tag = finalAttrs.version;
-    hash = "sha256-w2YKQzni8e6rpnQJH2J0bHzRigjWOlWiI8Po5d3ZqS8=";
+    hash = "sha256-gzNjBVxt2x1qeNyPfJ+thp33/AYyyxAri+Pcd+UVow4=";
   };
 
   build-system = [ flit-core ];
@@ -80,6 +80,10 @@ buildPythonPackage (finalAttrs: {
         # Tests require network access to run pip install
         "test_verbose_output"
         "test_requirement_installation"
+        "test_pythonpath_does_not_interfere_with_outer_pip"
+        "test_main_sdist_input_end_to_end"
+        "test_logging_output"
+        "test_verbose_logging_output"
       ]
       ++ lib.optionals stdenv.hostPlatform.isDarwin [
         # Expects Apple's Python and its quirks
