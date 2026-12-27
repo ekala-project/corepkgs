@@ -12,7 +12,7 @@ stdenv.mkDerivation (finalAttrs: {
   version = "710";
 
   src = fetchurl {
-    url = "https://www.greenwoodsoftware.com/less/less-${finalAttrs.version}.tar.gz";
+    url = "mirror://gnu/less/less-${finalAttrs.version}.tar.gz";
     hash = "sha256-0QCPt43K4TI92rZkvLNSph8CKxsTG9gBhUjgIdl17Ho=";
   };
 
