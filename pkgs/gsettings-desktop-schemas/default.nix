@@ -15,11 +15,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "gsettings-desktop-schemas";
-  version = "50.1";
+  version = "51.0";
 
   src = fetchurl {
     url = "mirror://gnome/sources/gsettings-desktop-schemas/${lib.versions.major finalAttrs.version}/gsettings-desktop-schemas-${finalAttrs.version}.tar.xz";
-    hash = "sha256-CiqiUIJnJYXRb82rYcew4z8DX7h0dlBceU8pVlr6SFs=";
+    hash = "sha256-HiQZpfIdJsMksorhwA4p6Rdei1lv/zhaBMIXKzZlIiY=";
   };
 
   depsBuildBuild = [ pkg-config ];
