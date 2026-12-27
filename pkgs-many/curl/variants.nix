@@ -41,6 +41,17 @@
     brotliSupport = true;
   };
 
+  v8_23 = {
+    version = "8.23.0";
+    hash = "sha256-ja3X0lNqMU+YKtBaZRtxP0Jr99Aswsds/7l5byIY5sU=";
+    idnSupport = true;
+    pslSupport = true;
+    zstdSupport = true;
+    http3Support = true;
+    c-aresSupport = true;
+    brotliSupport = true;
+  };
+
   full = { };
 
   gnutls = {
