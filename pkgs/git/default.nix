@@ -182,6 +182,7 @@ stdenv.mkDerivation (finalAttrs: {
   makeFlags = [
     "prefix=\${out}"
     "ZLIB_NG=1"
+    "NO_RUST=YesPlease"
   ]
   # Git does not allow setting a shell separately for building and run-time.
   # Therefore lets leave it at the default /bin/sh when cross-compiling
