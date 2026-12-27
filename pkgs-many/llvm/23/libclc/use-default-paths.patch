@@ -1,0 +1,11 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -59,7 +59,7 @@
+   include(AddLLVM)
+ 
+   foreach( tool IN ITEMS llvm-link opt )
+-    find_program( LLVM_TOOL_${tool} ${tool} PATHS ${LLVM_TOOLS_BINARY_DIR} NO_DEFAULT_PATH )
++    find_program( LLVM_TOOL_${tool} ${tool} PATHS ${LLVM_TOOLS_BINARY_DIR} )
+     set( ${tool}_exe ${LLVM_TOOL_${tool}} )
+     set( ${tool}_target )
+   endforeach()
