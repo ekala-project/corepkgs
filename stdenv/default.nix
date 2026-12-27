@@ -68,7 +68,7 @@ let
     stdenv = vanillaPackages.stdenvAdapters.withEkacache vanillaPackages.ekacache vanillaPackages.stdenv;
   };
 
-  nativeStages = bootStages ++ lib.optional (config.ekacache.enable or false) ekacacheStage;
+  nativeStages = bootStages ++ lib.optional (config.ekacache.enable or true) ekacacheStage;
 
   stagesCross = import ./cross {
     inherit
