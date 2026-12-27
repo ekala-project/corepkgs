@@ -65,11 +65,8 @@ stdenv.mkDerivation (finalAttrs: {
 
     # See discussion in https://github.com/NixOS/nixpkgs/pull/16966
     ./dont_create_privsep_path.patch
-
-    # See discussion in https://github.com/NixOS/nixpkgs/issues/453782 and
-    # https://github.com/openssh/openssh-portable/pull/602
-    ./fix_pkcs11_tests.patch
   ]
+  ++ lib.optional (lib.versionOlder version "10.6") ./fix_pkcs11_tests.patch
   ++ extraPatches;
 
   postPatch =
