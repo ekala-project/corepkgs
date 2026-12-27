@@ -451,6 +451,8 @@ final: prev: with final; {
       };
     }
   );
+  # odin supports LLVM <= 22 (uses LLVMBr, removed from the LLVM 23 C API)
+  odin = callPackage ./pkgs/odin { llvmPackages = llvmPackages_22; };
   mesa_i686 = pkgsi686Linux.mesa;
   libgbm = callPackage ./pkgs/mesa/gbm.nix { };
   mesa-gl-headers = callPackage ./pkgs/mesa/headers.nix { };
