@@ -20,6 +20,11 @@
     src-hash = "sha256-wJ3c8VVo/tK84K7bKYs/UWcln4mSO+tf/w5NLNjKhiI=";
   };
 
+  v9 = {
+    version = "9.0.2";
+    src-hash = "sha256-/c6cVfMSF6JJxCuJs58bxBlmBXDJ+jbnC4pELB97Qb0=";
+  };
+
   # Build-type variants
   small.ffmpegVariant = "small";
   headless.ffmpegVariant = "headless";
