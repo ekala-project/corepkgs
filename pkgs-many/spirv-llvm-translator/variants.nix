@@ -24,4 +24,9 @@
     llvmMajor = "22";
     hash = "sha256-Z6H5arurkYC2CuB+13Btjgc5D1TnYSPKbdKrCXzuIVY=";
   };
+  v23 = {
+    version = "23.1.4";
+    llvmMajor = "23";
+    hash = "sha256-+14tb2gSNOs4H07tGG+J5Xg3zkq/pJYLKIlWhBKiMT4=";
+  };
 }
