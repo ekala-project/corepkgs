@@ -109,17 +109,18 @@
   ];
   "libclc/use-default-paths.patch" = [
     {
+      after = "23";
+      path = ../23;
+    }
+    {
       after = "20";
+      before = "23";
       path = ../20;
     }
     {
       after = "19";
       before = "20";
       path = ../19;
-    }
-    {
-      after = "20";
-      path = ../20;
     }
   ];
   "libclc/gnu-install-dirs.patch" = [

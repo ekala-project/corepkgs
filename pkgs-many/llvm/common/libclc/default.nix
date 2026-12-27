@@ -27,6 +27,10 @@ let
     mkdir -p "$out"/bin
     ln -s "${lib.getExe' buildLlvmPackages.clang.cc "clang"}" "$out"/bin
   '';
+
+  # LLVM 23 builds libclc for a single target per configure, taken from
+  # LLVM_DEFAULT_TARGET_TRIPLE, so configure, build and install each one.
+  perTarget = lib.versionAtLeast release_version "23";
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "libclc";
@@ -45,16 +49,18 @@ stdenv.mkDerivation (finalAttrs: {
     "dev"
   ];
 
-  patches = [
-    (getVersionFile "libclc/gnu-install-dirs.patch")
-  ]
-  # LLVM 19 changes how host tools are looked up.
-  # Need to remove NO_DEFAULT_PATH and the PATHS arguments for find_program
-  # so CMake can actually find the tools in nativeBuildInputs.
-  # https://github.com/llvm/llvm-project/pull/105969
-  ++ lib.optional (lib.versionAtLeast release_version "19") (
-    getVersionFile "libclc/use-default-paths.patch"
-  );
+  patches =
+    # LLVM 23 no longer installs libclc.pc
+    lib.optional (lib.versionOlder release_version "23") (
+      getVersionFile "libclc/gnu-install-dirs.patch"
+    )
+    # LLVM 19 changes how host tools are looked up.
+    # Need to remove NO_DEFAULT_PATH and the PATHS arguments for find_program
+    # so CMake can actually find the tools in nativeBuildInputs.
+    # https://github.com/llvm/llvm-project/pull/105969
+    ++ lib.optional (lib.versionAtLeast release_version "19") (
+      getVersionFile "libclc/use-default-paths.patch"
+    );
 
   # cmake expects all required binaries to be in the same place, so it will not be able to find clang without the patch
   postPatch =
@@ -99,9 +105,60 @@ stdenv.mkDerivation (finalAttrs: {
   ];
   buildInputs = [ llvm ];
 
-  postInstall = lib.optionalString (lib.versionOlder release_version "22") ''
-    install -Dt $dev/bin prepare_builtins
+  # LLVM 23 compiles sources as a CLC language that defaults to CMAKE_C_COMPILER
+  cmakeEntries = lib.optionalAttrs perTarget {
+    CMAKE_CLC_COMPILER = "${clang-only}/bin/clang";
+  };
+
+  ${if perTarget then "libclcTargets" else null} = [
+    "amdgcn-amd-amdhsa"
+    "nvptx64-nvidia-cuda"
+    "spirv32-unknown-unknown"
+    "spirv64-unknown-unknown"
+  ];
+
+  ${if perTarget then "configurePhase" else null} = ''
+    for target in "''${libclcTargets[@]}"; do
+      (
+        cmakeBuildDir="build-$target"
+        cmakeFlags+=("-GNinja" "-DLLVM_DEFAULT_TARGET_TRIPLE=$target")
+        cmakeConfigurePhase
+      )
+    done
   '';
+
+  ${if perTarget then "buildPhase" else null} = ''
+    for target in "''${libclcTargets[@]}"; do
+      (cd "build-$target" && ninjaBuildPhase)
+    done
+  '';
+
+  ${if perTarget then "installPhase" else null} = ''
+    for target in "''${libclcTargets[@]}"; do
+      (cd "build-$target" && ninjaInstallPhase)
+    done
+  '';
+
+  postInstall =
+    lib.optionalString (lib.versionOlder release_version "22") ''
+      install -Dt $dev/bin prepare_builtins
+    ''
+    # Keep the pre-LLVM 23 interface that mesa consumes: SPIR-V builtins named
+    # <triple>.spv in share/clc, found through libclc.pc's libexecdir.
+    + lib.optionalString perTarget ''
+      ln -s spirv32-unknown-unknown/libclc.spv $out/share/clc/spirv-mesa3d-.spv
+      ln -s spirv64-unknown-unknown/libclc.spv $out/share/clc/spirv64-mesa3d-.spv
+
+      mkdir -p $dev/share/pkgconfig
+      cat > $dev/share/pkgconfig/libclc.pc <<EOF
+      libexecdir=$out/share/clc
+
+      Name: libclc
+      Description: Library requirements of the OpenCL C programming language
+      Version: ${version}
+      Libs: -L\''${libexecdir}
+      EOF
+    '';
 
   passthru.ekapkgs-update.skip = true;
 
