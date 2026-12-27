@@ -107,7 +107,6 @@
     "wayland"
   ],
   vulkanLayers ? [
-    "anti-lag"
     "device-select"
     "intel-nullhw"
     "overlay"
@@ -144,6 +143,16 @@ let
 
   needNativeCLC = !stdenv.buildPlatform.canExecute stdenv.hostPlatform;
 
+  # Pinned by subprojects/venus-protocol.wrap (a git wrap, which meson cannot
+  # fetch in the sandbox); needed by the virtio Vulkan driver.
+  venus-protocol = fetchFromGitLab {
+    domain = "gitlab.freedesktop.org";
+    owner = "virgl";
+    repo = "venus-protocol";
+    tag = "v1.1.3";
+    hash = "sha256-epSb26uLAbHYBDr+ju6rzFu4ozD/LUpRuou6hA/BFRM=";
+  };
+
   common = import ./common.nix { inherit lib fetchFromGitLab; };
 in
 stdenv.mkDerivation {
@@ -160,6 +169,8 @@ stdenv.mkDerivation {
 
   postPatch = ''
     patchShebangs .
+
+    cp -r --no-preserve=mode ${venus-protocol} subprojects/venus-protocol-1.1.3
 
     for header in ${toString mesa-gl-headers.headers}; do
       if ! diff -q $header ${mesa-gl-headers}/$header; then

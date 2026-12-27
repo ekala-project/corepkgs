@@ -440,6 +440,17 @@ final: prev: with final; {
   libdbusmenu-gtk3 = libdbusmenu.gtk3;
   libglut = freeglut;
   libva-minimal = libva.minimal;
+  # i686 LLVM 23 does not build: GCC runs out of 32-bit address space on
+  # RISCVInstructionSelector.cpp. Keep 32-bit mesa on LLVM 22.
+  mesa = callPackage ./pkgs/mesa (
+    lib.optionalAttrs stdenv.hostPlatform.is32bit {
+      llvmPackages = llvmPackages_22;
+      spirv-llvm-translator = spirv-llvm-translator.variants.v22;
+      rust-bindgen = rust-bindgen.override {
+        rust-bindgen-unwrapped = rust-bindgen-unwrapped.override { inherit (llvmPackages_22) clang; };
+      };
+    }
+  );
   mesa_i686 = pkgsi686Linux.mesa;
   libgbm = callPackage ./pkgs/mesa/gbm.nix { };
   mesa-gl-headers = callPackage ./pkgs/mesa/headers.nix { };

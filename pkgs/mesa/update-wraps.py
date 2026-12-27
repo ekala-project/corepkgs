@@ -16,7 +16,6 @@ def to_sri(hash: str):
 def main(dir: str):
     result = []
     for file in (pathlib.Path(dir) / "subprojects").glob("*.wrap"):
-        name = file.stem
         parser = configparser.ConfigParser()
         _ = parser.read(file)
         sections = parser.sections()
@@ -28,9 +27,13 @@ def main(dir: str):
             continue
 
         parsed = urllib.parse.urlparse(url)
+        # crates.io/api/v1/crates/<name>/<version>/download or
+        # static.crates.io/crates/<name>/<version>/download.
+        # Wrap files may be named differently from the crate (e.g. syn-2-rs).
         path = parsed.path.split("/")
-        assert path[4] == name
-        version = path[5]
+        i = path.index("crates")
+        name, version = path[i + 1], path[i + 2]
+        assert parser.get("wrap-file", "source_filename") == f"{name}-{version}.tar.gz"
 
         hash = to_sri(parser.get("wrap-file", "source_hash"))
 
