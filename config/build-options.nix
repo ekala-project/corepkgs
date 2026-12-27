@@ -89,16 +89,19 @@ in
     };
 
     ekacache.enable = mkMassRebuild {
-      feature = "cache C, C++, Rust and cgo-free Go compilation through ekacache (`ec`)";
+      feature = "cache C, C++, Rust and Go compilation through ekacache (`ec`)";
+      default = true;
       description = ''
-        Whether to cache C, C++, Rust and cgo-free Go compilation through
-        ekacache (`ec`) while building nixpkgs packages. The final stdenv's
-        compilers, the compilers wrapped in that package set, and
-        buildGoModule's GOCACHEPROG go through `ec`, which talks to an `ecd`
-        daemon on `/nix/var/nix/ekacache/socket`. The host has to run `ecd`
-        and expose that directory to builds with
+        Whether to cache C, C++, Rust and Go compilation through ekacache
+        (`ec`) while building nixpkgs packages. The final stdenv's compilers,
+        the compilers wrapped in that package set, and buildGoModule's
+        GOCACHEPROG go through `ec`, which talks to an `ecd` daemon on
+        `/nix/var/nix/ekacache/socket`. cgo builds only share Go's cache
+        when their C inputs can be keyed. The host has to run `ecd` and
+        expose that directory to builds with
         `extra-sandbox-paths = /nix/var/nix/ekacache`; without a reachable
-        `ecd`, builds run uncached.
+        `ecd`, builds run uncached but otherwise unchanged.
+        Enabled by default; set to false to drop the extra stdenv stage.
       '';
     };
 
