@@ -27,6 +27,13 @@ in
       # as SUID-root program. OpenSSH defaults to referencing it from libexec, which
       # cannot be made SUID in Nix.
       ./ssh-keysign-8.5.patch
+
+      # Fix the build with --without-openssl (linkOpenssl = false) in 10.6p2.
+      (fetchpatch {
+        name = "openssh-auth-passwd-include-stdlib.patch";
+        url = "https://github.com/openssh/openssh-portable/commit/102bee7f3a873b39784c909ba238c90b0b4c395f.patch";
+        hash = "sha256-78EBwPsR5NREMGQYvfFLBeW6p4AyrnMs8rEGwdiTt0g=";
+      })
     ];
   };
 
