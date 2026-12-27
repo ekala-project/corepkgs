@@ -10,6 +10,7 @@
   fontconfig,
   freetype,
   glib,
+  harfbuzz,
   lcms2,
   libjpeg,
   libtiff,
@@ -65,6 +66,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   buildInputs = [
     boost
+    harfbuzz
   ];
 
   # TODO: reduce propagation to necessary libs
