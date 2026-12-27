@@ -52,7 +52,7 @@
   withBzlib ? withHeadlessDeps,
   withCaca ? withFullDeps, # Textual display (ASCII art)
   withCdio ? withFullDeps && withGPL, # Audio CD grabbing
-  withCelt ? withFullDeps, # CELT decoder
+  withCelt ? withFullDeps && packageOlder "9", # CELT decoder
   withChromaprint ? withFullDeps && chromaprint != null, # Audio fingerprinting
   withCodec2 ? withFullDeps && codec2 != null, # codec2 en/decoding
   withCuda ? withFullDeps && withNvcodec,
@@ -126,7 +126,8 @@
   withRubberband ? withFullDeps && withGPL && !stdenv.hostPlatform.isFreeBSD, # Rubberband filter
   withSamba ? withFullDeps && !stdenv.hostPlatform.isDarwin && withGPLv3, # Samba protocol
   withSdl2 ? withSmallDeps && sdl2-compat != null,
-  withShaderc ? withFullDeps && !stdenv.hostPlatform.isDarwin && packageAtLeast "5.0",
+  withShaderc ?
+    withFullDeps && !stdenv.hostPlatform.isDarwin && packageAtLeast "5.0" && packageOlder "9",
   withShine ? withFullDeps, # Fixed-point MP3 encoding
   withSnappy ? withFullDeps, # Snappy compression, needed for hap encoding
   withSoxr ? withHeadlessDeps && soxr != null, # Resampling via soxr
@@ -511,7 +512,7 @@ stdenv.mkDerivation (
           hash = "sha256-2NVkIhQVS1UQJVYuDdeH+ZvWYKVbtwW9Myu5gx7JnbA=";
         })
       ]
-      ++ optionals (packageAtLeast "8") [
+      ++ optionals (packageAtLeast "8" && packageOlder "9") [
         (fetchpatch2 {
           name = "vulkan-headers-1.4.370-compat.patch";
           url = "https://github.com/FFmpeg/FFmpeg/commit/8538c65284488a4d6fb16e1a2f1624269b98e7bc.patch";
@@ -622,7 +623,11 @@ stdenv.mkDerivation (
       (enableFeature withBzlib "bzlib")
       (enableFeature withCaca "libcaca")
       (enableFeature withCdio "libcdio")
+    ]
+    ++ optionals (packageOlder "9") [
       (enableFeature withCelt "libcelt")
+    ]
+    ++ [
       (enableFeature withChromaprint "chromaprint")
       (enableFeature withCodec2 "libcodec2")
       (enableFeature withCuda "cuda")
@@ -721,7 +726,7 @@ stdenv.mkDerivation (
       (enableFeature withSamba "libsmbclient")
       (enableFeature withSdl2 "sdl2")
     ]
-    ++ optionals (packageAtLeast "5.0") [
+    ++ optionals (packageAtLeast "5.0" && packageOlder "9") [
       (enableFeature withShaderc "libshaderc")
     ]
     ++ [
