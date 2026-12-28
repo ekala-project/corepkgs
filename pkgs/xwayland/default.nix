@@ -1,7 +1,7 @@
 {
   lib,
   stdenv,
-  fetchFromGitLab,
+  fetchurl,
   bash,
   dri-pkgconfig-stub,
   font-util,
@@ -50,14 +50,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "xwayland";
-  version = "24.1.13";
+  version = "24.1.15";
 
-  src = fetchFromGitLab {
-    domain = "gitlab.freedesktop.org";
-    owner = "xorg";
-    repo = "xserver";
-    tag = "xwayland-${finalAttrs.version}";
-    hash = "sha256-sxCifKzdkZDhiUB0C2a/CGtj9kn87IhUkIj3asc7l50=";
+  src = fetchurl {
+    url = "mirror://xorg/individual/xserver/xwayland-${finalAttrs.version}.tar.xz";
+    hash = "sha256-cxG0vNoiz8GcuZaA6xw1z8HqiFmBMQY58EKf4pSMEi4=";
   };
 
   postPatch = ''
