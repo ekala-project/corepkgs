@@ -1421,58 +1421,37 @@ final: prev: with final; {
   # dependencies. Construct them directly for cross toolchains to avoid a cycle.
   # Native scopes retain the variant package interface.
   llvmPackages_18 =
-    if
-      stdenv.buildPlatform != stdenv.targetPlatform
-      && (stdenv.buildPlatform.isDarwin || stdenv.targetPlatform.isDarwin)
-    then
+    if stdenv.buildPlatform != stdenv.targetPlatform then
       callPackage (import ./pkgs-many/llvm/scope.nix (import ./pkgs-many/llvm/variants.nix).v18) { }
     else
       prev.llvm.v18.pkgs;
   llvmPackages_19 =
-    if
-      stdenv.buildPlatform != stdenv.targetPlatform
-      && (stdenv.buildPlatform.isDarwin || stdenv.targetPlatform.isDarwin)
-    then
+    if stdenv.buildPlatform != stdenv.targetPlatform then
       callPackage (import ./pkgs-many/llvm/scope.nix (import ./pkgs-many/llvm/variants.nix).v19) { }
     else
       prev.llvm.v19.pkgs;
   llvmPackages_20 =
-    if
-      stdenv.buildPlatform != stdenv.targetPlatform
-      && (stdenv.buildPlatform.isDarwin || stdenv.targetPlatform.isDarwin)
-    then
+    if stdenv.buildPlatform != stdenv.targetPlatform then
       callPackage (import ./pkgs-many/llvm/scope.nix (import ./pkgs-many/llvm/variants.nix).v20) { }
     else
       prev.llvm.v20.pkgs;
   llvmPackages_21 =
-    if
-      stdenv.buildPlatform != stdenv.targetPlatform
-      && (stdenv.buildPlatform.isDarwin || stdenv.targetPlatform.isDarwin)
-    then
+    if stdenv.buildPlatform != stdenv.targetPlatform then
       callPackage (import ./pkgs-many/llvm/scope.nix (import ./pkgs-many/llvm/variants.nix).v21) { }
     else
       prev.llvm.v21.pkgs;
   llvmPackages_22 =
-    if
-      stdenv.buildPlatform != stdenv.targetPlatform
-      && (stdenv.buildPlatform.isDarwin || stdenv.targetPlatform.isDarwin)
-    then
+    if stdenv.buildPlatform != stdenv.targetPlatform then
       callPackage (import ./pkgs-many/llvm/scope.nix (import ./pkgs-many/llvm/variants.nix).v22) { }
     else
       prev.llvm.v22.pkgs;
   llvmPackages_23 =
-    if
-      stdenv.buildPlatform != stdenv.targetPlatform
-      && (stdenv.buildPlatform.isDarwin || stdenv.targetPlatform.isDarwin)
-    then
+    if stdenv.buildPlatform != stdenv.targetPlatform then
       callPackage (import ./pkgs-many/llvm/scope.nix (import ./pkgs-many/llvm/variants.nix).v23) { }
     else
       prev.llvm.v23.pkgs;
   llvmPackages_git =
-    if
-      stdenv.buildPlatform != stdenv.targetPlatform
-      && (stdenv.buildPlatform.isDarwin || stdenv.targetPlatform.isDarwin)
-    then
+    if stdenv.buildPlatform != stdenv.targetPlatform then
       callPackage (import ./pkgs-many/llvm/scope.nix (import ./pkgs-many/llvm/variants.nix).git) { }
     else
       prev.llvm.git.pkgs;
