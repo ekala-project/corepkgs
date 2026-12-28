@@ -45,6 +45,7 @@
   mobile-broadband-provider-info,
   buildPackages,
   systemd,
+  systemdMinimal,
   udev,
   udevCheckHook,
   withSystemd ? true,
@@ -192,7 +193,7 @@ stdenv.mkDerivation (finalAttrs: {
   ''
   + lib.optionalString withSystemd ''
     substituteInPlace data/NetworkManager.service.in \
-      --replace-fail /usr/bin/busctl ${systemd}/bin/busctl
+      --replace-fail /usr/bin/busctl ${lib.getExe' systemdMinimal "busctl"}
   '';
 
   preBuild = lib.optionalString enableDocs ''

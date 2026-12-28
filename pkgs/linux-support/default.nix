@@ -395,6 +395,40 @@ lib.makeScope pkgs.newScope (
 
           # systemtap removed: references non-existent nixpkgs path
 
+          # Full systemd, built against this kernel's BTF (vmlinux.h) so the
+          # nsresourced/mountfsd BPF programs match the running kernel.
+          # Kernel-independent consumers use the libs-only `pkgs.systemd`.
+          systemd = callPackage ./pkgs/systemd {
+            # use the regular stdenv rather than the kernel's compiler
+            inherit (pkgs) stdenv;
+            # break some cyclic dependencies
+            util-linux = pkgs.util-linuxMinimal;
+            # provide a super minimal gnupg used for systemd-machined
+            gnupg = pkgs.gnupg.override {
+              enableMinimal = true;
+              guiSupport = false;
+            };
+            inherit vmlinux-btf;
+          };
+
+          # We do not want to include ukify in the normal systemd attribute as
+          # it relies on Python at runtime.
+          systemdUkify = systemd.override {
+            pname = "systemd-ukify";
+            withUkify = true;
+          };
+
+          # vmlinux.h generated from this kernel's BTF, for BPF CO-RE programs.
+          vmlinux-btf =
+            pkgs.runCommand "vmlinux-btf-${kernel.version}"
+              {
+                nativeBuildInputs = [ pkgs.buildPackages.bpftools ];
+              }
+              ''
+                mkdir -p $out
+                bpftool btf dump file ${kernel.dev}/vmlinux format c > $out/vmlinux.h
+              '';
+
           system76 = callPackage ./pkgs/system76 { };
 
           system76-acpi = callPackage ./pkgs/system76-acpi { };

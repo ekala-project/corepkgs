@@ -8,7 +8,7 @@
   pkg-config,
   makeWrapper,
   stdenv,
-  systemd,
+  systemdMinimal,
 }:
 
 buildGoModule (finalAttrs: {
@@ -39,7 +39,7 @@ buildGoModule (finalAttrs: {
 
   postInstall = ''
     wrapProgram "$out/bin/nixos-facter" \
-        --prefix PATH : "${lib.makeBinPath [ systemd ]}"
+        --prefix PATH : "${lib.makeBinPath [ systemdMinimal ]}"
   '';
 
   ldflags = [

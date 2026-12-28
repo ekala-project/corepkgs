@@ -17,6 +17,7 @@
   libsecret,
   openssh,
   systemd,
+  systemdMinimal,
   gobject-introspection,
   vala,
   gi-docgen,
@@ -87,7 +88,7 @@ stdenv.mkDerivation (finalAttrs: {
           ssh-agent = "'${lib.getExe' openssh "ssh-agent"}'";
         }
         // lib.optionalAttrs systemdSupport {
-          systemctl = "'${lib.getExe' systemd "systemctl"}'";
+          systemctl = "'${lib.getExe' systemdMinimal "systemctl"}'";
         };
       }
     }"

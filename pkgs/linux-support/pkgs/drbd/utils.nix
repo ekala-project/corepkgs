@@ -10,7 +10,7 @@
   libxslt,
   perl,
   perlPackages,
-  systemd,
+  systemdMinimal,
   keyutils,
   udevCheckHook,
   gettext,
@@ -104,7 +104,7 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   preConfigure = ''
-    export PATH=${systemd}/sbin:$PATH
+    export PATH=${systemdMinimal}/sbin:$PATH
   '';
 
   nativeInstallCheckInputs = [ udevCheckHook ];

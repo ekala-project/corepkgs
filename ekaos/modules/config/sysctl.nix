@@ -74,7 +74,7 @@ in
       # Apply sysctl settings
       if [ -d /proc/sys ]; then
         for f in /etc/sysctl.d/*.conf; do
-          [ -f "$f" ] && ${pkgs.systemd}/bin/systemctl restart systemd-sysctl.service 2>/dev/null && break || true
+          [ -f "$f" ] && ${config.systemd.package}/bin/systemctl restart systemd-sysctl.service 2>/dev/null && break || true
         done
       fi
     '';
