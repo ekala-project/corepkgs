@@ -80,6 +80,9 @@ stdenv.mkDerivation (finalAttrs: {
   # Required for installation of Python library and is innocuous otherwise.
   env.DESTDIR = "/";
 
+  # glibc 2.43+ returns const pointers from memchr/strchr under C23.
+  env.NIX_CFLAGS_COMPILE = "-Wno-error=discarded-qualifiers";
+
   mesonAutoFeatures = "auto";
   mesonEntries = {
     tests = finalAttrs.finalPackage.doCheck;
