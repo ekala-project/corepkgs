@@ -38,8 +38,8 @@
   };
 
   v2_35 = {
-    version = "2.35.2";
-    hash = "sha256-C/YEm/5IPiAMxQH5aHlkwgQMkLqK7NVsudEWdlzBZAA=";
+    version = "2.35.6";
+    hash = "sha256-9Rv764+TAhZ0mNbjkReNOBHraHHNuMgqILvPi4HHS2c=";
     needsBoost187 = true;
   };
 
