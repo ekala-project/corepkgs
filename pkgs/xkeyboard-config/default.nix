@@ -13,14 +13,14 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "xkeyboard-config";
-  version = "2.46";
+  version = "2.49";
 
   src = fetchFromGitLab {
     domain = "gitlab.freedesktop.org";
     owner = "xkeyboard-config";
     repo = "xkeyboard-config";
     tag = "xkeyboard-config-${finalAttrs.version}";
-    hash = "sha256-XEM5V3m6gIgodAfpGGb3gRij7Sc64dcyD2xRtjWEQyc=";
+    hash = "sha256-55CigEgcPNc3YQlwFVKv+fV5W9JYwnsi9ZPgs13Z14w=";
   };
 
   nativeBuildInputs = [
@@ -39,7 +39,7 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   prePatch = ''
-    patchShebangs rules/merge.py rules/compat/map-variants.py rules/generate-options-symbols.py rules/xml2lst.pl
+    patchShebangs rules/xml2lst.pl
   '';
 
   # 1: compatibility for X11/xkb location
