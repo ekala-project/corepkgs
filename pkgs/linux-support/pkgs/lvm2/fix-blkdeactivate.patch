@@ -7,7 +7,7 @@ index 7c517b87b..e51a33778 100644
  SYS_BLK_DIR="/sys/block"
  
 -MDADM="/sbin/mdadm"
--MOUNTPOINT="/bin/mountpoint"
+-MOUNTPOINT="/usr/bin/mountpoint"
 -MPATHD="/sbin/multipathd"
 -UMOUNT="/bin/umount"
 -VDO="/bin/vdo"
