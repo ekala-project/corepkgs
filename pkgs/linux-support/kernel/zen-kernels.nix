@@ -23,9 +23,9 @@ let
     };
     # ./update-zen.py lqx
     lqx = {
-      version = "7.1.12"; # lqx
+      version = "7.3.9"; # lqx
       suffix = "lqx2"; # lqx
-      sha256 = "06cdl65p706qbq233glbsw1m9sycri4fk87fvl26admq1m9xk811"; # lqx
+      sha256 = "sha256-xc73K+xbaI09cPT014mjPccw0LVpxATKvStNlW2m1gc="; # lqx
       isLqx = true;
     };
   };
