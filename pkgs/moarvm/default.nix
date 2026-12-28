@@ -9,14 +9,14 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "moarvm";
-  version = "2026.09";
+  version = "2026.12";
 
   src = fetchFromGitHub {
     owner = "MoarVM";
     repo = "MoarVM";
     tag = finalAttrs.version;
     fetchSubmodules = true;
-    hash = "sha256-GOtqY/A70sMvJQWUahgASpcn45RrLGxXu2ydJwgxo5E=";
+    hash = "sha256-sNuytObSh7367/YcGIsjrcH4Pk/B3ULsIemPy0WRaXM=";
   };
 
   nativeBuildInputs = [ pkg-config ];
