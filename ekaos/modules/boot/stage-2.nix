@@ -16,7 +16,7 @@ let
     set -e
 
     # Set PATH to include essential system utilities
-    export PATH=${pkgs.coreutils}/bin:${pkgs.util-linux}/bin:${pkgs.systemd}/bin:${config.system.path}/bin:${config.system.path}/sbin:/bin:/sbin
+    export PATH=${pkgs.coreutils}/bin:${pkgs.util-linux}/bin:${config.systemd.package}/bin:${config.system.path}/bin:${config.system.path}/sbin:/bin:/sbin
 
     echo "${config.boot.stage2Greeting}"
 

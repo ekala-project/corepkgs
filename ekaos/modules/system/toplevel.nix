@@ -286,8 +286,9 @@ in
     # These are set by service-managers/systemd.nix when systemd is enabled
     systemd.package = mkOption {
       type = types.package;
-      default = pkgs.systemd;
-      description = "The systemd package to use.";
+      default = config.boot.kernelPackages.systemd;
+      defaultText = literalExpression "config.boot.kernelPackages.systemd";
+      description = "The systemd package to use. systemd is built against the kernel, so it comes from the kernel package set.";
     };
 
     systemd.defaultTarget = mkOption {

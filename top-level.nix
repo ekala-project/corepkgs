@@ -1083,7 +1083,19 @@ final: prev: with final; {
     else
       openpam;
 
-  systemd = callPackage ./pkgs/linux-support/pkgs/systemd {
+  # The full systemd is built against a specific kernel (it embeds the
+  # kernel's BTF for the nsresourced/mountfsd BPF programs), so it lives in
+  # the kernel package set: `linux.pkgs.systemd` (or
+  # `config.boot.kernelPackages.systemd` in ekaos). The top-level `systemd`
+  # only provides libsystemd/libudev plus headers and pkg-config files.
+  systemd = systemdMinimal.override {
+    pname = "systemd-minimal-libs";
+    buildLibsOnly = true;
+  };
+  systemdLibs = systemd;
+  # Kernel-independent systemd with most features disabled; provides
+  # udevadm/systemctl etc. for build-time tooling such as udevCheckHook.
+  systemdMinimal = callPackage ./pkgs/linux-support/pkgs/systemd {
     # break some cyclic dependencies
     util-linux = util-linuxMinimal;
     # provide a super minimal gnupg used for systemd-machined
@@ -1091,8 +1103,6 @@ final: prev: with final; {
       enableMinimal = true;
       guiSupport = false;
     };
-  };
-  systemdMinimal = systemd.override {
     pname = "systemd-minimal";
     withAcl = false;
     withAnalyze = false;
@@ -1145,16 +1155,6 @@ final: prev: with final; {
     withKexectools = false;
     withLibseccomp = false;
     withNspawn = false;
-  };
-  systemdLibs = systemdMinimal.override {
-    pname = "systemd-minimal-libs";
-    buildLibsOnly = true;
-  };
-  # We do not want to include ukify in the normal systemd attribute as it
-  # relies on Python at runtime.
-  systemdUkify = systemd.override {
-    pname = "systemd-ukify";
-    withUkify = true;
   };
   # docbook-xsl is auto-imported from pkgs-many/docbook-xsl/ via mkManyVariants
   # Variants: docbook-xsl.nons (default), docbook-xsl.ns

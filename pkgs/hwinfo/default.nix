@@ -8,7 +8,7 @@
   perl,
   perlPackages,
   kmod,
-  systemd,
+  systemdMinimal,
   buildPackages,
 }:
 
@@ -49,8 +49,8 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace src/hd/hd_int.h \
       --replace-fail "/sbin/modprobe" "${kmod}/bin/modprobe" \
       --replace-fail "/sbin/rmmod" "${kmod}/bin/rmmod" \
-      --replace-fail "/usr/bin/udevinfo" "${systemd}/bin/udevinfo" \
-      --replace-fail "/usr/bin/udevadm" "${systemd}/bin/udevadm"
+      --replace-fail "/usr/bin/udevinfo" "${systemdMinimal}/bin/udevinfo" \
+      --replace-fail "/usr/bin/udevadm" "${systemdMinimal}/bin/udevadm"
 
     patchShebangs src/ids/convert_hd
   '';
@@ -65,8 +65,8 @@ stdenv.mkDerivation (finalAttrs: {
   preBuild = ''
     rm -f git2log
     pushd src/ids
-    cp ${systemd.src}/hwdb.d/pci.ids src/pci
-    cp ${systemd.src}/hwdb.d/usb.ids src/usb
+    cp ${systemdMinimal.src}/hwdb.d/pci.ids src/pci
+    cp ${systemdMinimal.src}/hwdb.d/usb.ids src/usb
     perl -pi -e 'undef $_ if /^C\s/..1' src/usb
     perl ./convert_hd src/pci
     perl ./convert_hd src/usb
