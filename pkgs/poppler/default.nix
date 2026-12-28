@@ -24,11 +24,15 @@
   gpgme,
   gpgmeSupport ? false,
   introspectionSupport ? false,
+  qt6Support ? false,
+  qtbase ? null,
   utils ? false,
   minimal ? false,
-  suffix ? "glib",
+  suffix ? if qt6Support then "qt6" else "glib",
   testers,
 }:
+
+assert lib.assertMsg (qt6Support -> qtbase != null) "Poppler's Qt 6 bindings require qtbase";
 
 let
   testData = fetchFromGitLab {
@@ -84,6 +88,9 @@ stdenv.mkDerivation (finalAttrs: {
     curl
     nss
   ]
+  ++ lib.optionals qt6Support [
+    qtbase
+  ]
   ++ lib.optionals introspectionSupport [
     gobject-introspection
   ]
@@ -101,9 +108,15 @@ stdenv.mkDerivation (finalAttrs: {
     ENABLE_NSS3 = !minimal;
     ENABLE_UTILS = utils;
     ENABLE_QT5 = false;
-    ENABLE_QT6 = false;
+    ENABLE_QT6 = qt6Support;
     ENABLE_GPGME = gpgmeSupport;
+  }
+  // lib.optionalAttrs qt6Support {
+    BUILD_QT6_TESTS = finalAttrs.doCheck or false;
   };
+
+  # Qt's setup hook requires an explicit wrapping policy for libraries.
+  ${if qt6Support then "dontWrapQtApps" else null} = true;
 
   cmakeBuildType = "Release";
 
@@ -136,6 +149,7 @@ stdenv.mkDerivation (finalAttrs: {
       "poppler"
     ]
     ++ lib.optionals (!minimal) [ "poppler-cpp" ]
+    ++ lib.optionals qt6Support [ "poppler-qt6" ]
     ++ lib.optionals introspectionSupport [ "poppler-glib" ];
     identifiers.cpeParts = lib.meta.cpeFullVersionWithVendor "freedesktop" finalAttrs.version;
   };
