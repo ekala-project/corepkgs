@@ -3,8 +3,6 @@
   stdenv,
   fetchurl,
   pkg-config,
-  autoconf,
-  automake,
   zlib,
   shadow,
   capabilitiesSupport ? stdenv.hostPlatform.isLinux,
@@ -41,20 +39,15 @@ in
 stdenv.mkDerivation (finalAttrs: {
   pname = "util-linux";
   extensions = lib.optionals isMinimal [ "minimal" ];
-  version = "2.41.2";
+  version = "2.42.4";
 
   src = fetchurl {
     url = "mirror://kernel/linux/utils/util-linux/v${lib.versions.majorMinor finalAttrs.version}/util-linux-${finalAttrs.version}.tar.xz";
-    hash = "sha256-YGKh2JtXGmGTLm/AIR82BgxBg1aLge6GbPNjvOn2WD4=";
+    hash = "sha256-+9YqEAq3u4dGugZhJVw8SBhbHpAhUHxiTaAfvGljMOw=";
   };
 
   patches = [
     ./rtcwake-search-PATH-for-shutdown.patch
-    (fetchurl {
-      name = "bits-only-build-when-cpu_set_t-is-available.patch";
-      url = "https://lore.kernel.org/util-linux/20250501075806.88759-1-hi@alyssa.is/raw";
-      hash = "sha256-G7Cdv8636wJEjgt9am7PaDI8bpSF8sO9bFWEIiAL25A=";
-    })
   ];
 
   # We separate some of the utilities into their own outputs. This
@@ -104,6 +97,7 @@ stdenv.mkDerivation (finalAttrs: {
   # root...
   configureFlags = [
     "--localstatedir=/var"
+    "--sysconfdir=/etc"
     "--disable-use-tty-group"
     "--enable-fs-paths-default=/run/wrappers/bin:/run/current-system/sw/bin:/sbin"
     "--disable-makeinstall-setuid"
@@ -149,8 +143,6 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   nativeBuildInputs = [
-    autoconf
-    automake.v1_16
     installShellFiles
     pkg-config
   ]
@@ -160,8 +152,8 @@ stdenv.mkDerivation (finalAttrs: {
   buildInputs = [
     zlib
     libxcrypt
-    sqlite
   ]
+  ++ lib.optionals withLastlog [ sqlite ]
   ++ lib.optionals (cryptsetupSupport == true) [ cryptsetup ]
   ++ lib.optionals pamSupport [ pam ]
   ++ lib.optionals capabilitiesSupport [ libcap_ng ]
@@ -177,6 +169,7 @@ stdenv.mkDerivation (finalAttrs: {
     ln -svf "$bin/bin/hexdump" "$bin/bin/hd"
     ln -svf "$man/share/man/man1/hexdump.1" "$man/share/man/man1/hd.1"
 
+    rm bash-completion/Makemodule.am
     installShellCompletion --bash bash-completion/*
   ''
   + lib.optionalString stdenv.hostPlatform.isLinux ''
