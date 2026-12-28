@@ -69,6 +69,10 @@ stdenv.mkDerivation (finalAttrs: {
     "bpf_dbg"
   ];
 
+  # glibc 2.43+ makes strstr/strchr/bsearch return const pointers under C23,
+  # which the vendored libbpf in older kernel trees trips over with -Werror.
+  env.NIX_CFLAGS_COMPILE = "-Wno-error=discarded-qualifiers";
+
   # needed for cross to riscv64
   makeFlags = [ "ARCH=${stdenv.hostPlatform.linuxArch}" ];
 
