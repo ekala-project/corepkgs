@@ -1,6 +1,7 @@
 {
   lib,
   stdenv,
+  fetchurl,
   fetchFromGitLab,
   libglvnd,
   bison,
@@ -20,19 +21,16 @@ stdenv.mkDerivation (finalAttrs: {
 
   # We don't use the versions from common.nix, because libgbm is a world rebuild,
   # so the updates need to happen separately on staging.
-  version = "25.1.0";
+  version = "26.1.3";
 
   outputs = [
     "out"
     "include"
   ];
 
-  src = fetchFromGitLab {
-    domain = "gitlab.freedesktop.org";
-    owner = "mesa";
-    repo = "mesa";
-    tag = "mesa-${finalAttrs.version}";
-    hash = "sha256-UlI+6OMUj5F6uVAw+Mg2wOZrjfdRq73d1qufaXVI/go";
+  src = fetchurl {
+    url = "https://archive.mesa3d.org/mesa-${finalAttrs.version}.tar.xz";
+    hash = "sha256-dyUATnJLNMbU+69cSPxsYiOqnydB1td4LGmbBJNW/EU=";
   };
 
   mesonAutoFeatures = "disabled";
