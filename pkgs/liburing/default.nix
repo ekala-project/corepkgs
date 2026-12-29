@@ -6,13 +6,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "liburing";
-  version = "2.15";
+  version = "2.16";
 
   src = fetchFromGitHub {
     owner = "axboe";
     repo = "liburing";
     tag = "liburing-${finalAttrs.version}";
-    hash = "sha256-oBNu5DI2RMk0BPm6NT8qaYuyhk7+KIpFSsBsVwI7BO8=";
+    hash = "sha256-CD+QLC2NKIECrqanEfoLi9XUA8mDNbm5kthD6nEexxU=";
   };
 
   separateDebugInfo = true;
