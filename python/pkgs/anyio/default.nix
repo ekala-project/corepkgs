@@ -17,14 +17,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "anyio";
-  version = "4.16.0";
+  version = "4.17.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "agronholm";
     repo = "anyio";
     tag = finalAttrs.version;
-    hash = "sha256-55tOEitGe9Fl76LR4RdP/1ixWI/HsQ1LxB6pY16uZvg=";
+    hash = "sha256-hrebbCix6BLpv2RYtZR3MvNzmlddgtqvOo7CfK53l8Q=";
   };
 
   build-system = [ setuptools-scm ];
