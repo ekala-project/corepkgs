@@ -159,6 +159,9 @@ static int make_caps_ambient(const char *self_path) {
 // Except for MALLOC_CHECK_ (which is marked SXID_ERASE), these are all
 // marked SXID_IGNORE (ignored in secure mode), so even the glibc version
 // of this wrapper would leave them intact.
+//
+// OUTPUT_CHARSET is masked here for CVE-2026-136270 until an upstream glibc
+// release tarball includes https://sourceware.org/git/?p=glibc.git;a=commitdiff;h=360590d3b2339f1418e82806c334a3dffc7313e7
 #define UNSECURE_ENVVARS_TUNABLES \
     "MALLOC_CHECK_\0" \
     "MALLOC_TOP_PAD_\0" \
@@ -167,7 +170,8 @@ static int make_caps_ambient(const char *self_path) {
     "MALLOC_TRIM_THRESHOLD_\0" \
     "MALLOC_MMAP_MAX_\0" \
     "MALLOC_ARENA_MAX\0" \
-    "MALLOC_ARENA_TEST\0"
+    "MALLOC_ARENA_TEST\0" \
+    "OUTPUT_CHARSET\0"
 
 int main(int argc, char **argv) {
     int debug = getenv(wrapper_debug) != NULL;
