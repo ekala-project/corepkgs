@@ -8,7 +8,14 @@
 }:
 let
   lib = import ../lib.nix { };
-  mkPkgs = system: lib.recurseIntoAttrs (import ./packages.nix { inherit system; }).buildable;
+  # checkMeta matches ci/eval.sh: malformed meta aborts the evaluation.
+  mkPkgs =
+    system:
+    lib.recurseIntoAttrs
+      (import ./packages.nix {
+        inherit system;
+        checkMeta = true;
+      }).buildable;
   # For single system eval, avoid prefixing all attrs
   allSystems =
     if builtins.length systems == 1 then
