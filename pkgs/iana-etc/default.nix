@@ -7,11 +7,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "iana-etc";
-  version = "20261218";
+  version = "20261224";
 
   src = fetchzip {
     url = "https://github.com/Mic92/iana-etc/releases/download/${finalAttrs.version}/iana-etc-${finalAttrs.version}.tar.gz";
-    sha256 = "sha256-ppBPH5/z0c5FsWZWeFukfSRMSivMWWi8B2Wt3AKHjAI=";
+    sha256 = "sha256-gYyb/unXSmKkE2IEmtHKjrsc2VWZoWDOOWWUewQn3x8=";
   };
 
   installPhase = ''
