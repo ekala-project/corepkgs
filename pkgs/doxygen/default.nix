@@ -15,13 +15,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "doxygen";
-  version = "1.18.0";
+  version = "1.19.0";
 
   src = fetchFromGitHub {
     owner = "doxygen";
     repo = "doxygen";
     tag = "Release_${lib.replaceStrings [ "." ] [ "_" ] finalAttrs.version}";
-    hash = "sha256-HWQqBAmZG3WzWoUqfHnWDhL5OwHcF+Xcmuo8pHkPT38=";
+    hash = "sha256-VOrpTUmHJHHwVBxsuEqboSHG/2vquv7oZWVAMSLxvZg=";
   };
 
   # https://github.com/doxygen/doxygen/issues/10928#issuecomment-2179320509
