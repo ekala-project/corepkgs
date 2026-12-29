@@ -50,7 +50,7 @@
 
 let
   version = "2.44";
-  patchSuffix = "-57";
+  patchSuffix = "-117";
   sha256 = "sha256-N/YA8r7zxegwAUcFlWiyouQKetbMxlzpQlVtSUKcxmc=";
 in
 
@@ -66,7 +66,7 @@ stdenv.mkDerivation (
       /*
         No tarballs for stable upstream branch, only https://sourceware.org/git/glibc.git and using git would complicate bootstrapping.
          $ git fetch --all -p && git checkout origin/release/2.44/master && git describe
-         glibc-2.44-57-g34106fee69
+         glibc-2.44-117-g5c705fa2e5
          $ git show --minimal --reverse glibc-2.44.. ':!ADVISORIES' > 2.44-master.patch
 
         To compare the archive contents zdiff can be used.
