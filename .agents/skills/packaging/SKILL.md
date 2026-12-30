@@ -84,6 +84,16 @@ platforms = lib.platforms.darwin;   # macOS only
 platforms = lib.platforms.all;      # All platforms
 ```
 
+**Categories and keywords (optional, EEP 0051):**
+```nix
+categories = with lib.categories; [ audio player ];  # most specific first, max 3, parents implied
+keywords = [ "mp3" "flac" "playlist" ];             # freeform search terms, lowercase-hyphenated
+```
+- `categories` takes `lib.categories` records, never strings. The first entry is the primary category. Don't list a category together with its own ancestor.
+- Leave `categories` unset for libraries and build tooling; it describes what end-user software is *for*.
+- Toolkit / desktop-environment names (`gtk`, `qt`, `kde`) go in `keywords`, not `categories`.
+- `makeDesktopItem` accepts the records directly: `categories = finalAttrs.meta.categories;`.
+
 ## Testing
 
 **Goal:** Keep builds as fast as possible by disabling in-build tests. Use `passthru.tests` to preserve test coverage without slowing every build.

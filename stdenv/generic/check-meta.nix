@@ -249,6 +249,8 @@ let
         attrs
         any
         listOf
+        boundedListOf
+        category
         bool
         record
         both
@@ -274,6 +276,10 @@ let
         in
         either licenseType (listOf licenseType);
       sourceProvenance = listOf attrs;
+      # EEP 0051: ordered list from lib.categories, first entry is primary
+      categories = boundedListOf 3 category;
+      # EEP 0051: freeform search terms, not a browsable facet
+      keywords = listOf str;
       priority = int;
       pkgConfigModules = listOf str;
       inherit platforms;
