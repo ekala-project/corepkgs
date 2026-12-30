@@ -8,14 +8,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "texttable";
-  version = "1.7.5";
+  version = "1.7.8";
   pyproject = true;
 
   build-system = [ setuptools ];
 
   src = fetchPypi {
     inherit (finalAttrs) pname version;
-    hash = "sha256-5vAsCzKRK4U39kp+Es9JzWwyuYdR6VL0n4QiYNB5Ltk=";
+    hash = "sha256-v9HEG3C3k8mUrJh6eyqJYo97P48b+uXxJdgwPQ5zUh0=";
   };
 
   nativeCheckInputs = [ pytestCheckHook ];
