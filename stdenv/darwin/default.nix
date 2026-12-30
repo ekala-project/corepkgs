@@ -23,7 +23,10 @@
 
 let
   inherit (localSystem) system;
-  genericStdenv = import ../generic { defaultConfig = config; };
+  genericStdenv = import ../generic {
+    inherit lib;
+    defaultConfig = config;
+  };
 
   llvmVersion = "22"; # This needs to be updated when the default LLVM version is changed.
   sdkMajorVersion = lib.versions.major localSystem.darwinSdkVersion;
