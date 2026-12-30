@@ -30,7 +30,7 @@ let
   };
 
   full-ttf = stdenv.mkDerivation {
-    pname = "dejavu-fonts-full";
+    pname = "font-dejavu-full";
     inherit version;
     nativeBuildInputs = [
       fontforge
@@ -56,7 +56,7 @@ let
   };
 
   minimal = stdenv.mkDerivation {
-    pname = "dejavu-fonts-minimal";
+    pname = "font-dejavu-minimal";
     inherit version;
     buildCommand = ''
       install -m444 -Dt $out/share/fonts/truetype ${full-ttf}/share/fonts/truetype/DejaVuSans.ttf
@@ -65,7 +65,7 @@ let
   };
 in
 stdenv.mkDerivation {
-  pname = "dejavu-fonts";
+  pname = "font-dejavu";
   inherit version;
   buildCommand = ''
     install -m444 -Dt $out/share/fonts/truetype ${full-ttf}/share/fonts/truetype/*.ttf

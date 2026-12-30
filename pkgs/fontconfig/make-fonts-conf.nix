@@ -4,7 +4,7 @@
   lib,
   libxslt,
   fontconfig,
-  dejavu_fonts,
+  fonts,
 }:
 
 let
@@ -12,7 +12,7 @@ let
 in
 {
   fontconfig ? fontconfig_,
-  # an array of fonts, e.g. `[ pkgs.dejavu_fonts.minimal ]`
+  # an array of fonts, e.g. `[ pkgs.fonts.dejavu.minimal ]`
   fontDirectories,
   impureFontDirectories ? [
     # nix user profile
@@ -46,7 +46,7 @@ runCommand "fonts.conf"
     buildInputs = [ fontconfig ];
     inherit fontDirectories includes;
     # Add a default font for non-nixos systems, <1MB and in nixos defaults.
-    impureFontDirectories = impureFontDirectories ++ [ dejavu_fonts.minimal ];
+    impureFontDirectories = impureFontDirectories ++ [ fonts.dejavu.minimal ];
   }
   ''
     xsltproc --stringparam fontDirectories "''${fontDirectories[*]}" \

@@ -2,7 +2,7 @@
   autoreconfHook,
   cups,
   dbus,
-  dejavu_fonts,
+  fonts,
   fetchFromGitHub,
   fetchpatch,
   fetchurl,
@@ -78,7 +78,7 @@ stdenv.mkDerivation {
     "--with-gs-path=${lib.getExe ghostscript}"
     "--with-ippfind-path=${lib.getExe' cups "ippfind"}"
     "--enable-imagefilters"
-    "--with-test-font-path=${dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf"
+    "--with-test-font-path=${fonts.dejavu}/share/fonts/truetype/DejaVuSans.ttf"
   ];
   makeFlags = [
     "CUPS_SERVERBIN=$(out)/lib/cups"

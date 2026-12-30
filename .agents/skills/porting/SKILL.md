@@ -45,6 +45,7 @@ cp -r ../nixpkgs/pkgs/development/python-modules/httpx python/pkgs/httpx
 | `pkgs/by-name/<xx>/<name>` | `pkgs/<name>` |
 | `pkgs/development/python-modules/<name>` | `python/pkgs/<name>` |
 | `pkgs/development/...` (older layout) | `pkgs/<name>` |
+| `pkgs/data/fonts/<name>`, or any package that only installs fonts | `fonts/pkgs/<family>` |
 
 `<xx>` is the lowercase two-letter prefix of the attribute name, so `SDL2_gfx`
 is found under `sd/` and `R` under `r/`. Only `by-name` packages have a
@@ -52,6 +53,15 @@ is found under `sd/` and `R` under `r/`. Only `by-name` packages have a
 
 Copying makes **no edits to the expression itself** — every cleanup in step 3 is
 manual.
+
+**Fonts** go in the `fonts` scope (EEP 0052) if they install only font files
+and font metadata (no `bin/`, no libraries). Name the directory after the font
+family with any `-fonts`/`_ttf`/`font-` affix removed (`dejavu_fonts` →
+`fonts/pkgs/dejavu`, used as `fonts.dejavu`), unless the affix is part of the
+upstream name (`font-awesome`). Set `pname = "font-<family>"`, offer other
+formats or subsets as `passthru` variants (`fonts.dejavu.minimal`), and add a
+`renamed` entry for the nixpkgs name to `aliases/nixpkgs.nix`. Callers take
+`fonts` as an argument and use `fonts.<family>`.
 
 **Packages with multiple versions** belong in `pkgs-many/` and need to be
 restructured into the `default.nix` / `variants.nix` / `generic.nix` layout
@@ -237,6 +247,7 @@ survived the cleanup.
 
 - [ ] Dependencies checked with `nix-instantiate -A <dep>`
 - [ ] Copied across and `package.nix` renamed to `default.nix`
+- [ ] Fonts placed in `fonts/pkgs/<family>` with a `font-` pname and an alias for the nixpkgs name
 - [ ] `meta.maintainers`, `meta.teams`, and `updateScript` removed (add `passthru.ekapkgs-update` if auto-detection won't work)
 - [ ] Build-system configure hook added
 - [ ] Missing dependencies recorded as `TODO(corepkgs)` comments
