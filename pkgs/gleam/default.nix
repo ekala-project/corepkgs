@@ -10,16 +10,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "gleam";
-  version = "1.19.2";
+  version = "1.20.0";
 
   src = fetchFromGitHub {
     owner = "gleam-lang";
     repo = "gleam";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-L7M1/nGDiB4D+yX1cjQ7mqNQ7YuC1BctLXEvnNjPz7A=";
+    hash = "sha256-2NiiWFmmQycEVD0IylFjcbgAUgxeL7OasLwFiMSu7Lo=";
   };
 
-  cargoHash = "sha256-ZyxYe7O+XDcSuWGBACv3F8FNmdCfHwVUrwx34E1a5es=";
+  cargoHash = "sha256-1frEj0Op9bbj/3itDMfEhVzPALjJrf0ZGWirHAsP+c0=";
 
   nativeBuildInputs = [
     pkg-config
