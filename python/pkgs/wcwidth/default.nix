@@ -9,14 +9,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "wcwidth";
-  version = "0.9.6";
+  version = "0.9.7";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "jquast";
     repo = "wcwidth";
     tag = finalAttrs.version;
-    hash = "sha256-mpyZHFONk584O7T9V+sUdb30R0xJ+eXSlu58OVbEsqQ=";
+    hash = "sha256-9rRMxuFXwl2Bi0fYZ0iobsc0+05vhw94nwLXj/RTgTQ=";
   };
 
   # tox.ini's pytest addopts enable coverage, but pytest-cov(-stub) is not
