@@ -7,13 +7,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "tt-kmd";
-  version = "2.5.0";
+  version = "2.14.0";
 
   src = fetchFromGitHub {
     owner = "tenstorrent";
     repo = "tt-kmd";
     tag = "ttkmd-${finalAttrs.version}";
-    hash = "sha256-edpBUXhWAtcmHAgNPMAomexXfuIIqRvGipnr30VvsPE=";
+    hash = "sha256-OIhfjYtjtT66nIJvO4WU7KWDCXwGdozLhkIVjHv2X3E=";
   };
 
   nativeBuildInputs = kernel.moduleBuildDependencies;
