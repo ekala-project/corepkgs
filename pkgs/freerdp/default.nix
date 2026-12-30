@@ -55,13 +55,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "freerdp";
-  version = "3.35.0";
+  version = "3.35.1";
 
   src = fetchFromGitHub {
     owner = "FreeRDP";
     repo = "FreeRDP";
     tag = finalAttrs.version;
-    hash = "sha256-xKe898eKCmx+r893drVemBshKjx6gLh1D/KC7yl+0r0=";
+    hash = "sha256-BNd4saUjgTAxCH1B6DMjNlTvGFkp/cgmecvIR30qaGI=";
   };
 
   postPatch = ''
