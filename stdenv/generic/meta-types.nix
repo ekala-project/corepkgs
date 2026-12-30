@@ -137,6 +137,40 @@ lib.fix (self: {
           );
     };
 
+  # listOf<t> with at most `n` elements
+  boundedListOf =
+    n: t:
+    assert isInt n;
+    let
+      inner = self.listOf t;
+    in
+    {
+      name = "boundedListOf<${toString n},${t.name}>";
+      verify = v: inner.verify v && lib.length v <= n;
+      errors =
+        ctx: v:
+        if inner.verify v then
+          [ "${ctx}: expected at most ${toString n} elements, got ${toString (lib.length v)}" ]
+        else
+          inner.errors ctx v;
+    };
+
+  # A record from `lib.categories` (EEP 0051). Validation is a single attribute
+  # lookup on the record's injected `shortName`, not a structural comparison.
+  category =
+    let
+      categories = lib.categories or { };
+    in
+    {
+      name = "category";
+      verify = v: isAttrs v && v ? shortName && categories ? ${v.shortName};
+      errors = ctx: v: [
+        "${ctx}: Invalid value; expected a value from lib.categories (e.g. `lib.categories.webBrowser`), got\n    ${
+          lib.generators.toPretty { indent = "    "; } v
+        }"
+      ];
+    };
+
   union =
     types:
     assert all isTypeDef types;
