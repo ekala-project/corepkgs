@@ -9,7 +9,7 @@
   libthai,
   fribidi,
   makeFontsConf,
-  dejavu_fonts,
+  fonts,
   meson,
   ninja,
   glib,
@@ -86,7 +86,7 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   env.FONTCONFIG_FILE = makeFontsConf {
-    fontDirectories = [ dejavu_fonts ];
+    fontDirectories = [ fonts.dejavu ];
   };
 
   passthru.tests = {

@@ -117,6 +117,7 @@ mapAliases {
   db6 = renamed "db6" "db.v6_0" db.v6_0;
   db60 = renamed "db60" "db.v6_0" db.v6_0;
   db62 = renamed "db62" "db.v6_2" db.v6_2;
+  dejavu_fonts = renamed "dejavu_fonts" "fonts.dejavu" fonts.dejavu;
   dnsutils = renamed "dnsutils" "bind.utils" bind.utils;
   docbook_xml_dtd_412 = renamed "docbook_xml_dtd_412" "docbook-xml-dtd.v4_1_2" docbook-xml-dtd.v4_1_2;
   docbook_xml_dtd_42 = renamed "docbook_xml_dtd_42" "docbook-xml-dtd.v4_2" docbook-xml-dtd.v4_2;
@@ -427,6 +428,7 @@ mapAliases {
   ubootUtilite = renamed "ubootUtilite" "uboot.ubootUtilite" uboot.ubootUtilite;
   ubootVisionFive2 = renamed "ubootVisionFive2" "uboot.ubootVisionFive2" uboot.ubootVisionFive2;
   ubootWandboard = renamed "ubootWandboard" "uboot.ubootWandboard" uboot.ubootWandboard;
+  unifont = renamed "unifont" "fonts.unifont" fonts.unifont;
   valgrind-light = renamed "valgrind-light" "valgrind.light" valgrind.light;
   wafHook = renamed "wafHook" "waf.hook" waf.hook;
   webrtc-audio-processing_0_3 =

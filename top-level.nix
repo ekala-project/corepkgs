@@ -571,6 +571,8 @@ final: prev: with final; {
 
   rPackages = callPackage ./r { inherit config; };
 
+  fonts = lib.recurseIntoAttrs (callPackage ./fonts { inherit config; });
+
   buildNpmPackage = nodejs.buildNpmPackage;
 
   gnuStdenv =

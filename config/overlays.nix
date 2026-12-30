@@ -88,6 +88,14 @@ in
       '';
     };
 
+    overlays.fonts = mkOption {
+      type = types.listOf overlayType;
+      default = [ ];
+      description = ''
+        Overlays to be applied to the font package scope (`fonts`).
+      '';
+    };
+
     overlays.writers = mkOption {
       type = types.listOf overlayType;
       default = [ ];

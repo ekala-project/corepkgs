@@ -5,7 +5,7 @@
 }:
 
 stdenvNoCC.mkDerivation (finalAttrs: {
-  pname = "unifont";
+  pname = "font-unifont";
   version = "18.0.01";
 
   src = fetchurl {

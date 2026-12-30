@@ -25,7 +25,7 @@
   fuse, # only needed for grub-mount
   xz, # for xz compression support. Usually counterproductive, so don't try to force compression in your GRUB install.
   runtimeShell,
-  unifont,
+  fonts,
   # TODO(corepkgs): Port zfs for zfsSupport
   zfs ? null,
   efiSupport ? false,
@@ -283,7 +283,7 @@ stdenv.mkDerivation (finalAttrs: {
   configureFlags = [
     "--enable-grub-mount" # dep of os-prober
     # Builds unicode.pf2, which grub-install copies to /boot/grub/fonts.
-    "--with-unifont=${unifont}/share/fonts/X11/misc/unifont.pcf.gz"
+    "--with-unifont=${fonts.unifont}/share/fonts/X11/misc/unifont.pcf.gz"
   ]
   ++ lib.optionals (stdenv.hostPlatform != stdenv.buildPlatform) [
     # grub doesn't do cross-compilation as usual and tries to use unprefixed
