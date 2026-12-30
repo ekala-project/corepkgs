@@ -83,10 +83,24 @@ let
     version = effectiveVersion;
     inherit src;
     nixDependencies = nixDeps;
-    otherSplices = generateSplicesForMkScope [
-      "nixVersions"
-      nixComponentsAttrName
-    ];
+    otherSplices =
+      generateSplicesForMkScope [
+        "nixVersions"
+        nixComponentsAttrName
+      ]
+      // {
+        # nixVersions.nixComponents_* is reached through nix.v*.pkgs, i.e.
+        # through the nix package itself. Under cross (pkgsCross.*, pkgsStatic)
+        # the host nix splices in buildPackages' scope, whose buildTarget /
+        # targetTarget / ... lookups land back on the host nix being defined:
+        # infinite recursion. Components only reference each other through
+        # nativeBuildInputs (buildHost) and buildInputs (hostTarget), so the
+        # other splices are left empty.
+        selfBuildBuild = { };
+        selfBuildTarget = { };
+        selfHostHost = { };
+        selfTargetTarget = { };
+      };
   };
 
   # Add passthru tests to a package
