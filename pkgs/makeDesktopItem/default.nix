@@ -51,7 +51,9 @@
     - `terminal` (bool): The `Terminal` of the desktop entry
     - `actions` (AttrSet): An attrset of [internal name] -> { name, exec?, icon? } representing the `Actions` of the desktop entry
     - `mimeTypes` (string[]): The `MimeType` of the desktop entry
-    - `categories` (string[]): The `Categories` of the desktop entry; see https://specifications.freedesktop.org/menu-spec/1.0/category-registry.html for possible values
+    - `categories` ((string | category)[]): The `Categories` of the desktop entry; see https://specifications.freedesktop.org/menu-spec/1.0/category-registry.html for possible values.
+      `lib.categories` records (e.g. `finalAttrs.meta.categories`) are also accepted; they are expanded with
+      `lib.meta.categoriesToXdg`, so implied main categories are emitted and Ekala-only categories are dropped.
     - `implements` (string[]): The `Implements` of the desktop entry
     - `keywords` (string[]): The `Keywords` of the desktop entry
     - `startupNotify` (bool): The `StartupNotify` of the desktop entry
@@ -129,6 +131,17 @@ lib.makeOverridable (
       else
         builtins.concatStringsSep ";" value;
 
+    # `categories` may mix freedesktop strings with `lib.categories` records (EEP 0051).
+    # Records are expanded to their freedesktop names, including implied parents.
+    categoryRecords = builtins.filter builtins.isAttrs categories;
+    categoryStrings = builtins.filter (c: !builtins.isAttrs c) categories;
+    categoriesToXdg =
+      lib.meta.categoriesToXdg
+        or (throw "makeDesktopItem: lib.categories records in `categories` require lib.meta.categoriesToXdg");
+    renderedCategories = lib.unique (
+      lib.optionals (categoryRecords != [ ]) (categoriesToXdg categoryRecords) ++ categoryStrings
+    );
+
     # The [Desktop Entry] section of the desktop file, as an attribute set.
     # Please keep in spec order.
     mainSection = {
@@ -148,7 +161,7 @@ lib.makeOverridable (
       "Terminal" = boolOrNullToString terminal;
       "Actions" = renderList "actions" (builtins.attrNames actions);
       "MimeType" = renderList "mimeTypes" mimeTypes;
-      "Categories" = renderList "categories" categories;
+      "Categories" = renderList "categories" renderedCategories;
       "Implements" = renderList "implements" implements;
       "Keywords" = renderList "keywords" keywords;
       "StartupNotify" = boolOrNullToString startupNotify;
