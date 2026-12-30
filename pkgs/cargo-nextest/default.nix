@@ -9,13 +9,13 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "cargo-nextest";
-  version = "0.131.0";
+  version = "0.132.0";
 
   src = fetchFromGitHub {
     owner = "nextest-rs";
     repo = "nextest";
     tag = "nextest-runner-${finalAttrs.version}";
-    hash = "sha256-PxLnSE/PyDoECJYW8S5KbtuoRakjmABaFTks3mDp3s8=";
+    hash = "sha256-qA1VvH5w1kpnYs9xn7mSqmisIhvD4sX1z2yZ7cEJ5oI=";
   };
 
   # FIXME: we don't support dtrace probe generation on macOS until we have a dtrace build: https://github.com/NixOS/nixpkgs/pull/392918
@@ -23,7 +23,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     ./no-dtrace-macos.patch
   ];
 
-  cargoHash = "sha256-pys9SOcEK4YSawZTucxOhvyvxIK2br7VkVmDBwCsRo4=";
+  cargoHash = "sha256-1wdn+BUB1o064k1Xoop+1NnvJepMwOmB35ECWtBentM=";
 
   cargoBuildFlags = [
     "-p"
