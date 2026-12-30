@@ -106,7 +106,10 @@
 }:
 
 let
-  genericStdenv = import ../generic { defaultConfig = config; };
+  genericStdenv = import ../generic {
+    inherit lib;
+    defaultConfig = config;
+  };
 
   isFromNixpkgs = pkg: !(isFromBootstrapFiles pkg);
   isFromBootstrapFiles =

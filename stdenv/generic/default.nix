@@ -1,8 +1,11 @@
 {
+  # Taken from the caller rather than imported here, so that a `pins` (or lib)
+  # override passed to the package set also applies to mkDerivation and
+  # check-meta.
+  lib,
   defaultConfig ? null,
 }@args:
 let
-  lib = import ../../lib.nix { };
 
   # By taking defaultConfig early, we can cache the result of calling
   # make-derivation.nix with config, which leads to more memoisation between
