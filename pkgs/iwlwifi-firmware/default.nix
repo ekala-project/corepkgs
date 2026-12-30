@@ -19,6 +19,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   buildCommand = ''
     mkdir -p $out/lib/firmware/intel
     cp -r $src/intel/iwlwifi $out/lib/firmware/intel/
+    for f in $out/lib/firmware/intel/iwlwifi/*; do
+      ln -s "intel/iwlwifi/$(basename "$f")" "$out/lib/firmware/$(basename "$f")"
+    done
   '';
 
   meta = {
