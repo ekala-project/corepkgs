@@ -16,9 +16,9 @@ let
   variants = {
     # ./update-zen.py zen
     zen = {
-      version = "7.2.2"; # zen
+      version = "7.3.11"; # zen
       suffix = "zen1"; # zen
-      sha256 = "0qyh4f0v1r8mvw9yspdwcqb0z1r2z8nc37vjsyighxx69xyz2cr8"; # zen
+      sha256 = "sha256-xiMQxgu1XQzjMsqNbyXwrbnAYL2SfhmQmcQ0rSkKmfA="; # zen
       isLqx = false;
     };
     # ./update-zen.py lqx
