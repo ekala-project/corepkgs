@@ -5,28 +5,24 @@ postFixupHooks+=(_makeSymlinksRelativeInAllOutputs)
 # For every symlink in $output that refers to another file in $output
 # ensure that the symlink is relative. This removes references to the output
 # has from the resulting store paths and thus the NAR files.
+#
+# find selects the symlinks by their target (-lname), so the ones that don't
+# point into $prefix cost nothing, and prints the target itself (%l) for ln.
+# No process is started per symlink except ln, and those run in parallel:
+# an output can have thousands of symlinks.
 _makeSymlinksRelative() {
-    local symlinkTarget
-
     if [ "${dontRewriteSymlinks-}" ] || [ ! -e "$prefix" ]; then
        return
     fi
 
-    while IFS= read -r -d $'\0' f; do
-        symlinkTarget=$(readlink "$f")
-        if [[ "$symlinkTarget"/ != "$prefix"/* ]]; then
-            # skip this symlink as it doesn't point to $prefix
-            continue
-        fi
+    local -a intoPrefix=('(' -lname "$prefix" -o -lname "$prefix/*" ')')
 
-        if [ ! -e "$symlinkTarget" ]; then
-            echo "the symlink $f is broken, it points to $symlinkTarget (which is missing)"
-        fi
-
-        echo "rewriting symlink $f to be relative to $prefix"
-        ln -snrf "$symlinkTarget" "$f"
-
-    done < <(find $prefix -type l -print0)
+    find "$prefix" -type l "${intoPrefix[@]}" \
+        -printf "rewriting symlink %p to be relative to $prefix\n"
+    find "$prefix" -xtype l "${intoPrefix[@]}" \
+        -printf "the symlink %p is broken, it points to %l (which is missing)\n"
+    find "$prefix" -type l "${intoPrefix[@]}" -printf '%l\0%p\0' \
+        | xargs -0 -r -n2 -P "$NIX_BUILD_CORES" ln -snrf
 }
 
 _makeSymlinksRelativeInAllOutputs() {
