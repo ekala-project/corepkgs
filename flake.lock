@@ -2,11 +2,11 @@
   "nodes": {
     "nix-lib": {
       "locked": {
-        "lastModified": 1794347280,
-        "narHash": "sha256-T9M5PVzaoMcTLqj/tYsDa/eBZs/0t38M/c8gaWcbYk4=",
+        "lastModified": 1798691199,
+        "narHash": "sha256-Mx8xGZU4l7j9E07Hw6k2HgIxlxbc0c+NeV87iuMRcE0=",
         "owner": "ekala-project",
         "repo": "nix-lib",
-        "rev": "548c00d7b27d7363b734e1cf9acb06136c1ee4cb",
+        "rev": "d77571bd1d0d6eec17a55905e9a8595b1aa5e23c",
         "type": "github"
       },
       "original": {
