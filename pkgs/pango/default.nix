@@ -20,6 +20,7 @@
     lib.meta.availableOn stdenv.hostPlatform gobject-introspection
     && stdenv.hostPlatform.emulatorAvailable buildPackages,
   buildPackages,
+  shared-mime-info,
   x11Support ? !stdenv.hostPlatform.isDarwin,
   libxft,
   testers,
@@ -30,7 +31,7 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "pango";
-  version = "1.57.1";
+  version = "1.59.0";
 
   outputs = [
     "bin"
@@ -40,7 +41,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "mirror://gnome/sources/pango/${lib.versions.majorMinor finalAttrs.version}/pango-${finalAttrs.version}.tar.xz";
-    hash = "sha256-5l1tEXCA3Drut9i0s7UY9zg6oubPziMRfGI81iR2TC8=";
+    hash = "sha256-g+JKjLf6QsemeXib2Xkxecnxd3Uk8l4wG3fv19Hyu8A=";
   };
 
   depsBuildBuild = [
@@ -63,6 +64,10 @@ stdenv.mkDerivation (finalAttrs: {
   buildInputs = [
     fribidi
     libthai
+  ];
+
+  propagatedNativeBuildInputs = [
+    shared-mime-info
   ];
 
   propagatedBuildInputs = [
@@ -95,6 +100,11 @@ stdenv.mkDerivation (finalAttrs: {
     };
     testLink = testers.pkg-config.testLink { package = finalAttrs.finalPackage; };
     inherit vala;
+  };
+
+  passthru.ekapkgs-update = {
+    github-repo = "GNOME/pango";
+    version-regex = "^([0-9]+\\.[0-9]+\\.[0-9]+)$";
   };
 
   meta = {
