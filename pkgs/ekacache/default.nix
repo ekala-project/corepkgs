@@ -30,16 +30,16 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ekacache";
-  version = "0.2.0-unstable-2026-12-25";
+  version = "0.2.0-unstable-2027-01-01";
 
   src = fetchFromGitHub {
     owner = "ekala-project";
     repo = "ekacache";
-    rev = "efc3ae43643117e345dcd3a5008800797c20f40a";
-    hash = "sha256-qa9gVW7gAv3QIjQdP4kS2lnKIjkmFaVIByUA4wSQT58=";
+    rev = "1beb1830f3580857c3f77aa8d2bcc58021744cdb";
+    hash = "sha256-1y9WzuNvNUrP4k9Zq6pI4l2NbTC2wN3l2jNrErh0Mt4=";
   };
 
-  cargoHash = "sha256-yVSR0fyxKnkjqlweNGXXAbsHLQXY8jym8WtRwl2F1W4=";
+  cargoHash = "sha256-TRtXls2z2HgQDISQI/bT8LDCWVvpVgPwoVy1Jb3HAjM=";
 
   outputs = [
     "out"
