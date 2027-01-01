@@ -22,6 +22,11 @@ stdenv.mkDerivation (finalAttrs: {
   postPatch = ''
     substituteInPlace plugins/modprobe.c --replace-fail \
       '"/lib/modules"' '"/run/booted-system/kernel-modules/lib/modules"'
+
+    # libite >= 2.7 exports helpers that finit defines locally (with
+    # partially different signatures), rename finit's copies
+    find . -name '*.[ch]' -exec sed -i -E \
+      's/\b(fgetval|fismnt|is_dir_empty|ismnt|mkparent|paste|rmrf|strtobytes|unquote)\b/finit_\1/g' {} +
   '';
 
   nativeBuildInputs = [
