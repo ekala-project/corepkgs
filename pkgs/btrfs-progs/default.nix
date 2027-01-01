@@ -42,6 +42,12 @@ stdenv.mkDerivation (finalAttrs: {
     eudev # libudev
   ];
 
+  # gcc >= 15.3 rejects the duplicated "-o $@" in the libbtrfsutil rule
+  postPatch = ''
+    substituteInPlace Makefile \
+      --replace-fail '-o $@ -c $< -o $@' '-c $< -o $@'
+  '';
+
   # btrfs-progs uses autotools
   configureFlags = [
     "--disable-backtrace" # Requires libunwind
