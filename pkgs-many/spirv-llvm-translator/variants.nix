@@ -10,9 +10,9 @@
     hash = "sha256-VgA47AGMnOKYNeW95nxJZzmKnYK8D/9okgssPnPqXXI=";
   };
   v20 = {
-    version = "20.1.20";
+    version = "20.1.21";
     llvmMajor = "20";
-    hash = "sha256-Rc1Hl9Dm+xKLB97xGH7zekHplEiNlKHI6XGV7eYn4lA=";
+    hash = "sha256-SHN2fkrvN0qWALtPRvSxrg2MCAd/5y+Z+Kxh/7mnR6s=";
   };
   v21 = {
     version = "21.1.15";
