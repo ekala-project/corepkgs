@@ -205,6 +205,12 @@ stdenv.mkDerivation (finalAttrs: {
       echo "GRUB needs: $GNULIB_REVISION"
       exit 1
     fi
+
+    # gcc >= 15.3 refuses to preprocess headers together with other files
+    # ("cannot specify '-o' with ... multiple files"); headers listed as
+    # module sources contain no markers, so skip them.
+    substituteInPlace gentpl.py \
+      --replace-fail '$(CPPFLAGS) $^ > $@.new' '$(CPPFLAGS) $(filter-out %.h,$^) > $@.new'
   '';
 
   depsBuildBuild = [
