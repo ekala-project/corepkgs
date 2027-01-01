@@ -97,6 +97,11 @@ stdenv.mkDerivation (finalAttrs: {
     inherit vala;
   };
 
+  passthru.ekapkgs-update = {
+    github-repo = "GNOME/pango";
+    version-regex = "^([0-9]+\\.[0-9]+\\.[0-9]+)$";
+  };
+
   meta = {
     description = "Library for laying out and rendering of text, with an emphasis on internationalization";
     homepage = "https://www.pango.org/";
