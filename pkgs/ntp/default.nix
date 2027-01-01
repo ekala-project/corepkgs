@@ -35,6 +35,10 @@ stdenv.mkDerivation (finalAttrs: {
   ]
   ++ lib.optional stdenv.hostPlatform.isLinux "--enable-linuxcaps";
 
+  # sntp's configure never checks for memchr, so l_stdlib.h declares a
+  # fallback prototype that clashes with glibc 2.44's const-generic macro
+  env.NIX_CFLAGS_COMPILE = "-DHAVE_MEMCHR=1";
+
   nativeBuildInputs = [ autoreconfHook ];
 
   buildInputs = [
