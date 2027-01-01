@@ -8,10 +8,10 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "libconfuse";
-  version = "3.4";
+  version = "3.5";
 
   src = fetchFromGitHub {
-    sha256 = "sha256-sC8O6vcMKvRdRCTXpKl6lgmzFUVG8/LBE7XsGX8F9e4=";
+    sha256 = "sha256-FAnjEXNPEM3ADshWTjsQ7rWGxjVgVWGoUibwDZDKMP0=";
     tag = "v${finalAttrs.version}";
     repo = "libconfuse";
     owner = "martinh";
