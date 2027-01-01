@@ -131,6 +131,11 @@ stdenv.mkDerivation (finalAttrs: {
     bashcompdir = "share/bash-completion/completions";
   };
 
+  mesonFeatures = {
+    # requires dbus-run-session, which is only present with nativeCheckInputs
+    test_setup = finalAttrs.doCheck or false;
+  };
+
   separateDebugInfo = true;
 
   postPatch = ''
