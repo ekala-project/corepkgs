@@ -12,13 +12,13 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ast-grep";
-  version = "0.51.4";
+  version = "0.51.5";
 
   src = fetchFromGitHub {
     owner = "ast-grep";
     repo = "ast-grep";
     tag = finalAttrs.version;
-    hash = "sha256-e633y2CVjNMq7yBt9XsLiLMc+CS3Q0pKUDqE/5sW/SM=";
+    hash = "sha256-0qciJXdG7QlCQUDMKWXw+Tc7meEH13tNELfPtOB49l4=";
   };
 
   # error: linker `aarch64-linux-gnu-gcc` not found
@@ -26,7 +26,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     rm .cargo/config.toml
   '';
 
-  cargoHash = "sha256-O97jE3GbRtG6tLRp1TAn+mc3KFfGsYu1C5l93iUPrOI=";
+  cargoHash = "sha256-CJmTGba33LOnrkYZfcM4eHq9xTj1snzgD5KGK9iQVQg=";
 
   nativeBuildInputs = [ installShellFiles ];
 
