@@ -44,14 +44,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "pillow";
-  version = "13.0.0";
+  version = "13.1.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "python-pillow";
     repo = "pillow";
     tag = finalAttrs.version;
-    hash = "sha256-7FHwvgfT40qiHmvcJFZN/FlOECE0YiqOLBEYCMugk+4=";
+    hash = "sha256-XiGR/gWzwZjxVMQzpww1bwmF8TNF1Haxl1mgtBcAnOo=";
   };
 
   build-system = [
