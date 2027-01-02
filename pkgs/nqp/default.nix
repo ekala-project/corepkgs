@@ -8,14 +8,14 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "nqp";
-  version = "2026.09";
+  version = "2026.12";
 
   src = fetchFromGitHub {
     owner = "Raku";
     repo = "nqp";
     tag = finalAttrs.version;
     fetchSubmodules = true;
-    hash = "sha256-TrzmnDQf+t6T+x7wB4mMyKDrQQqeUo6CyFJXHdVzlzA=";
+    hash = "sha256-SVsS4jF0WoUsBXALy/8vh2f2X0D8nRtSzl87hKwedZM=";
   };
 
   configureScript = "${lib.getExe perl} ./Configure.pl";
